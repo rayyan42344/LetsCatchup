@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Tokens from docs/design-spec.md (modelled on Instagram, LinkedIn and Telegram):
+   monochrome frame, blue for action, green only for real meetings, red only for likes and alerts. */
+@theme {
+  --color-ink: #000000;
+  --color-muted: #737373;
+  --color-subtle: #5c5c5c;
+  --color-line: #dbdbdb;
+  --color-fill: #efefef;
+  --color-wash: #fafafa;
+  --color-brand: #1f66e5;
+  --color-brand-ink: #1a56c4;
+  --color-brand-tint: #eaf1fe;
+  /* Oasis green: only for "Met in person" and moments, the marks of a real meeting. */
+  --color-moment: #12a06a;
+  --color-moment-ink: #0b6b47;
+  --color-moment-tint: #e3f5ec;
+  --color-love: #ff3040;
+  --color-error: #b42318;
+  --color-error-tint: #fdecea;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 18px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+  /* 16px inputs stop iOS from zooming the page on focus. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-opacity active:opacity-70 disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white;
+}
+@utility btn-secondary {
+  @apply btn bg-fill text-ink;
+}
+@utility icon-btn {
+  @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-fill;
+}
+@utility chip {
+  @apply inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink;
+  position: relative;
+  /* 32 px to the eye, 44 px to the finger */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+  &[aria-pressed="true"],
+  &[aria-selected="true"] {
+    @apply border-ink bg-ink text-white;
+  }
+}
+@utility field {
+  @apply h-11 w-full rounded-lg border-[0.5px] border-line bg-wash px-3 text-ink placeholder:text-muted focus:border-muted focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold;
+}
+@utility badge {
+  @apply inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold;
+}
+@utility badge-met {
+  /* a quiet green line of text, not a pill: Instagram keeps badges out of the chrome */
+  @apply inline-flex items-center gap-1 text-xs font-semibold text-moment-ink;
+}
+@utility badge-verified {
+  @apply badge bg-brand-tint text-brand-ink;
+}
+@utility badge-plain {
+  @apply badge bg-fill text-ink;
+}
+@utility brand-gradient {
+  background-image: linear-gradient(135deg, #1f66e5 0%, #12a06a 100%);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

@@ -1,0 +1,152 @@
+import type { IncomingRequest } from "@lcu/shared";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Icon, type IconName } from "../components/Icon";
+import { Avatar, BusinessCard, TopBar } from "../components/ui";
+import { api } from "../lib/api";
+import { useSession } from "../lib/session";
+
+function Row({ to, icon, label, hint, dot }: { to: string; icon: IconName; label: string; hint?: string; dot?: boolean }) {
+  return (
+    <Link to={to} className="flex min-h-14 items-center gap-3.5 px-4 active:bg-wash">
+      <Icon name={icon} />
+      <span className="flex-1">
+        <span className="block text-sm">{label}</span>
+        {hint && <span className="block text-[13px] text-muted">{hint}</span>}
+      </span>
+      {dot && <span className="size-2.5 rounded-full bg-love" aria-label="New" />}
+      <Icon name="right" size={20} className="text-muted" />
+    </Link>
+  );
+}
+
+export default function Me() {
+  const { profile, profiles, user, switchProfile, signOut } = useSession();
+  const nav = useNavigate();
+  const [switcher, setSwitcher] = useState(false);
+  const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
+  if (!profile) return null;
+  const isBiz = profile.kind !== "personal";
+  const n = requests.data?.requests.length ?? 0;
+
+  return (
+    <div className="pb-6">
+      <TopBar
+        title={
+          <button className="flex items-center gap-1" onClick={() => setSwitcher(true)} aria-haspopup="dialog">
+            {profile.username}
+            <Icon name="down" size={18} />
+          </button>
+        }
+        right={
+          <Link to="/me/qr" className="icon-btn" aria-label="My QR">
+            <Icon name="qr" />
+          </Link>
+        }
+      />
+
+      <div className="flex items-center gap-4 px-4 pt-2">
+        <Avatar name={profile.name} size={80} square={isBiz} color={isBiz ? profile.cardColor : undefined} />
+        <div className="flex flex-1 justify-around text-center">
+          <div>
+            <div className="text-lg font-bold">{profile.stats.metInPerson}</div>
+            <div className="text-[13px] text-muted">met in person</div>
+          </div>
+          <div>
+            <div className="text-lg font-bold">{profile.stats.followers}</div>
+            <div className="text-[13px] text-muted">followers</div>
+          </div>
+        </div>
+      </div>
+      <div className="px-4 pt-3">
+        <h1 className="flex items-center gap-1.5 font-bold">
+          {profile.name}
+          {profile.verified && <Icon name="verified" size={18} className="text-brand" label="Verified" />}
+        </h1>
+        {profile.category && <p className="text-sm text-muted">{profile.category}</p>}
+        {profile.bio && <p className="mt-1 whitespace-pre-wrap text-sm">{profile.bio}</p>}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 px-4">
+        <Link to="/me/card" className="btn-secondary">
+          Edit card
+        </Link>
+        {isBiz ? (
+          <Link to={`/p/${profile.username}`} className="btn-secondary">
+            View page
+          </Link>
+        ) : (
+          <Link to="/me/qr" className="btn-secondary">
+            Share card
+          </Link>
+        )}
+      </div>
+
+      <div className="mt-5 px-4">
+        <BusinessCard profile={{ ...profile, phone: profile.phone }} />
+      </div>
+
+      <nav className="mt-5 divide-y divide-line border-y border-line" aria-label="Settings">
+        <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your shop or stall" : "Changes every minute"} />
+        <Row to="/requests" icon="people" label="Card requests" hint={n ? `${n} waiting` : "People who want your details"} dot={n > 0} />
+        <Row to="/me/privacy" icon="lock" label="Privacy" hint="Who sees your phone, email and more" />
+        {isBiz && <Row to="/me/menu" icon="receipt" label="Menu and products" hint="Shown on your page" />}
+        <Row to="/me/card" icon="edit" label="Card design" />
+      </nav>
+
+      <div className="mt-6 flex flex-col gap-2 px-4">
+        <p className="text-center text-xs text-muted">Signed in as {user?.email}</p>
+        <button
+          className="btn text-error"
+          onClick={async () => {
+            await signOut();
+            nav("/", { replace: true });
+          }}
+        >
+          Sign out
+        </button>
+      </div>
+
+      {switcher && (
+        <div role="dialog" aria-modal="true" aria-labelledby="sw-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setSwitcher(false)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white pb-3 pt-2" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
+            <h2 id="sw-h" className="px-4 pb-2 text-center font-bold">
+              Switch profile
+            </h2>
+            <ul>
+              {profiles.map((p) => (
+                <li key={p.id}>
+                  <button
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-wash"
+                    onClick={() => {
+                      switchProfile(p.id);
+                      setSwitcher(false);
+                    }}
+                  >
+                    <Avatar name={p.name} size={44} square={p.kind !== "personal"} color={p.kind !== "personal" ? p.cardColor : undefined} />
+                    <span className="flex-1">
+                      <span className="block font-semibold">{p.username}</span>
+                      <span className="block text-[13px] capitalize text-muted">{p.kind === "home" ? "Home business" : p.kind}</span>
+                    </span>
+                    {p.id === profile.id && <Icon name="check" className="text-brand" label="Current" />}
+                  </button>
+                </li>
+              ))}
+              {profiles.length < 5 && (
+                <li>
+                  <Link to="/onboarding" className="flex items-center gap-3 px-4 py-2.5 active:bg-wash">
+                    <span className="flex size-11 items-center justify-center rounded-full border border-line">
+                      <Icon name="plus" />
+                    </span>
+                    <span className="font-semibold">Add a profile</span>
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LetsCatchup: clickable prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, shown calmly; the guide says plainly what each step solves.
+   IDEA: the visitor's phone at a stall at Liwa, then the same phone a week later.
+   PICTURE: the working phone, large, with the step guide beside it.
+   COLOUR and TYPE: monochrome app, blue #1F66E5 for actions, emerald #12A06A only for real meetings, red for likes; deep night page. Inter.
+   LAYOUT: guide left, phone right; phone first on narrow screens. */
+:root{color-scheme:light;--night:#0f1413;--paper:#e8efec;--soft:#a9b8b2;--ink:#0a0a0a;--muted:#737373;--line:#dbdbdb;--fill:#efefef;--wash:#fafafa;--brand:#1f66e5;--brand-ink:#1a56c4;--brand-tint:#eaf1fe;--met:#12a06a;--met-ink:#0b6b47;--met-tint:#e3f5ec;--love:#ff3040;--danger:#d92d20}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--paper);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 414px;gap:clamp(24px,4vw,64px);align-items:start}
+.guide h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 12px;color:#fff;text-wrap:balance;letter-spacing:-.02em}
+.guide .lede{font-size:17px;color:var(--soft);margin:0 0 22px;max-width:56ch}
+.mark{display:flex;align-items:center;gap:10px;margin-bottom:22px;font-weight:700;color:#fff}
+.mark i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1f66e5,#12a06a);display:grid;place-items:center}
+.tabs{display:flex;gap:6px;background:#1c2523;padding:4px;border-radius:999px;width:max-content;max-width:100%}
+.tabs button{height:40px;padding:0 18px;border-radius:999px;font-weight:600;color:var(--soft)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps button{display:grid;grid-template-columns:30px 1fr;gap:12px;width:100%;padding:11px 14px;border-radius:14px;color:var(--soft)}
+.steps button:hover{background:#171f1d}
+.steps button[aria-current=step]{background:#1c2523;color:#fff}
+.steps .n{width:30px;height:30px;border-radius:50%;border:1.5px solid #3c4a46;display:grid;place-items:center;font-size:13px;font-weight:700}
+.steps button[aria-current=step] .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.steps b{display:block;font-size:15px}
+.steps span.t{font-size:14px;line-height:1.45}
+.steps button:not([aria-current=step]) span.t{display:none}
+.note{font-size:13px;color:#7f8f89;margin-top:18px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+</style>
+<div class="wrap">
+<section class="guide" aria-labelledby="g-h">
+  <div class="mark"><i style="background:none"><img src="img/lc-app-icon-dark.svg" alt="" style="width:34px;height:34px;display:block"></i>LetsCatchup</div>
+  <h1 id="g-h">A social network where every connection starts face to face</h1>
+  <p class="lede">LinkedIn and Instagram for businesses of any size, from a home perfume maker to a date farm. Anyone who visits can follow, react, keep the moment and order again, and buyers can propose working together. Click through a visitor meeting a perfume seller at Liwa Festival, then switch to the seller's side.</p>
+  <div class="tabs" role="tablist" aria-label="Whose side">
+    <button role="tab" id="tab-visitor" aria-selected="true">Visitor</button>
+    <button role="tab" id="tab-seller" aria-selected="false">Seller</button>
+    <button role="tab" id="tab-screens" aria-selected="false">All screens</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <p class="note">Clickable prototype. All sellers, visitors, prices and numbers in it are sample data. The working app is in the repository.</p>
+</section>
+
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:20px}
+.phone{width:414px;height:868px;max-width:100%;border-radius:54px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #2b2b2b}
+.screen{width:100%;height:100%;border-radius:44px;overflow:hidden;background:#fff;color:#000;position:relative;display:flex;flex-direction:column;font:400 14px/18px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ctrl{display:flex;gap:10px}
+.ctrl button{height:44px;padding:0 18px;border-radius:12px;background:#1c2523;color:#fff;font-weight:600}
+.ctrl button.go{background:var(--brand)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+@media(max-width:460px){.phone{width:100%;height:844px;border-radius:0;padding:0;box-shadow:none;background:none}.screen{border-radius:20px}}
+</style>
+<section class="stage" aria-label="Prototype">
+  <div class="phone"><div class="screen" id="screen" aria-live="polite"></div></div>
+  <div class="ctrl"><button id="prev">Back</button><button id="next" class="go">Next step</button></div>
+</section>
+</div>
+
+<style>
+/* the app, built to docs/design-spec.md: 14/18 body, 44 main buttons, 32 inline buttons, 0.5px hairlines, 24px icons */
+.screen{--blue:#1f66e5;--link:#00376b;--g2:#737373;--sep:#dbdbdb;--fill2:#efefef;--met:#12a06a;--met-t:#0b6b47;--red:#ff3040}
+.screen button{font:inherit;color:inherit}
+.sb{height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 36px;font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;flex:none}
+.nb{height:44px;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;flex:none;padding:0 4px}
+.nb.home{grid-template-columns:1fr auto;padding:0 6px 0 16px}
+.nb h2{margin:0;font-size:16px;line-height:20px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .r{display:flex;justify-content:flex-end}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+.ib:active{opacity:.5}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+.body::-webkit-scrollbar{display:none}
+.m{padding-left:16px;padding-right:16px}
+.g{color:var(--g2)}.s12{font-size:12px;line-height:16px}.s13{font-size:13px;line-height:17px}.s16{font-size:16px;line-height:20px}.w6{font-weight:600}.w7{font-weight:700}
+.hr{height:.5px;background:var(--sep)}
+.bt{height:44px;border-radius:8px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;position:relative}
+.bt.sm{height:32px;padding:0 12px}
+.bt.sm::after,.hit::after{content:"";position:absolute;inset:-6px 0}
+.bt.blue{background:var(--blue);color:#fff}.bt.grey{background:var(--fill2);color:#000}
+.bt:active{opacity:.7}
+.full{width:100%}.f1{flex:1}
+.ttabs{display:flex;border-bottom:.5px solid var(--sep)}
+.ttabs button{flex:1;height:44px;font-weight:600;color:var(--g2);position:relative;text-align:center}
+.ttabs button[aria-selected=true]{color:#000}
+.ttabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-.5px;height:1px;background:#000}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;position:relative;color:#fff}
+.mm{position:absolute;right:-2px;bottom:-2px;border-radius:50%;background:var(--met);border:2px solid #fff;display:grid;place-items:center;color:#fff}
+.vf{display:inline-flex;vertical-align:-2px;margin-left:3px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 16px;width:100%;text-align:left}
+.row:active,.cell:active{background:#f2f2f2}
+.cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;width:100%;text-align:left;font-size:15px;line-height:20px}
+.cell+.cell{box-shadow:inset 52px .5px 0 -52px var(--sep)}
+.cell .v{margin-left:auto;color:var(--g2);font-size:14px;display:flex;align-items:center;gap:2px;max-width:55%;min-width:0;white-space:nowrap}
+.cell .v span{overflow:hidden;text-overflow:ellipsis}
+.search{height:36px;border-radius:10px;background:var(--fill2);display:flex;align-items:center;gap:8px;padding:0 12px;width:100%;color:var(--g2);font-size:16px;text-align:left}
+.tbar{flex:none;height:83px;border-top:.5px solid var(--sep);display:grid;grid-template-columns:repeat(5,1fr);background:#fff}
+.tbar button{height:49px;display:grid;place-items:center}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5;animation:fd .2s}
+.sheet{background:#fff;width:100%;border-radius:12px 12px 0 0;padding-bottom:34px;max-height:90%;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.grab{width:36px;height:4px;border-radius:2px;background:#c7c7c7;margin:8px auto 0}
+.sh{height:48px;display:grid;place-items:center;font-size:16px;font-weight:600;border-bottom:.5px solid var(--sep)}
+.act{display:flex;align-items:center;gap:14px;min-height:52px;width:100%;padding:0 16px;font-size:15px;text-align:left}
+.act.red{color:#ed4956}
+.snack{position:absolute;left:16px;right:16px;bottom:96px;background:#262626;color:#fff;border-radius:8px;padding:14px 16px;font-size:14px;z-index:6;animation:up .25s}
+.hint{outline:2.5px solid rgba(31,102,229,.55);outline-offset:2px;animation:pl 1.6s infinite}
+@keyframes pl{50%{outline-color:rgba(31,102,229,.08)}}
+@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.ring{padding:2px;border-radius:50%;background:linear-gradient(45deg,#1f66e5,#12a06a)}
+.ring.seen{background:var(--sep);padding:1px}
+.ring>span{display:block;border-radius:50%;padding:2.5px;background:#fff}
+.rxs{display:flex;align-items:center;gap:6px;height:32px;position:relative}
+.bub{display:flex}.bub span{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;margin-left:-6px;box-shadow:0 0 0 2px #fff}.bub span:first-child{margin-left:0}
+.pick{position:absolute;left:12px;top:-56px;display:flex;gap:2px;background:#fff;border-radius:28px;padding:4px 6px;box-shadow:0 4px 24px rgba(0,0,0,.18);z-index:4;animation:up .18s}
+.pick button{width:40px;height:40px;border-radius:50%;font-size:28px;display:grid;place-items:center}
+.pick button[aria-pressed=true]{background:#eaf1fe}
+.vib input{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--met) 0 var(--p),#dbdbdb var(--p));margin:18px 0 10px;display:block}
+.vib input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);cursor:grab}
+.vib input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.wave{display:flex;align-items:center;gap:2px;height:24px;flex:1}
+.wave i{display:block;width:2px;border-radius:1px;background:#000;opacity:.35}
+.wave.on i{animation:wv .9s infinite alternate}@keyframes wv{to{transform:scaleY(.4)}}
+.tile{height:56px;border-radius:10px;background:var(--fill2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:500;color:#000}
+.tool{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.tool span{width:56px;height:56px;border-radius:50%;background:var(--fill2);display:grid;place-items:center}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7c7;flex:none;display:grid;place-items:center}
+.radio.on{border-color:var(--blue)}.radio.on::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--blue)}
+.sw{width:51px;height:31px;border-radius:16px;background:#e9e9ea;padding:2px;display:flex;flex:none;transition:background .2s}
+.sw i{width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s}
+.sw.on{background:var(--blue)}.sw.on i{transform:translateX(20px)}
+.circ{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+.circ.x{box-shadow:inset 0 0 0 1px #c7c7c7;color:#555}.circ.ok{background:var(--blue);color:#fff}
+.circ::after{content:"";position:absolute;inset:-6px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:72px}
+.bars i{flex:1;background:#dbdbdb;border-radius:3px 3px 0 0;display:block}
+.bars i.t{background:var(--blue)}
+</style>
+
+<script>
+{
+const P={lock:"M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11",globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",map:"M9 4l6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14",cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",mail:"M3 6h18v12H3zM3 7l9 6 9-6",refresh:"M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2",home:"M3 10.2 12 3l9 7.2V20a1 1 0 0 1-1 1h-5.2v-6.5H9.2V21H4a1 1 0 0 1-1-1z",search:"M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM21 21l-5.2-5.2",scan:"M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M7 12h10",people:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14a6.5 6.5 0 0 1 3 6",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",heart:"M12 20.2s-8-4.8-9.6-9.6C1.3 7.3 3.4 4 6.9 4c2.1 0 3.6 1.1 5.1 3.1C13.5 5.1 15 4 17.1 4c3.5 0 5.6 3.3 4.5 6.6C20 15.4 12 20.2 12 20.2z",chat:"M20.7 12a8.7 8.7 0 0 1-12.6 7.8L3.3 21l1.3-4.5A8.7 8.7 0 1 1 20.7 12z",send:"M22 3 9.2 10.1M22 3l-6.8 18-3.5-7.6L3 10l19-7z",save:"M19 21l-7-5-7 5V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5z",plus:"M12 5v14M5 12h14",plusSq:"M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5zM12 8v8M8 12h8",minus:"M6 12h12",left:"M15 5l-7 7 7 7",right:"M9.5 6l6 6-6 6",down:"M6 9.5l6 6 6-6",x:"M6 6l12 12M18 6 6 18",more:"M5 12h.01M12 12h.01M19 12h.01",camera:"M3.5 8.5A2 2 0 0 1 5.5 6.5h2l1.5-2h6l1.5 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21",video:"M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5",image:"M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18M15.5 9.5h.01",tag:"M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",pin:"M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",phone:"M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",bag:"M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8",store:"M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9.5 20v-6h5v6",check:"M5 12.5l4.5 4.5L19 7.5",link:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",bell:"M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0",flag:"M5 21V4h12l-2 4 2 4H5",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",share:"M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6",grid:"M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16",react:"M20.5 11A8.5 8.5 0 1 0 12 20.5M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01M19 15v6M16 18h6",gift:"M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 3 6 4 7.5 7M12 7c2-4 6-3 4.5 0",truck:"M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01",download:"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14",copy:"M8 8h11v12H8zM5 16V4h11",menu:"M4 7h16M4 12h16M4 17h16",play:"M7 4.5v15l12-7.5z",users:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0",info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",insights:"M4 20V10M10 20V4M16 20v-7M22 20H2"};
+const FILLED=new Set(["home","heart","save","play"]);
+const I=(n,s=24,o={})=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${o.fill||FILLED.has(n)&&o.on?"currentColor":(n==="play"?"currentColor":"none")}" stroke="currentColor" stroke-width="${n==="more"?3:o.w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none${o.c?";color:"+o.c:""}"><path d="${P[n]}"/></svg>`;
+const VER=(s=13)=>`<span class="vf" role="img" aria-label="Verified"><svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f66e5" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.9-1 3 1 3-2.7 1.9-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.9 1-3-1-3 2.7-1.9 1-3 3.2.2z"/><path d="M8 12.2l2.7 2.6L16.2 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+
+const S_={name:"Mariam's Oud & Musk",user:"mariam.oud",cat:"Perfumes and oud",stall:"Stall 14 · Heritage Souq"};
+const FACES=[[0,"😞","Not good"],[20,"😕","Could be better"],[40,"😐","Okay"],[60,"🙂","Good"],[80,"😄","Loved it"]];
+const face=v=>FACES.filter(f=>v>=f[0]).pop();
+const RX=[["🔥",128],["😍",96],["👏",54],["🤲",31],["😂",12],["🌹",9]];
+let vis="me",vibe=88,mine=null,playing=false,sheet=null,picker=false,kind="same",gift=false,deliver="courier",qty=1,reqTab="orders",net="all";
+const total=()=>RX.reduce((a,[,n])=>a+n,0)+(mine?1:0);
+
+/* pictures (sample) */
+const PH=(f,alt,h,pos)=>`<img src="img/${f}" alt="${alt}" loading="lazy" style="display:block;width:100%;height:${h?h+"px":"100%"};object-fit:cover${pos?";object-position:"+pos:""}">`;
+const bottle=(h)=>PH("attar.jpg","Bottle of oud attar",h);
+const selfie=(h)=>PH("selfie.jpg","Selfie of the visitor and the seller laughing",h,"50% 30%");
+const stall=()=>PH("stall-cover.jpg","Oud and attar bottles on Mariam's stall",0,"50% 60%");
+const dates=()=>PH("dates.jpg","Fresh dates in a woven basket beside an Arabic coffee pot");
+function qr(seed,size=200){let s=seed,c="";const n=25,k=size/n;const r=()=>(s=(s*9301+49297)%233280)/233280;const f=(x,y)=>`<rect x="${x*k}" y="${y*k}" width="${7*k}" height="${7*k}" rx="${k*1.6}"/><rect x="${(x+1)*k}" y="${(y+1)*k}" width="${5*k}" height="${5*k}" rx="${k}" fill="#fff"/><rect x="${(x+2)*k}" y="${(y+2)*k}" width="${3*k}" height="${3*k}" rx="${k*.6}"/>`;for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()>.52)c+=`<rect x="${x*k+.4}" y="${y*k+.4}" width="${k-.8}" height="${k-.8}" rx="${k*.35}"/>`}return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" aria-hidden="true"><g fill="#0a0a0a">${c}${f(0,0)}${f(18,0)}${f(0,18)}</g></svg>`}
+
+/* pieces */
+const sb=`<div class="sb" aria-hidden="true"><span>9:41</span><span style="display:flex;gap:5px;align-items:center"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".7" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx=".7" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx=".7" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx=".7" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg></span></div>`;
+const AV=(sz,o={})=>`<span class="av" style="width:${sz}px;height:${sz}px;border-radius:${o.biz?Math.round(sz*.24)+"px":"50%"};background:${o.bg||"#111"};font-size:${Math.round(sz*.34)}px">${o.t||"MO"}${o.met?`<span class="mm" role="img" aria-label="Met in person" style="width:${Math.max(16,sz*.36)}px;height:${Math.max(16,sz*.36)}px">${I("users",Math.max(9,sz*.2),{w:2.6})}</span>`:""}</span>`;
+const nb=(t,o={})=>`<div class="nb"><span>${o.back?`<button class="ib" data-back aria-label="Back">${I("left",26)}</button>`:o.close?`<button class="ib" data-back aria-label="Close">${I("x",26)}</button>`:""}</span><h2>${t}</h2><span class="r">${o.right||""}</span></div>`;
+const TB=[["home","home","Home"],["explore","search","Explore"],["scan","scan","Scan"],["network","people","Network"],["me","","Profile"]];
+const tbar=(on,to,me)=>`<nav class="tbar" aria-label="Main">${TB.map(([k,ic,l])=>`<button data-go="${k}" aria-label="${l}" ${on===k?'aria-current="page"':""} class="${to===k?"hint":""}">${k==="scan"?`<span style="width:46px;height:34px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center">${I("scan",22,{w:2.2})}</span>`:k==="me"?`<span style="width:28px;height:28px;border-radius:50%;padding:1.5px;${on===k?"box-shadow:0 0 0 1.5px #000":""}"><span class="av" style="width:25px;height:25px;background:${me?"#111":"#5b6b8a"};font-size:10px;${me?"border-radius:6px":""}">${me||"SA"}</span></span>`:I(ic,k==="scan"?28:26,{on:on===k,w:on===k&&ic!=="home"?2.6:2})}</button>`).join("")}</nav>`;
+const scrim=(inner,label)=>`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${label}" data-stop><div class="grab" aria-hidden="true"></div>${inner}</div></div>`;
+const vib=()=>{const f=face(vibe);return `<div class="vib"><div style="display:flex;align-items:center;gap:8px"><span id="vf" style="font-size:28px;line-height:32px">${f[1]}</span><span id="vl" class="s16 w6">${f[2]}</span></div><input type="range" min="0" max="100" value="${vibe}" id="vibe" style="--p:${vibe}%" aria-label="How was it? Slide left for a bad experience, right for a good one" aria-valuetext="${f[2]}"><div class="g s12" style="display:flex;justify-content:space-between"><span>Not good</span><span>Loved it</span></div></div>`};
+const wave=()=>`<span class="wave ${playing?"on":""}">${Array.from({length:34},(_,k)=>`<i style="height:${5+Math.abs(Math.sin(k*1.7)*14+Math.sin(k*.6)*4)|0}px;animation-delay:${k*25}ms"></i>`).join("")}</span>`;
+const voice=()=>`<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 6px;border-radius:24px;background:#efefef"><button data-act="play" class="hit" style="position:relative;width:36px;height:36px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;flex:none" aria-label="${playing?"Pause":"Play"} voice note">${playing?`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx=".8" fill="#fff"/><rect x="7.5" y="1" width="3" height="10" rx=".8" fill="#fff"/></svg>`:I("play",14,{w:1})}</button>${wave()}<span class="s12 g">0:24</span></div>`;
+const reactRow=(hint)=>{const top=[...RX].sort((a,b)=>b[1]-a[1]).slice(0,3).map(r=>r[0]);if(mine&&!top.includes(mine))top[2]=mine;
+ return `<div class="rxs">${picker?`<div class="pick" role="group" aria-label="Pick a reaction">${RX.map(([e])=>`<button data-act="rx" data-e="${e}" aria-pressed="${mine===e}" aria-label="React ${e}" class="${hint&&e==="🔥"&&!mine?"hint":""}">${e}</button>`).join("")}</div>`:""}<button data-act="rxlist" class="hit" style="position:relative;display:flex;align-items:center;gap:6px;height:32px" aria-label="${total()} reactions, show all"><span class="bub">${top.map(e=>`<span>${e}</span>`).join("")}</span><span class="s13 g">${mine?"You and "+(total()-1):total()}</span></button><button class="ib ${hint&&!picker?"hint":""}" style="width:32px;height:32px;margin-left:2px" data-act="picker" aria-expanded="${picker}" aria-label="${mine?"Change your reaction":"Add a reaction"}">${mine?`<span style="font-size:18px">${mine}</span>`:I("react",20,{c:"#737373"})}</button></div>`};
+
+const VIS={me:["Only me","Your private memory"],seller:["Me and Mariam","She sees it, like a thank-you"],all:["Everyone","On your profile and her Visitors tab"]};
+
+const cardFace=(who="mo")=>who==="mo"?`<div style="width:100%;aspect-ratio:85/55;border-radius:14px;background:linear-gradient(135deg,#0b3d2a,#12704a);color:#fff;padding:18px;display:flex;gap:14px;box-shadow:0 8px 24px rgba(11,61,42,.28)">
+<div class="f1" style="display:flex;flex-direction:column;min-width:0">${AV(40,{biz:1})}<span class="f1"></span><span class="w7" style="font-size:18px;line-height:22px">Mariam Al Hosani</span><span style="opacity:.8" class="s13">Owner · ${S_.name}</span><span class="s12" style="opacity:.8;margin-top:8px">+971 55 987 6543<br>@${S_.user}</span></div>
+<div style="width:104px;align-self:center;background:#fff;border-radius:10px;padding:7px">${qr(7,90)}</div></div>`
+:`<div style="width:100%;aspect-ratio:85/55;border-radius:14px;background:#fff;color:#000;padding:18px;display:flex;gap:14px;box-shadow:0 0 0 .5px var(--sep),0 8px 24px rgba(0,0,0,.1);position:relative;overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#1f66e5,#12a06a)"></span>
+<div class="f1" style="display:flex;flex-direction:column;min-width:0">${AV(40,{bg:"#5b6b8a",t:"SA"})}<span class="f1"></span><span class="w7" style="font-size:18px;line-height:22px">Sara Ahmed</span><span class="g s13">Abu Dhabi</span><span class="s12 g" style="margin-top:8px">@sara.a<br>Number shared on request</span></div>
+<div style="width:104px;align-self:center;border-radius:10px;padding:7px;box-shadow:inset 0 0 0 1px var(--sep)">${qr(11,90)}</div></div>`;
+const cardMini=(who,w=84)=>{const mo=who==="mo";return `<span aria-hidden="true" style="width:${w}px;aspect-ratio:85/55;flex:none;border-radius:${w*.08}px;display:flex;gap:${w*.07}px;padding:${w*.09}px;${mo?"background:linear-gradient(135deg,#0b3d2a,#12704a)":"background:#fff;box-shadow:0 0 0 .5px var(--sep),0 2px 6px rgba(0,0,0,.08);border-left:${w*.04}px solid #1f66e5"}"><span style="flex:1;display:flex;flex-direction:column;gap:${w*.04}px"><span style="width:${w*.16}px;height:${w*.16}px;border-radius:${mo?w*.04+"px":"50%"};background:${mo?"#111":"#5b6b8a"}"></span><span class="f1"></span><span style="height:${w*.05}px;width:85%;border-radius:2px;background:${mo?"#fff":"#222"}"></span><span style="height:${w*.035}px;width:60%;border-radius:2px;background:${mo?"rgba(255,255,255,.55)":"#bbb"}"></span></span><span style="width:${w*.3}px;align-self:center;aspect-ratio:1;border-radius:${w*.03}px;background:#fff;padding:${w*.025}px;${mo?"":"box-shadow:inset 0 0 0 .5px #ccc"}">${qr(mo?7:11,40)}</span></span>`};
+const cardRow=(who,sheet,title,sub,btn)=>`<button class="m" data-act="sheet" data-s="${sheet}" style="display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:12px 16px 0;padding:10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--sep);text-align:left">${cardMini(who)}<span class="f1" style="min-width:0"><span class="w6" style="display:block">${title}</span><span class="g s13">${sub}</span></span>${btn?`<span class="bt sm grey">${btn}</span>`:I("right",16,{c:"#c7c7c7"})}</button>`;
+const shareCard=(who,title,note)=>scrim(`<div class="sh">${title}</div><div style="padding:16px 24px 4px">${cardFace(who)}</div><p class="m g s13" style="margin:10px 0 14px;text-align:center">${note}</p>
+<div style="display:flex;justify-content:space-around;padding:0 8px 14px">${[["chat","WhatsApp","#25a35a"],["send","Messages","#1f66e5"],["mail","Email","#5b6b8a"],["link","Copy link","#3a3a3a"]].map(([i,l,c])=>`<button class="tool" data-act="close"><span style="background:${c};color:#fff">${I(i,24)}</span>${l}</button>`).join("")}</div><div class="hr"></div>
+${[["qr","Show my code full screen"],["user","Send as a contact file (.vcf)"],["download","Print cards · 85 × 55 mm PDF"]].map(([i,l])=>`<button class="act" data-act="close">${I(i)}${l}</button>`).join("")}<div style="height:24px"></div>`,title);
+const SHEETS={
+ cardMine:()=>shareCard("mo","Share your business card","Anyone who scans it lands on your page and can follow or order."),
+ cardSara:()=>shareCard("sa","Share your card","People see your name and @sara.a. Your number stays private until you share it."),
+ cardView:()=>scrim(`<div class="sh">Mariam's business card</div><div style="padding:16px 24px 4px">${cardFace("mo")}</div><p class="m s12" style="margin:10px 0 14px;text-align:center;color:var(--met-t)">You met at Stall 14 on 12 Dec</p>
+<div class="m" style="display:flex;gap:8px"><button class="bt blue f1" data-act="close">${I("user",18)}Save contact</button><button class="bt grey f1" data-act="close">${I("copy",18)}Add to Wallet</button></div>
+<button class="act" data-act="close" style="margin-top:8px">${I("share")}Share Mariam's card</button><div style="height:24px"></div>`,"Business card"),
+ more:()=>scrim(`<div class="sh">Add to this moment</div>`+[["video","Video clip"],["tag","Product and price"],["clock","Reminder"]].map(([i,l])=>`<button class="act" data-go="moment">${I(i)}${l}</button>`).join(""),"Add to this moment"),
+ pageMenu:()=>scrim([["link","Work together"],["share","Share profile"],["copy","Copy profile link"],["bell","Turn on notifications"],["flag","Report","red"]].map(([i,l,c])=>`<button class="act ${c||""}" data-act="close">${I(i)}${l}</button>`).join(""),"More options"),
+ contactMenu:()=>scrim([["share","Share contact"],["edit","Edit moment details"],["trash","Remove connection","red"]].map(([i,l,c])=>`<button class="act ${c||""}" data-act="close">${I(i)}${l}</button>`).join(""),"More options"),
+ follow:()=>scrim(`<div class="sh">${S_.user}</div><button class="cell" data-act="close">Notifications<span class="v"><span>Posts and offers</span>${I("right",16,{c:"#c7c7c7"})}</span></button><button class="cell" data-act="close">Unfollow</button>`,"Following options"),
+ rxlist:()=>scrim(`<div class="sh">Reactions</div><div style="display:flex;gap:18px;padding:12px 16px 8px;overflow-x:auto" class="s13 w6"><span style="border-bottom:1px solid #000;padding-bottom:8px">All ${total()}</span>${RX.slice(0,4).map(([e,n])=>`<span class="g">${e} ${n+(e===mine?1:0)}</span>`).join("")}</div>`+[["Sara A.","🔥","#5b6b8a"],["Rahul M.","😍","#6b5b8a"],["Noura K.","👏","#8a5b6b"],["Li W.","🔥","#3a6b5b"]].map(([n,e,c])=>`<div class="row">${AV(44,{bg:c,t:n.split(" ").map(x=>x[0]).join("")})}<span class="f1 w6">${n}</span><span style="font-size:22px">${e}</span></div>`).join(""),"Reactions"),
+ felt:()=>scrim(`<div class="sh">How visitors felt</div><p class="m g" style="margin:12px 0">From 214 people who scanned at the stall. Only real visits can slide, so this can't be faked.</p>`+[["😄","Loved it",50],["🙂","Good",30],["😐","Okay",12],["😕","Could be better",5],["😞","Not good",3]].map(([e,l,p])=>`<div class="m" style="display:flex;align-items:center;gap:10px;height:40px"><span style="width:24px;font-size:18px">${e}</span><span style="width:112px">${l}</span><span class="f1" style="height:4px;border-radius:2px;background:#efefef;overflow:hidden"><span style="display:block;height:100%;width:${p}%;background:${p>=30?"var(--met)":"#a8a8a8"}"></span></span><span class="w6" style="width:38px;text-align:right">${p}%</span></div>`).join(""),"How visitors felt"),
+ visibility:()=>scrim(`<div class="sh">Who can see this moment</div>`+Object.entries(VIS).map(([k,[t,d]])=>`<button class="cell" role="radio" aria-checked="${vis===k}" data-act="vis" data-k="${k}" style="min-height:60px">${I(k==="me"?"users":k==="seller"?"people":"share")}<span class="f1">${t}<span class="g s13" style="display:block">${d}</span></span><span class="radio ${vis===k?"on":""}"></span></button>`).join("")+`<p class="m g s12" style="margin:10px 0 0">Mariam is asked before a photo of her goes public. Your feeling slide always counts without your name.</p>`,"Who can see this moment"),
+ audience:()=>scrim(`<div class="sh">Audience</div>`+[["Followers","388 people",1],["People you met in person","214, also as a notification",1],["Partners","5 businesses",0]].map(([t,d,on])=>`<button class="cell" data-act="close"><span class="f1">${t}<span class="g s13" style="display:block">${d}</span></span><span class="radio ${on?"on":""}" style="border-radius:6px"></span></button>`).join(""),"Audience")
+};
+
+const S={
+vHome:()=>`${sb}<div class="nb home"><img src="img/lc-lockup-light-bg.svg" alt="LetsCatchup" style="height:26px;display:block"><span class="r"><button class="ib" aria-label="Notifications" style="position:relative">${I("bell",25)}<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid #fff"></span></button><button class="ib" aria-label="Messages">${I("chat",25)}</button></span></div>
+<div class="body"><div style="display:flex;gap:4px;padding:6px 8px 10px;overflow-x:auto;scrollbar-width:none" role="list" aria-label="Stories">
+<div role="listitem" style="width:84px;flex:none;text-align:center" class="s12"><span style="position:relative;display:block;width:80px;height:80px;margin:0 auto;padding:5px">${AV(70,{bg:"#5b6b8a",t:"SA"})}<span style="position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;border:2.5px solid #fff;display:grid;place-items:center">${I("plus",12,{w:3})}</span></span><span class="g" style="display:block;margin-top:5px">Your story</span></div>
+${[["LF","liwafestival","#2a2420",0],["AD","aldhafra.dates","#1F5C3A",0],["SW","sadu.weaves","#9C2C55",1],["KC","karak.corner","#3a3a3a",1]].map(([t,n,c,seen])=>`<button role="listitem" style="width:84px;flex:none;text-align:center" class="s12"><span class="ring ${seen?"seen":""}" style="display:block;width:80px;height:80px;margin:0 auto;padding:${seen?1:2.5}px"><span style="padding:3px">${AV(seen?72:68,{bg:c,t})}</span></span><span style="display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px">${n}</span></button>`).join("")}</div>
+<button style="display:flex;align-items:center;gap:12px;margin:2px 12px 10px;width:calc(100% - 24px);padding:10px 12px;border-radius:14px;background:#f4f7f6;text-align:left"><span style="width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none">${PH("oasis.jpg","Liwa oasis")}</span><span class="f1" style="min-width:0"><span class="w6" style="display:block">Liwa International Festival</span><span class="g s13">Happening now · sellers near you</span></span>${I("right",18,{c:"#a8a8a8"})}</button>
+<article><div style="display:flex;align-items:center;gap:10px;height:54px;padding:0 4px 0 12px">${AV(36,{bg:"#1F5C3A",t:"AD",biz:1,met:1})}<span class="f1" style="min-width:0"><span class="w6" style="display:block">aldhafra.dates${VER(12)}</span><span class="s12" style="color:var(--met-t)">You met · Stall 3, Liwa Festival</span></span><button class="ib" aria-label="More">${I("more",20)}</button></div>
+<div style="margin:0 12px;aspect-ratio:1;border-radius:14px;overflow:hidden">${dates()}</div>
+<div style="display:flex;align-items:center;height:48px;padding:0 6px"><button class="ib" style="width:40px" aria-label="React">${I("react",26)}</button><button class="ib" style="width:40px" aria-label="Comment">${I("chat",25)}</button><button class="ib" style="width:40px" aria-label="Share">${I("send",24)}</button><button class="ib" style="margin-left:auto;width:40px" aria-label="Save">${I("save",25)}</button></div>
+<div class="m"><button style="display:flex;align-items:center;gap:6px"><span class="bub">${["🔥","🤤","👏"].map(e=>`<span style="background:#f2f2f2">${e}</span>`).join("")}</span><span class="w6">539 reactions</span></button><p style="margin:5px 0 0"><span class="w6">aldhafra.dates</span> First Khalas of the season, picked this morning in Liwa. Everyone who met us at the festival gets 10% off delivery all year.</p><p class="g" style="margin:5px 0 0">View all 18 comments</p><p class="g s12" style="margin:4px 0 16px">2 hours ago</p></div></article></div>${tbar("home","scan")}`,
+
+vScan:()=>`<div style="position:absolute;inset:0;background:#000;color:#fff">
+<div style="position:absolute;inset:0">${PH("souq.jpg","Camera view of the souq")}</div>
+<div style="position:absolute;top:47px;left:0;right:0;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;padding:0 4px;z-index:2"><button class="ib" data-back aria-label="Close">${I("x",28)}</button>
+<div role="tablist" aria-label="Code" style="justify-self:center;display:flex;background:rgba(255,255,255,.18);border-radius:18px;padding:3px;backdrop-filter:blur(12px)"><button role="tab" aria-selected="false" style="height:30px;padding:0 14px;border-radius:15px;font-weight:600">My code</button><button role="tab" aria-selected="true" style="height:30px;padding:0 14px;border-radius:15px;font-weight:600;background:#fff;color:#000">Scan</button></div>
+<button class="ib" aria-label="Flashlight"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v4l-3 4v10h-4V11L7 7zM7 7h10M12 14v2"/></svg></button></div>
+<button data-go="saved" class="hint" aria-label="Scan the code on the stall sign" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:236px;height:236px;border-radius:28px;box-shadow:0 0 0 999px rgba(0,0,0,.42)"><span style="position:absolute;inset:60px 64px 58px;display:block;background:#fff;padding:6px;border-radius:8px">${qr(7,100)}</span>${["left:0;top:0;border-width:4px 0 0 4px;border-radius:28px 0 0 0","right:0;top:0;border-width:4px 4px 0 0;border-radius:0 28px 0 0","left:0;bottom:0;border-width:0 0 4px 4px;border-radius:0 0 0 28px","right:0;bottom:0;border-width:0 4px 4px 0;border-radius:0 0 28px 0"].map(s=>`<span style="position:absolute;width:48px;height:48px;border:solid #fff;${s}"></span>`).join("")}</button>
+<p style="position:absolute;left:24px;right:24px;top:calc(44% + 136px);text-align:center;margin:0;font-size:15px;line-height:20px;z-index:2">Scan a LetsCatchup code to connect</p>
+<div style="position:absolute;left:12px;right:12px;bottom:34px;z-index:2">
+<div style="display:flex;align-items:center;gap:12px;background:rgba(30,30,30,.72);backdrop-filter:blur(16px);border-radius:14px;padding:12px 14px"><span class="f1"><span class="w6" style="display:block">Send my card back</span><span class="s13" style="color:#b5b5b5">You connect both ways with one scan</span></span><span class="sw on" role="switch" aria-checked="true" aria-label="Send my card back"><i></i></span></div>
+<div style="display:flex;justify-content:space-between;margin-top:12px"><button class="bt" style="color:#fff;padding:0 8px">${I("image",22)}From photos</button><button class="bt" style="color:#fff;padding:0 8px">${I("edit",20)}Paper card</button></div></div></div>`,
+
+vSaved:()=>`${sb}${nb("",{close:1})}<div class="body"><div style="text-align:center;padding:0 24px">
+<span style="display:inline-block;position:relative">${AV(88,{biz:1})}<span class="mm" style="width:30px;height:30px;right:-6px;bottom:-6px;border-width:3px" role="img" aria-label="Met in person">${I("check",15,{w:3})}</span></span>
+<p class="s13 w6" style="margin:14px 0 0;color:var(--met-t)">Connected · you follow each other</p>
+<h1 style="font-size:22px;line-height:26px;font-weight:700;margin:6px 0 0">How was Mariam's stall?</h1>
+<p class="g" style="margin:4px 0 0">${S_.stall} · just now</p></div>
+<div class="vib" style="padding:28px 24px 0;text-align:center"><span id="vf" style="font-size:52px;line-height:56px;display:block">${face(vibe)[1]}</span><span id="vl" class="s16 w6" style="display:block;margin-top:6px">${face(vibe)[2]}</span><input type="range" min="0" max="100" value="${vibe}" id="vibe" style="--p:${vibe}%" aria-label="How was it? Slide left for a bad experience, right for a good one" aria-valuetext="${face(vibe)[2]}"><div class="g s12" style="display:flex;justify-content:space-between"><span>Not good</span><span>Loved it</span></div><p class="g s12" style="margin:10px 0 0">Mariam sees the total, never your name.</p></div>
+<div style="padding:28px 24px 8px"><p class="w6" style="margin:0 0 14px;text-align:center">Keep the moment <span class="g" style="font-weight:400">· only you see it</span></p><div style="display:flex;justify-content:space-between">${[["camera","Selfie","moment"],["mic","Voice","moment"],["image","Photo","moment"],["more","More",""]].map(([i,l,g],k)=>`<button class="tool" ${g?`data-go="${g}"`:'data-act="sheet" data-s="more"'}><span class="${k===0?"hint":""}">${I(i,24)}</span>${l}</button>`).join("")}</div></div></div>
+<div class="m" style="padding:8px 16px 34px"><button class="bt blue full" data-go="contact">Done</button></div>`,
+
+vMoment:()=>`${sb}${nb("New moment",{back:1})}<div class="body">
+<div style="display:flex;justify-content:center;padding:4px 0 0"><div style="width:200px;aspect-ratio:4/5;border-radius:6px;overflow:hidden;position:relative">${selfie()}</div></div>
+<p class="m" style="margin:16px 0 8px;font-size:15px;line-height:20px">She mixed a rose-oud blend just for me. Ask for "my blend" next time.</p>
+<div style="padding-top:4px">
+<button class="cell" style="box-shadow:none;min-height:56px">${I("mic")}<span class="f1">Voice note<span class="g s13" style="display:block">0:24 · recorded at the stall</span></span><span data-act="play" class="hit" style="position:relative;width:32px;height:32px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center" role="button" aria-label="${playing?"Pause":"Play"} voice note">${playing?`<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx=".8" fill="#fff"/><rect x="7.5" y="1" width="3" height="10" rx=".8" fill="#fff"/></svg>`:I("play",12,{w:1})}</span></button>
+<button class="cell" style="box-shadow:none"><span style="font-size:22px;width:24px;text-align:center">${face(vibe)[1]}</span><span class="f1">How it felt</span><span class="v"><span>${face(vibe)[2]}</span>${I("right",16,{c:"#a8a8a8"})}</span></button>
+<button class="cell" style="box-shadow:none">${I("tag")}<span class="f1">Product and price</span><span class="v"><span>AED 180</span>${I("right",16,{c:"#a8a8a8"})}</span></button>
+<button class="cell" style="box-shadow:none">${I("clock")}<span class="f1">Remind me</span><span class="v"><span>Off</span>${I("right",16,{c:"#a8a8a8"})}</span></button>
+<button class="cell" style="box-shadow:none" data-act="sheet" data-s="visibility"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${vis==="me"?'<path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>':vis==="seller"?'<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14a6.5 6.5 0 0 1 3 6"/>':'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'}</svg><span class="f1">Who can see this</span><span class="v"><span>${VIS[vis][0]}</span>${I("right",16,{c:"#a8a8a8"})}</span></button><div style="height:12px"></div></div></div>
+<div class="m" style="padding:8px 16px 34px"><button class="bt blue full hint" data-go="contact">Save</button></div>`,
+
+vContact:(t)=>`<div style="position:absolute;inset:0;display:flex;flex-direction:column;background:#f2f2f7">${sb}${nb("",{back:1,right:`<button class="ib" data-act="sheet" data-s="contactMenu" aria-label="More options">${I("more",22)}</button>`})}<div class="body">
+<div style="text-align:center;padding:0 24px"><span style="display:inline-block">${AV(96,{biz:1,met:1})}</span><h1 style="font-size:22px;line-height:26px;font-weight:600;margin:12px 0 2px">${S_.name}${VER(17)}</h1><p class="g" style="margin:0;font-size:15px">${S_.cat} · Home business</p></div>
+<div class="m" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px">${[["bag","order","order"],["chat","message",""],["phone","call",""],["store","page","page"]].map(([i,l,g])=>`<button class="tile ${g==="page"&&t?"hint":""}" style="background:#fff;color:var(--blue)" ${g?`data-go="${g}"`:""}>${I(i,24)}<span style="color:#000">${l}</span></button>`).join("")}</div>
+<div class="m" style="margin-top:12px"><div style="background:#fff;border-radius:12px;overflow:hidden">
+${[["met in person",`12 Dec, 8:14 pm · ${S_.stall}`,"#000",1],["mobile","+971 50 123 4567","var(--blue)"],["username","@"+S_.user,"var(--blue)"]].map(([l,v,c,met],k)=>`<div style="padding:10px 16px;${k?"box-shadow:inset 16px .5px 0 -16px var(--sep)":""}"><div class="s13" style="color:${met?"var(--met-t)":"#000"};display:flex;align-items:center;gap:4px">${met?I("users",13,{w:2.6}):""}${l}</div><div style="font-size:16px;line-height:21px;color:${c}">${v}</div></div>`).join("")}</div></div>
+<div class="m" style="margin-top:12px"><div style="background:#fff;border-radius:12px;overflow:hidden"><div class="ttabs" role="tablist" style="border-bottom:.5px solid var(--sep)">${["Moments","Photos","Voice","Orders"].map((l,k)=>`<button role="tab" aria-selected="${k===0}" style="font-size:14px">${l}</button>`).join("")}</div>
+<div style="padding:12px"><div style="border-radius:8px;overflow:hidden;aspect-ratio:4/5">${selfie()}</div><div style="margin-top:10px">${voice()}</div><p style="margin:10px 0 0;font-size:15px;line-height:20px">She mixed a rose-oud blend just for me. Ask for "my blend" next time.</p><p class="g" style="margin:6px 0 0">${face(vibe)[1]} ${face(vibe)[2]} · Oud Al Dhafra, AED 180</p><p class="g s12" style="margin:4px 0 4px">12 December 2026 · Heritage Souq</p></div></div></div><div style="height:16px"></div></div>${t?"":tbar("network","network")}</div>`,
+
+vNet:(q)=>`${sb}<div class="nb home"><span style="font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.3px">Network</span><span class="r"><button class="ib" aria-label="Add a paper card">${I("plusSq",26)}</button></span></div>
+<div class="m" style="padding-top:2px"><button class="search ${q?"":"hint"}" data-go="${q?"":"search"}">${I("search",16,{c:"#737373",w:2.4})}<span style="${q?"color:#000":""}">${q?'oud<span style="border-left:1.5px solid var(--blue);margin-left:1px"></span>':"Search people, places, moments"}</span></button></div>
+<div class="ttabs" role="tablist" style="margin-top:6px">${[["all","All"],["biz","Businesses"],["people","People"]].map(([k,l])=>`<button role="tab" aria-selected="${net===k}" data-act="net" data-k="${k}">${l}</button>`).join("")}</div>
+<div class="body">
+${(q?[[S_.name,"MO","#111",`${face(vibe)[1]} Selfie, voice note · rose-<b style="color:#000">oud</b> blend`,"Perfumes · Stall 14","7d",1,1,1,1]]:[[S_.name,"MO","#111",`${face(vibe)[1]} Selfie, voice note · rose-oud blend`,"Perfumes · Stall 14","7d",1,1,1,1],["Al Dhafra Date Farm","AD","#1F5C3A","Khalas dates 1 kg · AED 35","Dates · Stall 3","3d",1,1,1,0],["Sadu Weaves by Fatima","SW","#9C2C55","Voice note · 0:18","Handwoven crafts","5d",1,0,1,0],["Rahul Menon","RM","#6b5b8a","Saved your card at the souq","Visitor","6d",0,0,0,0],["Karak Corner","KC","#3a3a3a","Tea and snacks truck","Food truck","6d",0,0,1,0]]).map(([n,t,c,line2,line1,w,met,v,biz,first])=>`<button class="row ${q&&first?"hint":""}" ${q&&first?'data-go="found"':""} style="align-items:flex-start;padding:10px 16px 0;gap:12px">${AV(56,{bg:c,t,met,biz})}<span class="f1" style="min-width:0;padding-bottom:10px;border-bottom:.5px solid var(--sep)"><span style="display:flex;align-items:baseline;gap:8px"><span class="w6 f1" style="font-size:16px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}${v?VER(14):""}</span><span class="g s13">${w}</span></span><span class="g" style="display:block;font-size:15px;line-height:20px">${line1}</span><span class="g" style="display:block;font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${line2}</span></span></button>`).join("")}
+${q?"":`<p class="m g s12" style="display:flex;align-items:center;gap:8px;margin:14px 0"><span class="mm" style="position:static;width:16px;height:16px;border-width:0">${I("users",9,{w:2.6})}</span>Green mark: you met in person</p>`}</div>${tbar("network")}`,
+
+vPage:(step)=>`<div style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="body">
+<div style="position:relative;height:178px">${stall()}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 45%)"></div><div style="position:absolute;top:0;left:0;right:0;color:#fff">${sb}</div>
+<div style="position:absolute;top:47px;left:4px;right:4px;display:flex;justify-content:space-between;color:#fff"><button class="ib" data-back aria-label="Back" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("left",22)}</button><button class="ib" data-act="sheet" data-s="pageMenu" aria-label="More options" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("more",20)}</button></div></div>
+<div class="m" style="position:relative;margin-top:-34px;display:flex;align-items:flex-end;gap:12px"><span style="padding:3px;background:#fff;border-radius:24px;display:inline-block">${AV(80,{biz:1})}</span><span class="g s13" style="padding-bottom:6px;display:flex;align-items:center;gap:4px;color:var(--met-t)" class="w6">${I("pin",14,{w:2.4})}<span class="w6">Open now · ${S_.stall}</span></span></div>
+<div class="m" style="padding-top:8px"><div style="font-size:20px;line-height:24px;font-weight:700">${S_.name}${VER(15)}</div><div class="g" style="margin-top:2px">${S_.cat} · Home business · Madinat Zayed</div><div style="margin-top:6px">Oud and musk blended by hand. Custom blends, gifts and wholesale.</div></div>
+<div class="m" style="margin-top:12px"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;border:.5px solid var(--sep);border-radius:14px;overflow:hidden">
+<div style="padding:10px 12px"><div class="w7" style="font-size:17px;display:flex;align-items:center;gap:4px;color:var(--met-t)">${I("users",15,{w:2.6})}214</div><div class="g s12">met in person</div></div>
+<button data-act="sheet" data-s="felt" style="padding:10px 12px;text-align:left;box-shadow:inset .5px 0 0 var(--sep)"><div class="w7" style="font-size:17px">😄 80%</div><div class="g s12">felt good</div></button>
+<div style="padding:10px 12px;box-shadow:inset .5px 0 0 var(--sep)"><div class="w7" style="font-size:17px">388</div><div class="g s12">followers</div></div></div></div>
+<div class="m" style="display:flex;gap:8px;margin-top:12px"><button class="bt blue f1 ${step===2?"hint":""}" data-go="order">${I("bag",18,{w:2.2})}Order</button><button class="bt grey f1">Message</button><button class="bt grey" data-act="sheet" data-s="follow" style="padding:0 12px" aria-label="Following options">Following ${I("down",14,{w:2.4})}</button></div>
+<div class="m" style="display:flex;align-items:center;margin-top:10px;position:relative">${reactRow(step===1)}</div>
+<div style="display:flex;gap:10px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none"><button data-act="sheet" data-s="cardView" style="width:72px;flex:none;text-align:left" class="s12" aria-label="Business card"><span style="display:grid;place-items:center;width:72px;height:90px;border-radius:12px;background:#eef3ee">${cardMini("mo",60)}</span><span style="display:block;margin-top:5px" class="w6">Card</span></button>${[["Menu",()=>PH("attar.jpg","Attar")],["Liwa '26",()=>PH("oasis.jpg","Liwa oasis")],["Blends",()=>PH("shelf.jpg","Perfume shelf")],["Gifts",()=>PH("weaving.jpg","Hand weaving")]].map(([l,pic])=>`<button style="width:72px;flex:none;text-align:left" class="s12" aria-label="Highlight: ${l}"><span style="display:block;width:72px;height:90px;border-radius:12px;overflow:hidden">${pic()}</span><span style="display:block;margin-top:5px" class="w6">${l}</span></button>`).join("")}</div>
+<div class="ttabs" role="tablist" style="margin-top:10px">${["Posts","Menu","About"].map((l,k)=>`<button role="tab" aria-selected="${k===0}">${l}</button>`).join("")}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px">${[PH("shelf.jpg","Perfume shelf"),selfie(),PH("bottle-black.jpg","Black perfume bottle"),PH("stall-cover.jpg","Attar bottles")].map(p=>`<div style="aspect-ratio:4/5;overflow:hidden;border-radius:10px;background:#efefef">${p}</div>`).join("")}</div></div></div>`,
+
+vOrder:()=>S.vPage(0)+`<div class="scrim" style="align-items:flex-end"><div data-stop role="dialog" aria-modal="true" aria-label="Order" style="background:#fff;width:100%;height:94%;border-radius:12px 12px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .25s cubic-bezier(.2,.8,.2,1)">
+<div style="flex:1;overflow-y:auto;scrollbar-width:none"><div style="position:relative;height:250px">${bottle(250)}<button class="ib" data-back aria-label="Close" style="position:absolute;left:12px;top:12px;width:36px;height:36px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)">${I("x",20,{w:2.4})}</button></div>
+<div class="m" style="padding-top:16px;padding-bottom:16px"><h2 style="margin:0;font-size:22px;line-height:26px;font-weight:700">Oud Al Dhafra, 12 ml</h2><p style="margin:4px 0 0;font-size:16px">AED 180</p><p class="g" style="margin:6px 0 0">Mariam's Oud & Musk · bought on 12 Dec</p></div>
+<div style="height:8px;background:#f2f2f2"></div>
+<div class="m" style="display:flex;align-items:center;justify-content:space-between;padding-top:16px"><div><div class="w7" style="font-size:17px">How should she make it?</div><div class="g s13">Choose 1</div></div><span class="s12 w6" style="background:#efefef;border-radius:10px;padding:3px 8px">Required</span></div>
+${[["same","Same as last time","Your rose-oud blend"],["custom","Make it for me","Describe it in a note"]].map(([k,l,d])=>`<button class="cell" role="radio" aria-checked="${kind===k}" data-act="kind" data-k="${k}" style="min-height:58px"><span class="radio ${kind===k?"on":""}"></span><span class="f1">${l}<span class="g s13" style="display:block">${d}</span></span></button>`).join("")}
+<div style="height:8px;background:#f2f2f2;margin-top:8px"></div>
+<div class="m" style="padding-top:16px"><div class="w7" style="font-size:17px">Delivery</div><div class="g s13">Choose 1</div></div>
+${[["courier","Courier to me","Abu Dhabi · Mariam confirms the fee"],["collect","Collect","Stall 14, or Madinat Zayed after 2 Jan"]].map(([k,l,d])=>`<button class="cell" role="radio" aria-checked="${deliver===k}" data-act="deliver" data-k="${k}" style="min-height:58px"><span class="radio ${deliver===k?"on":""}"></span><span class="f1">${l}<span class="g s13" style="display:block">${d}</span></span></button>`).join("")}
+<div style="height:8px;background:#f2f2f2;margin-top:8px"></div>
+<button class="cell" role="switch" aria-checked="${gift}" data-act="gift" style="min-height:60px">${I("gift")}<span class="f1">Send as a gift<span class="g s13" style="display:block">Gift wrap and a card</span></span><span class="sw ${gift?"on":""}"><i></i></span></button>
+<button class="cell" style="min-height:56px">${I("chat")}<span class="f1">Add a note for Mariam</span>${I("right",16,{c:"#a8a8a8"})}</button>
+<p class="m g s12" style="margin:8px 0 20px">Mariam confirms the price and delivery before you pay anything.</p></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 16px 34px;border-top:.5px solid var(--sep)"><div style="display:flex;align-items:center;gap:6px;background:#efefef;border-radius:22px;height:44px;padding:0 6px"><button class="circ" data-act="qty" data-d="-1" aria-label="Fewer">${I("minus",18)}</button><span class="w6" aria-live="polite" style="min-width:16px;text-align:center">${qty}</span><button class="circ" data-act="qty" data-d="1" aria-label="More">${I("plus",18)}</button></div><button class="bt blue f1 hint" data-go="sent" style="justify-content:space-between">Send request<span>AED ${180*qty}</span></button></div></div></div>`,
+
+vSent:()=>S.vPage(0)+`<div class="snack" role="status">Order sent. Mariam usually replies within an hour.</div>`,
+
+/* seller */
+sMe:()=>`<div class="body" style="padding-bottom:0">
+<div style="position:relative;height:150px">${stall()}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,.15) 70%)"></div><div style="position:absolute;top:0;left:0;right:0;color:#fff">${sb}</div>
+<div style="position:absolute;top:47px;left:12px;right:4px;display:flex;align-items:center;color:#fff"><button class="w7" style="display:flex;align-items:center;gap:4px;font-size:18px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)">${S_.user}${I("down",16,{w:2.4})}</button><span class="f1"></span><button class="ib hint" data-go="post" aria-label="Create" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("plus",22,{w:2.4})}</button><button class="ib" aria-label="Menu" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("menu",20)}</button></div></div>
+<div class="m" style="position:relative;margin-top:-30px;display:flex;align-items:flex-end;gap:12px"><span style="padding:3px;background:#fff;border-radius:22px;display:inline-block">${AV(72,{biz:1})}</span><button class="s13" style="margin-bottom:4px;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:#e3f5ec;color:var(--met-t)"><span style="width:8px;height:8px;border-radius:50%;background:var(--met)"></span><span class="w6">Open · ${S_.stall}</span>${I("down",13,{w:2.6})}</button></div>
+<div class="m" style="padding-top:8px"><div style="font-size:20px;line-height:24px;font-weight:700">${S_.name}${VER(15)}</div><div class="g" style="margin-top:2px">${S_.cat} · Home business</div></div>
+<div class="m" style="display:flex;gap:8px;margin-top:12px"><button class="bt sm grey f1">Edit page</button><button class="bt sm grey f1" data-go="qr">${I("qr",16)}Stall code</button><button class="bt sm grey" style="width:32px;padding:0" aria-label="Share page">${I("share",16)}</button></div>
+${cardRow("mo","cardMine","Your business card","Show, share or print")}
+<div class="m" style="margin-top:14px"><div style="border:.5px solid var(--sep);border-radius:14px;padding:12px 14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="w7 s16">Today at Liwa</span><span class="g s12">Updated 2 min ago</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:10px">${[[`<span style="color:var(--met-t)">44</span>`,"met you"],["😄 82%","felt good",1],[`9 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);vertical-align:middle"></span>`,"new requests"]].map(([n,l,f])=>`<${f?'button data-act="sheet" data-s="felt"':"div"} style="text-align:left"><div class="w7" style="font-size:20px;line-height:24px">${n}</div><div class="g s12">${l}</div></${f?"button":"div"}>`).join("")}</div>
+<div class="bars" style="margin-top:12px;height:44px">${[18,26,41,33,52,44].map((v,i)=>`<i class="${i===5?"t":""}" style="height:${v/52*100}%"></i>`).join("")}</div><div class="g s12" style="display:flex;justify-content:space-between;margin-top:4px">${["Fri","Sat","Sun","Mon","Tue","Today"].map(d=>`<span style="flex:1;text-align:center">${d}</span>`).join("")}</div></div></div>
+<div style="margin-top:8px">
+<button class="cell">${I("bag")}Requests<span class="v"><span style="background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:20px;font-weight:600">9</span>${I("right",16,{c:"#c7c7c7"})}</span></button><div class="hr" style="margin-left:52px"></div>
+<button class="cell">${I("users")}Moments visitors shared<span class="v"><span>12</span>${I("right",16,{c:"#c7c7c7"})}</span></button><div class="hr" style="margin-left:52px"></div>
+<button class="cell">${I("tag")}Menu and prices<span class="v"><span>8 items</span>${I("right",16,{c:"#c7c7c7"})}</span></button></div><div style="height:8px"></div>
+</div>${tbar("me",0,"MO")}`,
+
+sPost:()=>`${sb}${nb("New post",{close:1})}<div class="body">
+<div class="m" style="display:flex;gap:10px;padding-top:8px">${AV(36,{biz:1})}<p style="margin:0;font-size:15px;line-height:20px" class="f1">The rose-oud blend is back in stock. Everyone I met at Liwa gets it first, delivered across the UAE.</p></div>
+<div class="m" style="margin-top:12px;position:relative"><div style="aspect-ratio:4/3.4;border-radius:14px;overflow:hidden">${bottle()}</div><span style="position:absolute;left:28px;bottom:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.62);color:#fff;border-radius:8px;padding:5px 9px" class="s13 w6">${I("tag",14,{w:2.4})}Oud Al Dhafra · AED 180</span></div>
+<p class="m w7" style="margin:16px 0 8px">Who sees it first</p>
+<div class="m" style="display:flex;gap:6px">${[["People I met",214,1],["Followers",388],["Everyone"]].map(([l,n,on])=>`<button data-act="sheet" data-s="audience" style="height:34px;padding:0 10px;border-radius:17px;display:flex;align-items:center;gap:5px;font-weight:600;font-size:13px;${on?"background:#e3f5ec;color:var(--met-t);box-shadow:inset 0 0 0 1.5px var(--met)":"box-shadow:inset 0 0 0 1px var(--sep)"}">${on?I("check",15,{w:2.8}):""}${l}${n?` <span style="font-weight:400;opacity:.8">${n}</span>`:""}</button>`).join("")}</div>
+<p class="m g s13" style="margin:8px 0 6px">They get it today. Followers see it tomorrow.</p>
+<div class="hr" style="margin-top:8px"></div>
+<button class="cell">${I("pin")}Place<span class="v"><span>Heritage Souq · Stall 14</span>${I("right",16,{c:"#c7c7c7"})}</span></button><div class="hr" style="margin-left:52px"></div>
+<button class="cell" role="switch" aria-checked="true">${I("bag")}<span class="f1">Orders from this post<span class="g s13" style="display:block">Adds an Order button</span></span><span class="sw on"><i></i></span></button><div class="hr"></div></div>
+<div style="padding:10px 16px 34px;border-top:.5px solid var(--sep)"><button class="bt blue full hint" data-go="inbox">Share with 214 people</button></div>`,
+
+sInbox:()=>`${sb}${nb("Requests",{back:1})}<div class="ttabs" role="tablist">${[["orders","Orders 3"],["partners","Partners 3"]].map(([k,l])=>`<button role="tab" aria-selected="${reqTab===k}" data-act="req" data-k="${k}">${l}</button>`).join("")}</div>
+<div class="body" style="background:#f5f5f5;padding:8px 0">${(reqTab==="orders"?[["Sara A.","SA","#5b6b8a","Met 12 Dec","Oud Al Dhafra 12 ml × 1","Made for her · courier to Abu Dhabi","AED 180","now","attar.jpg"],["Rahul M.","RM","#6b5b8a","Met 11 Dec","Musk gift set × 2","Gift wrap · collect Friday","AED 240","1h","shelf.jpg"],["Noura K.","NK","#8a5b6b","Met 13 Dec","White musk 6 ml × 3","Same as last time · courier","AED 165","3h","bottle-black.jpg"]]:[["Gift shop, Abu Dhabi","GS","#3a3a3a","Met 12 Dec","Wants to stock your rose-oud blend","40 bottles a month to start",0,"now"],["Desert camp, Liwa","DC","#1F5C3A","Met 11 Dec","Perfume corner for winter nights","Weekends, Dec to Feb",0,"2h"],["Wedding planner, Al Ain","WP","#9C2C55","Not met yet","Guest gifts for 120 people","Wedding on 14 Feb",0,"Sun"]]).map(([n,t,c,met,what,det,price,w,img],x)=>`<div style="background:#fff;margin:0 0 8px;padding:12px 16px">
+<div style="display:flex;align-items:center;gap:10px">${AV(40,{bg:c,t,met:met.startsWith("Met"),biz:reqTab!=="orders"})}<span class="f1" style="min-width:0"><span class="w6" style="display:block">${n}</span><span class="s12" style="color:${met.startsWith("Met")?"var(--met-t)":"var(--g)"}">${met}</span></span><span class="g s12">${w}</span></div>
+<div style="display:flex;gap:10px;margin-top:10px;align-items:center">${img?`<span style="width:52px;height:52px;border-radius:8px;overflow:hidden;flex:none">${PH(img,"")}</span>`:""}<span class="f1" style="min-width:0"><span class="w6" style="display:block">${what}</span><span class="g s13">${det}</span></span>${price?`<span class="w7">${price}</span>`:""}</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="bt sm grey f1">${reqTab==="orders"?"Decline":"Not now"}</button><button class="bt sm grey f1">Message</button><button class="bt sm blue f1 ${x===0?"hint":""}" data-go="${x===0?"qr":""}">${reqTab==="orders"?"Accept":"Reply"}</button></div></div>`).join("")}</div>`,
+
+sQR:()=>`<div style="position:absolute;inset:0;background:#0f1413;color:#fff;display:flex;flex-direction:column"><div style="color:#fff">${sb}</div>
+<div class="nb" style="color:#fff"><span><button class="ib" data-back aria-label="Close">${I("x",26)}</button></span><h2>Stall sign</h2><span></span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:4px 44px">
+<div style="background:#fff;color:#000;border-radius:6px;width:100%;aspect-ratio:1/1.414;padding:22px 22px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.5)">
+<img src="img/lc-lockup-light-bg.svg" alt="LetsCatchup" style="height:16px;display:block">
+<p style="margin:12px 0 0;font-size:20px;line-height:24px;font-weight:800">Met us? Scan to stay in touch.</p>
+<div style="width:64%;aspect-ratio:1;margin-top:14px;position:relative">${qr(7,250)}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #fff;border-radius:9px">${AV(36,{biz:1})}</span></div>
+<p class="w7" style="margin:12px 0 0;font-size:15px">${S_.name}</p><p class="g s12" style="margin:2px 0 0">Stall 14 · Liwa Festival</p>
+<span class="f1"></span><p class="s12" style="margin:0;color:var(--met-t);display:flex;align-items:center;gap:4px">${I("users",13,{w:2.6})}Order again and see new blends</p></div></div>
+<p style="margin:14px 32px 0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;line-height:18px">This code never changes. Print it once and it works all season, and after.</p>
+<div style="display:flex;gap:8px;padding:16px 16px 34px"><button class="bt f1" style="background:rgba(255,255,255,.14);color:#fff">${I("share",18)}Share</button><button class="bt blue f1">${I("download",18)}Print A5 sign</button></div></div>`
+};
+
+/* ---------- all screens: entry ---------- */
+S.xWelcome=()=>`<div style="position:absolute;inset:0;color:#fff;display:flex;flex-direction:column">${PH("souq.jpg","A souq at dusk")}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.05) 35%,rgba(0,0,0,.82) 72%)"></div>
+<div style="position:absolute;top:0;left:0;right:0;color:#fff">${sb}</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:0 24px 34px">
+<img src="img/lc-lockup-dark-bg.svg" alt="LetsCatchup" style="height:34px;display:block">
+<h1 style="font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.6px;margin:18px 0 8px">Every connection starts face to face.</h1>
+<p style="margin:0;font-size:16px;line-height:22px;color:rgba(255,255,255,.85)">Scan a stall, keep the moment, order again long after the festival.</p>
+<button class="bt blue full" style="margin-top:24px">Get started</button><button class="bt full" style="margin-top:8px;color:#fff">I already have an account</button>
+<p class="s12" style="text-align:center;margin:10px 0 0;color:rgba(255,255,255,.6)">No password. We email you a 6-digit code.</p></div></div>`;
+
+S.xCode=()=>`${sb}${nb("",{back:1})}<div class="body m" style="padding-top:8px">
+<h1 style="font-size:24px;line-height:28px;font-weight:700;margin:0">Enter your code</h1>
+<p class="g" style="margin:6px 0 0;font-size:15px;line-height:20px">We sent 6 digits to <span style="color:#000" class="w6">sara@example.com</span>. <button style="color:var(--blue)" class="w6">Change</button></p>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:28px" role="group" aria-label="6-digit code">${["4","8","2","9","",""].map((d,k)=>`<span style="height:56px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:600;${k===4?"box-shadow:inset 0 0 0 2px var(--blue)":"background:#f2f2f2"}">${d}${k===4?'<span style="width:2px;height:26px;background:var(--blue);animation:pl 1s infinite"></span>':""}</span>`).join("")}</div>
+<p class="g s13" style="margin:16px 0 0">Didn't get it? <span class="w6" style="color:#000">Resend in 0:42</span></p></div>
+<div class="m" style="padding:8px 16px 34px"><button class="bt grey full" style="color:#a8a8a8">Continue</button></div>`;
+
+S.xType=()=>{const opts=[["visitor","I'm visiting","Save stalls you meet, keep moments, order again.",AV(44,{bg:"#5b6b8a",t:"SA"})],["biz","I run a business","Shop, stall, farm or brand. Get a page and a stall code.",AV(44,{bg:"#111",t:"MO",biz:1})],["home","Home business","Selling from home, no shop needed.",AV(44,{bg:"#1F5C3A",t:"HB",biz:1})]];
+ return `${sb}${nb("",{back:1})}<div class="body m" style="padding-top:8px"><p class="g s13 w6" style="margin:0">Step 1 of 3</p><h1 style="font-size:24px;line-height:28px;font-weight:700;margin:4px 0 20px">What brings you here?</h1>
+${opts.map(([k,t,d,av],n)=>`<button style="display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:14px;margin-bottom:10px;text-align:left;${n===1?"box-shadow:inset 0 0 0 2px var(--blue);background:#f5f8fe":"box-shadow:inset 0 0 0 1px var(--sep)"}" role="radio" aria-checked="${n===1}">${av}<span class="f1"><span class="w6" style="display:block;font-size:16px;line-height:20px">${t}</span><span class="g">${d}</span></span><span class="radio ${n===1?"on":""}"></span></button>`).join("")}
+<p class="g s13" style="margin:8px 0 0">You can add a business later from your profile.</p></div>
+<div class="m" style="padding:8px 16px 34px"><button class="bt blue full">Continue</button></div>`};
+
+S.xExplore=()=>`${sb}<div class="nb home"><span style="font-size:24px;line-height:28px;font-weight:700">Explore</span><span class="r"><button class="ib" aria-label="Map">${I("map",25)}</button></span></div>
+<div class="m"><button class="search">${I("search",16,{c:"#737373",w:2.4})}<span>Shops, products, stalls</span></button></div>
+<div style="display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none">${["Near me","Open now","Perfume","Dates","Crafts","Food"].map((c,k)=>`<button style="height:32px;padding:0 12px;border-radius:8px;flex:none;font-weight:600;${k===0?"background:#000;color:#fff":"box-shadow:inset 0 0 0 1px var(--sep)"}">${k===0?I("pin",14,{w:2.4})+" ":""}${c}</button>`).join("")}</div>
+<div class="body"><div class="m" style="display:flex;justify-content:space-between;align-items:baseline;padding-top:14px"><span class="s16 w7">At Liwa Festival now</span><button class="w6" style="color:var(--blue)">See all</button></div>
+<div style="display:flex;gap:10px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none">${[["stall-cover.jpg","Mariam's Oud & Musk","Stall 14","80%","MO","#111"],["dates.jpg","Al Dhafra Date Farm","Stall 3","91%","AD","#1F5C3A"],["weaving.jpg","Sadu Weaves","Stall 22","87%","SW","#9C2C55"]].map(([img,n,st,f,t,c])=>`<button style="width:168px;flex:none;text-align:left"><span style="display:block;height:112px;border-radius:12px;overflow:hidden;position:relative">${PH(img,n)}<span style="position:absolute;left:8px;bottom:-1px;transform:translateY(50%)"></span></span><span style="display:flex;gap:8px;align-items:center;margin-top:8px">${AV(28,{bg:c,t,biz:1})}<span style="min-width:0"><span class="w6" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</span><span class="g s12">${st} · <span style="color:var(--met-t)">😄 ${f}</span></span></span></span></button>`).join("")}</div>
+<div class="m" style="padding-top:18px"><span class="s16 w7">Posts near you</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 12px">${[["attar.jpg",1.25],["oasis.jpg",1],["shelf.jpg",1],["dates.jpg",1.25]].map(([img,r])=>`<div style="aspect-ratio:1/${r};border-radius:10px;overflow:hidden">${PH(img,"Post")}</div>`).join("")}</div></div>${tbar("explore")}`;
+
+/* ---------- all screens: discovery and messages ---------- */
+S.xEvent=()=>`<div style="position:absolute;inset:0;display:flex;flex-direction:column"><div class="body">
+<div style="position:relative;height:210px">${PH("oasis.jpg","Liwa oasis")}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 40%,rgba(0,0,0,.55))"></div><div style="position:absolute;top:0;left:0;right:0;color:#fff">${sb}</div>
+<div style="position:absolute;top:47px;left:4px;right:4px;display:flex;justify-content:space-between;color:#fff"><button class="ib" data-back aria-label="Back" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("left",22)}</button><button class="ib" aria-label="Share" style="background:rgba(0,0,0,.28);width:36px;height:36px;margin:4px">${I("share",19)}</button></div>
+<div style="position:absolute;left:16px;bottom:12px;color:#fff"><span class="s12 w6" style="background:var(--met);padding:3px 8px;border-radius:6px">Happening now</span></div></div>
+<div class="m" style="padding-top:14px"><h1 style="font-size:22px;line-height:26px;font-weight:700;margin:0">Liwa International Festival</h1>
+<p class="g" style="margin:4px 0 0;display:flex;align-items:center;gap:6px">${I("cal",15,{w:2.2})}11 Dec – 2 Jan · ${I("pin",15,{w:2.2})}Liwa, Al Dhafra</p></div>
+<div class="m" style="display:flex;gap:8px;margin-top:14px"><button class="bt blue f1">${I("check",18,{w:2.6})}Going</button><button class="bt grey f1">${I("map",18)}Stall map</button></div>
+<div class="m" style="margin-top:14px"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;border:.5px solid var(--sep);border-radius:14px">${[["86","sellers"],["3,412","met in person",1],["1.2k","going"]].map(([n,l,g],k)=>`<div style="padding:10px 12px;${k?"box-shadow:inset .5px 0 0 var(--sep)":""}"><div class="w7" style="font-size:17px;${g?"color:var(--met-t)":""}">${n}</div><div class="g s12">${l}</div></div>`).join("")}</div></div>
+<div class="ttabs" role="tablist" style="margin-top:12px">${["Sellers","Posts","About"].map((l,k)=>`<button role="tab" aria-selected="${k===0}">${l}</button>`).join("")}</div>
+<div style="display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none">${["All 86","Perfume","Dates","Crafts","Food"].map((c,k)=>`<button style="height:32px;padding:0 12px;border-radius:8px;flex:none;font-weight:600;${k===0?"background:#000;color:#fff":"box-shadow:inset 0 0 0 1px var(--sep)"}">${c}</button>`).join("")}</div>
+${[["Mariam's Oud & Musk","MO","#111","Perfumes · Stall 14",1,"80%"],["Al Dhafra Date Farm","AD","#1F5C3A","Dates · Stall 3",1,"91%"],["Sadu Weaves by Fatima","SW","#9C2C55","Crafts · Stall 22",0,"87%"],["Karak Corner","KC","#3a3a3a","Food truck · Gate 2",0,"76%"]].map(([n,t,c,sub,met,f])=>`<div class="row" style="padding:10px 16px">${AV(48,{bg:c,t,biz:1,met})}<span class="f1" style="min-width:0"><span class="w6" style="display:block">${n}</span><span class="g">${sub} · <span style="color:var(--met-t)">😄 ${f}</span></span></span><button class="bt sm grey">${met?"Following":"Follow"}</button></div>`).join("")}
+<div style="height:12px"></div></div></div>`;
+
+S.xActivity=()=>{const row=(av,txt,time,right,unread)=>`<div class="row" style="padding:10px 16px;align-items:center;${unread?"background:#f5f8fe":""}">${av}<span class="f1" style="min-width:0;line-height:18px">${txt} <span class="g">${time}</span></span>${right}</div>`;
+ const th=(img)=>`<span style="width:44px;height:44px;border-radius:8px;overflow:hidden;flex:none">${PH(img,"")}</span>`;
+ return `${sb}${nb("Activity",{back:1})}<div class="body">
+<p class="m s16 w7" style="margin:8px 0 4px">Today</p>
+${row(AV(44,{bg:"#111",t:"MO",biz:1,met:1}),`<b class="w6">mariam.oud</b> accepted your order for Oud Al Dhafra. She'll message you the delivery fee.`,"2m",th("attar.jpg"),1)}
+${row(AV(44,{bg:"#1F5C3A",t:"AD",biz:1,met:1}),`<b class="w6">aldhafra.dates</b> posted for people they met: first Khalas of the season.`,"1h",th("dates.jpg"),1)}
+${row(AV(44,{bg:"#6b5b8a",t:"RM",met:1}),`<b class="w6">Rahul Menon</b> saved your card at the souq.`,"3h",`<button class="bt sm blue">Follow back</button>`)}
+<p class="m s16 w7" style="margin:16px 0 4px">This week</p>
+${row(`<span style="width:44px;height:44px;border-radius:50%;background:#e3f5ec;color:var(--met-t);display:grid;place-items:center;flex:none">${I("clock",22)}</span>`,`Reminder: reorder from <b class="w6">Sadu Weaves</b>? You saved a voice note there 5 days ago.`,"2d",`<button class="bt sm grey">Open</button>`)}
+${row(AV(44,{bg:"#111",t:"MO",biz:1,met:1}),`<b class="w6">mariam.oud</b> and 330 others reacted 🔥 to stalls you follow.`,"3d","")}
+${row(`<span style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none">${PH("oasis.jpg","")}</span>`,`<b class="w6">Liwa International Festival</b> starts tomorrow. 86 sellers you can meet.`,"5d","")}
+</div>`};
+
+S.xChat=()=>{const me=(t,time)=>`<div style="display:flex;justify-content:flex-end;margin:3px 12px"><div style="max-width:76%;background:var(--blue);color:#fff;border-radius:18px 18px 6px 18px;padding:8px 12px;font-size:15px;line-height:20px">${t}<span style="font-size:11px;opacity:.75;margin-left:8px">${time}</span></div></div>`;
+ const them=(t,time)=>`<div style="display:flex;margin:3px 12px"><div style="max-width:76%;background:#efefef;border-radius:18px 18px 18px 6px;padding:8px 12px;font-size:15px;line-height:20px">${t}<span class="g" style="font-size:11px;margin-left:8px">${time}</span></div></div>`;
+ return `${sb}<div class="nb" style="grid-template-columns:48px 1fr 88px;border-bottom:.5px solid var(--sep)"><button class="ib" data-back aria-label="Back">${I("left",26)}</button><span style="display:flex;align-items:center;gap:10px;min-width:0">${AV(36,{bg:"#111",t:"MO",biz:1,met:1})}<span style="min-width:0"><span class="w6" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${S_.name}</span><span class="s12" style="color:var(--met-t)">Met 12 Dec · Stall 14</span></span></span><span class="r"><button class="ib" aria-label="Call">${I("phone",22)}</button><button class="ib" aria-label="More">${I("more",20)}</button></span></div>
+<div class="body" style="padding:10px 0">
+<div class="m" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--sep)"><span style="width:48px;height:48px;border-radius:8px;overflow:hidden;flex:none">${PH("attar.jpg","")}</span><span class="f1"><span class="g s12" style="display:block">Your order</span><span class="w6" style="display:block">Oud Al Dhafra × 1</span><span class="g s13">Courier · AED 180</span></span><span class="s12 w6" style="color:var(--met-t);background:#e3f5ec;padding:3px 8px;border-radius:6px">Accepted</span></div></div>
+<p class="g s12" style="text-align:center;margin:6px 0">Today</p>
+${them("Sara! Of course, I remember the rose-oud blend 😊","9:12")}
+${them("Courier to Abu Dhabi is AED 20. I can send it tomorrow morning.","9:12")}
+<div style="display:flex;margin:3px 12px"><div style="width:200px;border-radius:18px 18px 18px 6px;overflow:hidden">${PH("attar.jpg","Photo of the new bottle",150)}</div></div>
+${me("Perfect, please send it. Can you add a small sample of the white musk?","9:15")}
+<div style="display:flex;margin:3px 12px"><div style="background:#efefef;border-radius:18px 18px 18px 6px;padding:6px 12px 6px 6px;display:flex;align-items:center;gap:8px;width:220px"><span style="width:32px;height:32px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center">${I("play",12,{w:1})}</span>${wave().replace('class="wave','style="flex:1" class="wave')}<span class="g s12">0:09</span></div></div>
+${them("Done ✓ Payment link coming now.","9:16")}</div>
+<div style="display:flex;align-items:center;gap:8px;padding:8px 12px 34px;border-top:.5px solid var(--sep)"><button class="ib" style="width:36px;height:36px;background:#efefef" aria-label="Attach">${I("plus",20)}</button><span style="flex:1;height:40px;border-radius:20px;box-shadow:inset 0 0 0 1px var(--sep);display:flex;align-items:center;padding:0 14px" class="g">Message…</span><button class="ib" style="width:36px;height:36px" aria-label="Record voice">${I("mic",22)}</button></div>`};
+
+S.xMyCode=()=>`<div style="position:absolute;inset:0;background:#0f1413;color:#fff;display:flex;flex-direction:column"><div style="color:#fff">${sb}</div>
+<div style="display:grid;grid-template-columns:56px 1fr 56px;align-items:center;padding:0 4px"><button class="ib" data-back aria-label="Close">${I("x",28)}</button><div role="tablist" style="justify-self:center;display:flex;background:rgba(255,255,255,.14);border-radius:18px;padding:3px"><button role="tab" aria-selected="true" style="height:30px;padding:0 14px;border-radius:15px;font-weight:600;background:#fff;color:#000">My code</button><button role="tab" aria-selected="false" style="height:30px;padding:0 14px;border-radius:15px;font-weight:600">Scan</button></div><span></span></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 36px">
+<div style="background:#fff;color:#000;border-radius:24px;padding:22px;width:100%;text-align:center;position:relative">
+<span style="position:absolute;left:50%;top:0;transform:translate(-50%,-50%);padding:4px;background:#fff;border-radius:50%">${AV(64,{bg:"#5b6b8a",t:"SA"})}</span>
+<p class="w7" style="margin:30px 0 0;font-size:18px">Sara Ahmed</p><p class="g" style="margin:2px 0 14px">@sara.a · Visitor</p>
+<div style="aspect-ratio:1;position:relative">${qr(11,250)}<img src="img/lc-app-icon-dark.svg" alt="" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:12px;box-shadow:0 0 0 5px #fff"></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px" class="s13"><svg width="18" height="18" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#e5e5e5" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--met)" stroke-width="4" stroke-dasharray="94" stroke-dashoffset="34" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span class="g">New code in 38 s</span></div></div>
+<p style="margin:20px 0 0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;line-height:18px">Let the seller scan this to connect. The code changes every minute, so a screenshot can't fake a meeting. Your number stays private.</p></div>
+<div style="display:flex;justify-content:center;gap:32px;padding:0 0 40px">${[["share","Share"],["copy","Copy link"]].map(([i,l])=>`<button class="tool" style="color:#fff"><span style="background:rgba(255,255,255,.14);color:#fff">${I(i)}</span>${l}</button>`).join("")}</div></div>`;
+
+S.xProfile=()=>`${sb}<div class="nb home"><button style="display:flex;align-items:center;gap:4px;font-size:22px;line-height:26px;font-weight:700">sara.a${I("down",18,{w:2.4})}</button><span class="r"><button class="ib" aria-label="My code">${I("qr",24)}</button><button class="ib" aria-label="Menu">${I("menu",26)}</button></span></div><div class="body">
+<div class="m" style="display:flex;align-items:center;gap:16px;padding-top:6px">${AV(80,{bg:"#5b6b8a",t:"SA"})}<div><div style="font-size:20px;line-height:24px;font-weight:700">Sara Ahmed</div><div class="g">Visitor · Abu Dhabi</div><div class="s13" style="margin-top:4px">Loves oud, dates and handmade things.</div></div></div>
+<div class="m" style="margin-top:14px"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;border:.5px solid var(--sep);border-radius:14px">${[["12","met in person",1],["5","following"],["3","orders"]].map(([n,l,g],k)=>`<div style="padding:10px 12px;${k?"box-shadow:inset .5px 0 0 var(--sep)":""}"><div class="w7" style="font-size:17px;display:flex;align-items:center;gap:4px;${g?"color:var(--met-t)":""}">${g?I("users",15,{w:2.6}):""}${n}</div><div class="g s12">${l}</div></div>`).join("")}</div></div>
+<div class="m" style="display:flex;gap:8px;margin-top:12px"><button class="bt sm grey f1">Edit profile</button><button class="bt sm grey f1">${I("qr",16)}My code</button></div>
+${cardRow("sa","cardSara","Your card","Show, share or print")}
+<div class="ttabs" role="tablist" style="margin-top:12px">${["Moments","Orders","Saved"].map((l,k)=>`<button role="tab" aria-selected="${k===0}">${l}</button>`).join("")}</div>
+<p class="m g s12" style="margin:10px 0 6px;display:flex;align-items:center;gap:6px">${I("lock",13,{w:2.4})}Only you see moments marked with a lock.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:0 3px">${[["selfie.jpg","globe","Stall 14"],["dates.jpg","lock","Stall 3"],["attar.jpg","users","Stall 14"],["weaving.jpg","lock","Stall 22"],["souq.jpg","globe","Souq"],["dates-pile.jpg","lock","Stall 3"]].map(([f,ic,st])=>`<div style="aspect-ratio:3/4;position:relative;overflow:hidden;border-radius:6px">${PH(f,"Moment at "+st)}<span style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center" aria-label="${ic==="lock"?"Only me":ic==="globe"?"Everyone":"Me and the seller"}">${I(ic,12,{w:2.6})}</span><span style="position:absolute;inset:auto 0 0 0;height:44px;background:linear-gradient(transparent,rgba(0,0,0,.6))"></span><span class="s12 w6" style="position:absolute;left:6px;bottom:6px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)">${st}</span></div>`).join("")}</div><div style="height:12px"></div>
+</div>${tbar("me")}`;
+
+/* ---------- all screens: paper business cards ---------- */
+const paperCard=(w=290,rot=-3)=>`<div style="width:${w}px;aspect-ratio:85/55;background:#fbfaf7;color:#1a1a1a;border-radius:6px;transform:rotate(${rot}deg);box-shadow:0 10px 30px rgba(0,0,0,.45);padding:${w*.07}px;display:flex;flex-direction:column;font-family:Georgia,serif;position:relative">
+<span style="display:flex;align-items:center;gap:${w*.03}px"><span style="width:${w*.09}px;height:${w*.09}px;border-radius:50%;background:#7a4a24"></span><span style="font-size:${w*.042}px;letter-spacing:.12em;text-transform:uppercase;color:#7a4a24">Falcon &amp; Co. Leather</span></span>
+<span class="f1"></span><span style="font-size:${w*.068}px;font-weight:700">Khalid Al Mansoori</span><span style="font-size:${w*.042}px;color:#666;margin-top:2px">Founder · Hand-stitched goods</span>
+<span style="font-size:${w*.04}px;margin-top:${w*.04}px;line-height:1.5;color:#333">+971 50 123 4567<br>khalid@falconleather.ae · falconleather.ae</span></div>`;
+
+S.xCardScan=()=>`<div style="position:absolute;inset:0;background:#000;color:#fff;overflow:hidden"><div style="position:absolute;inset:0;filter:blur(3px) brightness(.5)">${PH("souq.jpg","")}</div>
+<div style="position:relative;z-index:2;color:#fff">${sb}</div>
+<div style="position:relative;z-index:2;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;padding:0 4px"><button class="ib" data-back aria-label="Close">${I("x",28)}</button><div role="tablist" style="justify-self:center;display:flex;background:rgba(0,0,0,.45);border-radius:18px;padding:3px">${["Code","Business card"].map((l,k)=>`<button role="tab" aria-selected="${k===1}" style="height:30px;padding:0 14px;border-radius:15px;font-weight:600;${k===1?"background:#fff;color:#000":""}">${l}</button>`).join("")}</div><span></span></div>
+<div style="position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center">${paperCard(300)}</div>
+<div style="position:absolute;left:36px;right:36px;top:228px;height:236px;border-radius:14px;box-shadow:0 0 0 2.5px var(--blue)"></div>
+<div style="position:absolute;left:0;right:0;top:490px;display:flex;justify-content:center"><span class="s13 w6" style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);padding:7px 12px;border-radius:16px">${I("check",15,{w:2.8,c:"#4ade80"})}Found a name, phone, email and website</span></div>
+<div style="position:absolute;left:0;right:0;bottom:44px;display:flex;align-items:center;justify-content:space-around;z-index:2">
+<button class="tool" style="color:#fff"><span style="background:rgba(255,255,255,.16);color:#fff">${I("image")}</span>Upload</button>
+<button aria-label="Take photo" style="width:74px;height:74px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff;display:grid;place-items:center"><span style="width:60px;height:60px;border-radius:50%;background:#fff"></span></button>
+<button class="tool" style="color:#fff"><span style="background:rgba(255,255,255,.16);color:#fff">${I("refresh")}</span>Back side</button></div></div>`;
+
+S.xCardRead=()=>{const f=(l,v,chk)=>`<div class="cell" style="min-height:56px;align-items:center"><span class="f1" style="min-width:0"><span class="g s12" style="display:block">${l}</span><span style="display:block;${chk?"box-shadow:inset 0 -1.5px 0 var(--blue)":""};width:max-content;max-width:100%">${v}</span></span>${chk?`<span class="s12 w6" style="color:var(--blue)">Check</span>`:I("edit",18,{c:"#a8a8a8"})}</div><div class="hr" style="margin-left:16px"></div>`;
+return `${sb}${nb("Check the card",{close:1})}<div class="body">
+<div style="background:#f2f2f2;padding:18px 0 16px;display:flex;justify-content:center;gap:10px;align-items:center">${paperCard(210,0)}<span style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="width:64px;aspect-ratio:85/55;border-radius:4px;background:#7a4a24;box-shadow:0 2px 6px rgba(0,0,0,.2)" aria-label="Back side"></span><span class="g s12">Back</span></span></div>
+<p class="m g s13" style="margin:10px 0 2px">Read from the photo. Tap anything to fix it.</p>
+${f("Name","Khalid Al Mansoori")}${f("Title","Founder · Hand-stitched goods")}${f("Company","Falcon & Co. Leather")}${f("Phone","+971 50 123 4567")}${f("Email","khalid@falconleather.ae")}${f("Website","falconleather.ae",1)}
+<div class="m" style="margin-top:14px"><div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--sep)">${AV(44,{bg:"#7a4a24",t:"FL",biz:1})}<span class="f1" style="min-width:0"><span class="w6" style="display:block">Falcon &amp; Co. is here</span><span class="g s13">Leather · Stall 9 at Liwa</span></span><button class="bt sm blue">Follow</button></div></div>
+<button class="cell" style="margin-top:8px;min-height:60px">${I("mic")}<span class="f1">Add a moment<span class="g s13" style="display:block">A voice note or photo, so you remember them</span></span>${I("right",16,{c:"#c7c7c7"})}</button><div class="hr" style="margin-left:52px"></div>
+<button class="cell" role="switch" aria-checked="true" style="min-height:56px">${I("phone")}<span class="f1">Also save to phone contacts</span><span class="sw on"><i></i></span></button>
+<p class="m g s12" style="margin:6px 0 16px;display:flex;gap:6px">${I("info",14)}<span>Saved as "Swapped cards". Scan their code at the stall and it becomes "Met in person".</span></p></div>
+<div style="padding:10px 16px 34px;border-top:.5px solid var(--sep)"><button class="bt blue full">Save to my network</button></div>`};
+
+S.xMyCard=()=>`${sb}${nb("Business card",{back:1,right:`<button class="ib" aria-label="Edit card">${I("edit",22)}</button>`})}<div class="body">
+<div style="padding:16px 16px 6px">${cardFace("mo")}</div>
+<div style="display:flex;justify-content:center;gap:6px;margin:4px 0 12px"><span style="width:6px;height:6px;border-radius:3px;background:#000"></span><span style="width:6px;height:6px;border-radius:3px;background:#c7c7c7"></span></div>
+<div class="m" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">${[["qr","Show code"],["share","Share"],["link","Copy link"],["download","Print"]].map(([i,l])=>`<button class="tool"><span>${I(i)}</span>${l}</button>`).join("")}</div>
+<p class="m w7" style="margin:18px 0 4px">What's on the card</p>
+${[["Phone","+971 55 987 6543",1],["Instagram","@mariam.oud",1],["Email","hello@mariamoud.ae",0],["Home address","Madinat Zayed",0]].map(([l,v,on])=>`<button class="cell" role="switch" aria-checked="${!!on}" style="min-height:56px"><span class="f1">${l}<span class="g s13" style="display:block">${v}</span></span><span class="sw ${on?"on":""}"><i></i></span></button><div class="hr" style="margin-left:16px"></div>`).join("")}
+<div style="margin:16px 16px 20px;padding:12px;border-radius:14px;background:#f5f5f5;display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center">${I("download",20)}</span><span class="f1"><span class="w6" style="display:block">Print-ready file</span><span class="g s13">85 × 55 mm PDF. Your stall code goes on the back.</span></span></div>
+</div>`;
+
+const FLOWS={
+visitor:[
+ ["vHome","A social feed for local business","Stories and posts from the farms, makers and shops you follow, laid out like Instagram. Tap Scan in the tab bar.","scan"],
+ ["vScan","Meet at the stall","One scan connects you both ways. Tap the code on Mariam's sign.","saved"],
+ ["vSaved","Slide how it felt","Instead of stars, one slide from sad to happy. Try it. Only people who really met the seller can slide. Then tap Selfie.","moment"],
+ ["vMoment","Keep the moment","A selfie and a voice note up top; product, price and reminder wait in rows until needed. One Save.","contact"],
+ ["vContact","Your shared history","Telegram-style profile: tiles for order, message, call and page; rare actions live in ⋯. Tap Network.","network"],
+ ["vNet","A week later","Back home, Sara remembers the laugh, not the name. Tap Search.","search"],
+ ["vNetQ","Moments make people findable","\"oud\" finds Mariam through Sara's own note. Tap the result.","found"],
+ ["vContactT","Back to Mariam","Tap page to see her business profile.","page"],
+ ["vPage1","React like on Telegram","Only the top three reactions and a total show. Tap the smiley, then pick 🔥.","rx"],
+ ["vPage2","Fell in love with it? Order","Three buttons, like Instagram: Following, Order, Message. Work together, share and report sit in ⋯. Tap Order.","order"],
+ ["vOrder","Order without starting over","Same again or made for you, quantity, delivery and gift wrap. Mariam confirms the price first.","sent"],
+ ["vSent","Done","One meeting at a stall became a follower and a returning customer. Switch to the Seller side.",null]],
+screens:[
+ ["xWelcome","Welcome","A full-bleed souq photo, one promise, one blue button. Sign-in needs no password.",null],
+ ["xCode","Sign-in code","Six large boxes, the email it went to, and a resend timer. Continue stays grey until the code is complete.",null],
+ ["xType","Who are you?","Three choices as cards: visitor (a circle) or business (a rounded square), matching the shapes used across the app.",null],
+ ["xExplore","Explore","Search, filter chips, shops at the festival with how visitors felt, then posts nearby.",null],
+ ["xEvent","Liwa Festival page","An event page: cover, dates and place, Going and Stall map, a trust strip, then sellers you can meet, each with how visitors felt.",null],
+ ["xActivity","Activity","Orders, posts from shops you met, people who saved your card, and gentle reorder reminders built from your own moments.",null],
+ ["xChat","Chat with Mariam","The order sits pinned at the top, so the chat never loses context. Photos and voice notes in line.",null],
+ ["xMyCode","My code","A visitor's own code. It refreshes every 60 seconds, so a screenshot can't fake a meeting.",null],
+ ["xProfile","Sara's profile","A visitor's own page: people met, follows, orders. Each moment shows who can see it: lock, two people, or globe.",null],
+ ["xCardScan","Scan a paper card","Some people still hand over printed cards. Switch the scanner to Business card; it finds the edges and reads the text.",null],
+ ["xCardRead","Check the card","Fields to fix in place, a guess that needs checking is underlined. If the business is already here, follow it in one tap. Saved as Swapped cards, not Met in person.",null],
+ ["xMyCard","Your business card","Your own card: show the code, share it or a link, or print it with your code on the back. You choose what's on it. Wallet is only for saving other people's cards.",null]],
+seller:[
+ ["sMe","Mariam's profile","Her own shop front: open/closed switch, a Today at Liwa card, then requests, shared moments and the menu. Tap + to post.","post"],
+ ["sPost","Reach the people she met","People she met get it first, and the post can carry an Order button. Tap Share.","inbox"],
+ ["sInbox","Orders and partners","Each request is a card: who, when you met, what they want, the total. Labelled buttons, no guessing. Tap Accept on Sara's order.","qr"],
+ ["sQR","One printed sign","An A5 sign to print. Her stall code never changes, so it works all season and after.",null]]};
+const VIEW={vNetQ:()=>S.vNet(1),vContactT:()=>S.vContact(1),vPage1:()=>S.vPage(1),vPage2:()=>S.vPage(2)};
+
+let flow="visitor",i=0;
+const scr=document.getElementById("screen"),stepsEl=document.getElementById("steps"),prev=document.getElementById("prev"),next=document.getElementById("next");
+function draw(keep){const [k]=FLOWS[flow][i],b0=scr.querySelector(".body"),y=b0?b0.scrollTop:0;scr.innerHTML=(VIEW[k]||S[k])()+(sheet&&SHEETS[sheet]?SHEETS[sheet]():"");const b=scr.querySelector(".body");if(b)b.scrollTop=keep?y:0}
+function render(){const f=FLOWS[flow];draw();
+ stepsEl.innerHTML=f.map(([,t,d],j)=>`<li><button data-step="${j}" ${j===i?'aria-current="step"':""}><span class="n">${j+1}</span><span><b>${t}</b><span class="t">${d}</span></span></button></li>`).join("");
+ prev.disabled=i===0&&flow==="visitor";next.textContent=i<f.length-1?(flow==="screens"?"Next screen":"Next step"):flow==="visitor"?"Seller side":flow==="seller"?"All screens":"Start again";
+ for(const t of ["visitor","seller","screens"])document.getElementById("tab-"+t).setAttribute("aria-selected",t===flow);
+ if(location.hash.slice(1)!==flow)history.replaceState(null,"","#"+flow)}
+function go(n){const f=FLOWS[flow];playing=false;sheet=null;picker=false;if(n>=f.length){flow={visitor:"seller",seller:"screens",screens:"visitor"}[flow];i=0}else if(n<0){if(flow==="seller"){flow="visitor";i=FLOWS.visitor.length-1}else return}else i=n;render()}
+scr.addEventListener("click",e=>{
+ let a=e.target.closest("[data-act]");
+ if(a&&a.classList.contains("scrim")&&e.target.closest("[data-stop]"))a=null;
+ if(a){const act=a.dataset.act,d=a.dataset;
+  if(act==="close"){sheet=null;draw(true);return}
+  if(act==="sheet"){sheet=d.s;picker=false;draw(true);return}
+  if(act==="play"){playing=!playing;draw(true);return}
+  if(act==="picker"){picker=!picker;draw(true);return}
+  if(act==="rx"){mine=mine===d.e?null:d.e;picker=false;if(FLOWS[flow][i][3]==="rx"&&mine)go(i+1);else draw(true);return}
+  if(act==="rxlist"){sheet="rxlist";picker=false;draw(true);return}
+  if(act==="qty"){qty=Math.max(1,Math.min(9,qty+ +d.d));draw(true);return}
+  if(act==="kind"){kind=d.k;draw(true);return}
+  if(act==="deliver"){deliver=d.k;draw(true);return}
+  if(act==="gift"){gift=!gift;draw(true);return}
+  if(act==="req"){reqTab=d.k;draw(true);return}
+  if(act==="net"){net=d.k;draw(true);return}
+  if(act==="vis"){vis=d.k;sheet=null;draw(true);return}
+ }
+ if(picker&&!e.target.closest(".pick")){picker=false;draw(true);return}
+ const g=e.target.closest("[data-go]"),b=e.target.closest("[data-back]");
+ if(g&&g.dataset.go){const want=FLOWS[flow][i][3];if(g.dataset.go===want)go(i+1);else{const idx=FLOWS[flow].findIndex(s=>s[3]===g.dataset.go);if(idx>i)go(idx+1);else if(sheet){sheet=null;draw(true)}}}
+ else if(b){if(sheet){sheet=null;draw(true)}else go(i-1)}
+});
+scr.addEventListener("input",e=>{if(e.target.id!=="vibe")return;vibe=+e.target.value;const f=face(vibe);scr.querySelector("#vf").textContent=f[1];scr.querySelector("#vl").textContent=f[2];e.target.style.setProperty("--p",vibe+"%");e.target.setAttribute("aria-valuetext",f[2])});
+stepsEl.addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b)go(+b.dataset.step)});
+prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);
+for(const t of ["visitor","seller","screens"])document.getElementById("tab-"+t).onclick=()=>{flow=t;i=0;render()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="Escape"&&(sheet||picker)){sheet=null;picker=false;draw(true);return}if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1)});
+const fromHash=()=>{const h=location.hash.slice(1);if(FLOWS[h]&&h!==flow){flow=h;i=0}render()};
+window.addEventListener("hashchange",fromHash);fromHash();
+}
+</script>
+</body>
+</html>

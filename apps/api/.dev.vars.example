@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local development.
+SESSION_SECRET=change-me-to-a-long-random-string
+# Shows the sign-in code in the API response and logs instead of emailing it. Never "true" in production.
+DEV_SHOW_CODES=true
+# Optional: send real sign-in emails through Resend (free tier).
+# RESEND_API_KEY=re_...

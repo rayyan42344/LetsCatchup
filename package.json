@@ -1,0 +1,14 @@
+{
+  "name": "letscatchup",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter @lcu/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate:local": "pnpm --filter @lcu/api db:migrate:local",
+    "deploy": "pnpm build && pnpm --filter @lcu/api deploy"
+  },
+  "license": "AGPL-3.0-only"
+}
