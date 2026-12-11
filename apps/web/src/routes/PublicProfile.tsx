@@ -294,7 +294,7 @@ export default function PublicProfile() {
 
       {isBiz && (
         <>
-          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-0 z-10 mt-5 grid grid-cols-4 border-b border-line bg-white">
+          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 mt-5 grid grid-cols-4 border-b border-line bg-white">
             {TABS.map((t) => (
               <button
                 key={t.id}

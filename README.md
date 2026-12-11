@@ -21,14 +21,19 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 | `prototype` | Clickable prototype of the full design. Open `prototype/index.html` in a browser |
 | `brand` | Logo files (SVG) and brand guidelines. Open `brand/index.html` |
 
-## Working app today
+## Working app (v1.0)
 
 - Sign in with a one-time email code, no password
-- Personal profile or business page, with a menu and prices
-- Rotating personal QR code and a fixed stall code; one scan connects both ways
-- Moments with photos and notes, private by default
-- Search your network and discover businesses
-- Shareable business card page, with "save contact"
+- Personal profile or business page with logo, cover photo, menu and prices
+- Rotating personal QR code and a fixed stall code; one scan connects both ways, marked Met in person
+- Moments your way: text, photo, selfie, voice note, short video, price, and who can see it (only me, me and them, everyone). Public moments with a photo or video show on a business page only after the business approves
+- Sad-to-happy slider after meeting in person; a page shows the share of visits that felt good once 3 people have rated
+- Reactions on business pages, follows, and posts reaching people met, followers or everyone
+- Order from a page, a menu item or a post; partner requests between businesses; an order thread with status, delivery fee and the seller's payment link
+- Activity with an unread bell, block and report, admin review of reports
+- Explore by category and event (Liwa Festival), paper cards read with the camera in English and Arabic
+- Print-ready 85 x 55 mm card with the QR on the back, one card or 10 on A4
+- Download all your data or delete your account from Profile, Account
 - Scans saved offline and sent when back online
 
 ## Run it locally
@@ -48,7 +53,18 @@ Tests run against a running API:
 
 ```
 API_URL=http://localhost:8787 pnpm --filter @lcu/api test
+pnpm --filter @lcu/web test
 ```
+
+Settings in `apps/api/.dev.vars` (and as Worker secrets when deployed):
+
+- `RESEND_API_KEY` and `EMAIL_FROM` send sign-in codes and new-order emails. With `DEV_SHOW_CODES=true` (local only, never in production) the code comes back in the response for testing.
+- `ADMIN_EMAILS` (comma separated) can open Review reports in Profile, Account.
+- `WRITE_LIMIT_PER_MINUTE` caps writes per user (default 60).
+
+`VITE_SUPPORT_EMAIL` at build time puts a contact address on the privacy and terms pages.
+
+The app Worker is named `letscatchup-app`, so deploying it never replaces the prototype site. It needs the D1 migrations applied with `wrangler d1 migrations apply letscatchup --remote` before first use.
 
 ## Licence
 

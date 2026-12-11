@@ -139,9 +139,9 @@ export function AdminReports() {
   return (
     <div className="pb-8">
       <TopBar back title="Reports" />
-      <div className="mx-4 grid grid-cols-2 rounded-xl bg-fill p-1" role="tablist">
+      <div className="mx-4 grid grid-cols-2 rounded-xl bg-fill p-1" role="group" aria-label="Show">
         {(["open", "resolved"] as const).map((s) => (
-          <button key={s} role="tab" aria-selected={status === s} className={`h-9 rounded-lg text-sm font-semibold capitalize ${status === s ? "bg-white shadow-sm" : "text-muted"}`} onClick={() => setStatus(s)}>
+          <button key={s} aria-pressed={status === s} className={`h-9 rounded-lg text-sm font-semibold capitalize ${status === s ? "bg-white shadow-sm" : "text-muted"}`} onClick={() => setStatus(s)}>
             {s}
           </button>
         ))}

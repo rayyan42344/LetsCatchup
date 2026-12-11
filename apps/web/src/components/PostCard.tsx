@@ -1,7 +1,7 @@
 import type { Post } from "@lcu/shared/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { api, mediaUrl } from "../lib/api";
 import { money, timeAgo } from "../lib/format";
 import { ProfileAvatar } from "./contact";
@@ -13,6 +13,7 @@ import { toast } from "./ui";
 /** One post from a business: who, when, text, photo or menu item, and Order straight from it. */
 export function PostCard({ post }: { post: Post }) {
   const qc = useQueryClient();
+  const nav = useNavigate();
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
   const remove = useMutation({
     mutationFn: () => api(`/posts/${post.id}`, { method: "DELETE" }),
@@ -67,11 +68,9 @@ export function PostCard({ post }: { post: Post }) {
             </SheetButton>
           ) : (
             <>
-              <SheetButton onClick={() => setSheet(null)}>
-                <Link to={`/p/${post.author.username}`} className="flex w-full items-center gap-3.5">
-                  <Icon name="store" />
-                  Open {post.author.name}
-                </Link>
+              <SheetButton onClick={() => nav(`/p/${post.author.username}`)}>
+                <Icon name="store" />
+                Open {post.author.name}
               </SheetButton>
               <SheetButton onClick={() => setSheet("report")}>
                 <Icon name="flag" />

@@ -21,6 +21,14 @@ export function StatusPill({ status }: { status: RequestStatus }) {
   return <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold ${s.cls}`}>{s.label}</span>;
 }
 
+const hostOf = (u: string) => {
+  try {
+    return new URL(u).hostname;
+  } catch {
+    return "link";
+  }
+};
+
 /** One line saying what the request is. */
 export function requestTitle(r: TradeRequest) {
   if (r.kind === "partner") return r.partnerKind ? PARTNER_KIND_LABELS[r.partnerKind] : "Partner request";
@@ -35,12 +43,11 @@ export function Orders() {
   return (
     <div className="pb-8">
       <TopBar back title="Orders" />
-      <div role="tablist" aria-label="Orders" className="mx-4 grid grid-cols-2 rounded-xl bg-fill p-1">
+      <div role="group" aria-label="Show" className="mx-4 grid grid-cols-2 rounded-xl bg-fill p-1">
         {(["in", "out"] as const).map((b) => (
           <button
             key={b}
-            role="tab"
-            aria-selected={box === b}
+            aria-pressed={box === b}
             className={`h-9 rounded-lg text-sm font-semibold ${box === b ? "bg-white shadow-sm" : "text-muted"}`}
             onClick={() => setParams(b === "in" ? {} : { box: b }, { replace: true })}
           >
@@ -243,7 +250,7 @@ export function OrderThread() {
                 className={`inline-flex items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-sm font-semibold ${m.fromMe ? "bg-white/20" : "bg-white"}`}
               >
                 <Icon name="link" size={16} />
-                {m.fromMe ? "Payment link" : "Pay"} · {new URL(m.paymentLink).hostname}
+                {m.fromMe ? "Payment link" : "Pay"} · {hostOf(m.paymentLink)}
               </a>
             )}
             <span className={`text-[11px] ${m.fromMe ? "text-white/80" : "text-muted"}`}>{timeLabel(m.createdAt)}</span>

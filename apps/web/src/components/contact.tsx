@@ -1,9 +1,11 @@
 import { displayName, type Moment, type PublicProfile, type SharedMoment, type WalletEntry } from "@lcu/shared/core";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { mediaUrl } from "../lib/api";
 import { dayLabel, money, timeAgo } from "../lib/format";
 import { Icon } from "./Icon";
+import { useSession } from "../lib/session";
+import { ReportSheet } from "./Report";
 import { Avatar } from "./ui";
 
 export function MetBadge() {
@@ -153,15 +155,28 @@ export function MomentCard({ moment, onDelete, onVisibility }: { moment: Moment;
 
 /** A moment someone else made, with who made it: used on page Visitors tabs and the seller's approval list. */
 export function SharedMomentCard({ moment, actions }: { moment: SharedMoment; actions?: ReactNode }) {
+  const { profile } = useSession();
+  const [reporting, setReporting] = useState(false);
   return (
     <article className="overflow-hidden rounded-2xl border border-line">
-      <Link to={`/p/${moment.by.username}`} className="flex items-center gap-2.5 px-3.5 py-2.5">
-        <Avatar name={moment.by.name} size={32} square={moment.by.kind !== "personal"} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{moment.by.name}</span>
-          <span className="block text-xs text-muted">{timeAgo(moment.createdAt)}{moment.about ? ` · at ${moment.about.name}` : ""}</span>
-        </span>
-      </Link>
+      <div className="flex items-center pr-1">
+        <Link to={`/p/${moment.by.username}`} className="flex min-w-0 flex-1 items-center gap-2.5 px-3.5 py-2.5">
+          <ProfileAvatar profile={moment.by} name={moment.by.name} size={32} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{moment.by.name}</span>
+            <span className="block text-xs text-muted">
+              {timeAgo(moment.createdAt)}
+              {moment.about ? ` · at ${moment.about.name}` : ""}
+            </span>
+          </span>
+        </Link>
+        {profile && profile.id !== moment.by.id && (
+          <button className="icon-btn text-muted" aria-label="Report this moment" onClick={() => setReporting(true)}>
+            <Icon name="flag" size={18} />
+          </button>
+        )}
+      </div>
+      {reporting && <ReportSheet targetType="moment" targetId={moment.id} name={moment.by.name} onClose={() => setReporting(false)} />}
       <MomentMedia moment={moment} />
       <div className="flex flex-col gap-1.5 p-3.5">
         {(moment.product || moment.price !== undefined) && (

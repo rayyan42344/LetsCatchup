@@ -25,6 +25,7 @@ const CardEditor = lazy(() => import("./routes/CardEditor"));
 const Menu = lazy(() => import("./routes/Menu"));
 const Privacy = lazy(() => import("./routes/Privacy"));
 const MomentNew = lazy(() => import("./routes/MomentNew"));
+const PrintCard = lazy(() => import("./routes/PrintCard"));
 const PostNew = lazy(() => import("./routes/PostNew"));
 const Settings = lazy(() => import("./routes/Settings"));
 const AdminReports = lazy(() => import("./routes/Settings").then((m) => ({ default: m.AdminReports })));
@@ -108,6 +109,7 @@ const router = createBrowserRouter([
           { path: "/me/menu", element: <Menu /> },
           { path: "/me/shared", element: <SharedWithMe /> },
           { path: "/me/settings", element: <Settings /> },
+          { path: "/me/print", element: <PrintCard /> },
           { path: "/admin/reports", element: <AdminReports /> },
           { path: "/order/:username", element: <OrderNew /> },
           { path: "/partner/:username", element: <PartnerNew /> },
