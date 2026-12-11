@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
-import type { AppEnv } from "./env";
+import type { AppEnv, Env } from "./env";
 import { auth } from "./routes/auth";
 import { connections } from "./routes/connections";
 import { directory } from "./routes/directory";
@@ -9,6 +9,11 @@ import { media } from "./routes/media";
 import { moments } from "./routes/moments";
 import { profiles } from "./routes/profiles";
 import { webcard } from "./routes/webcard";
+import { account } from "./routes/account";
+import { requests } from "./routes/requests";
+import { social } from "./routes/social";
+import { limit } from "./lib/ratelimit";
+import { readSession } from "./lib/session";
 
 const api = new Hono<AppEnv>()
   .route("/auth", auth)
@@ -16,6 +21,13 @@ const api = new Hono<AppEnv>()
   .route("/connections", connections)
   .route("/moments", moments)
   .route("/media", media)
+  .route("/requests", requests)
+  .get("/health", async (c) => {
+    const ok = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>().catch(() => null);
+    return c.json({ ok: !!ok, time: Date.now() }, ok ? 200 : 503);
+  })
+  .route("/", social)
+  .route("/", account)
   .route("/", directory);
 
 const app = new Hono<AppEnv>();
@@ -31,6 +43,18 @@ app.use("/api/*", async (c, next) => {
   await next();
 });
 
+// Every signed-in user gets a fair share of writes; sign-in has its own limits per email.
+app.use("/api/*", async (c, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method) && !c.req.path.startsWith("/api/auth/")) {
+    const user = await readSession(c);
+    if (user) {
+      const max = Number(c.env.WRITE_LIMIT_PER_MINUTE ?? 60) || 60;
+      await limit(c.env, `writes:${user.id}`, max, 60_000, "You're doing that too fast. Wait a minute and try again.");
+    }
+  }
+  await next();
+});
+
 app.route("/api", api);
 app.route("/u", webcard);
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
@@ -42,7 +66,22 @@ app.onError((err, c) => {
 });
 
 // Everything else is the web app (static assets with single-page fallback).
-app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
+// Asset responses have read-only headers, so copy them before the security headers are added.
+app.all("*", async (c) => {
+  const res = await c.env.ASSETS.fetch(c.req.raw);
+  return new Response(res.body, res);
+});
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // Daily housekeeping (cron in wrangler.jsonc): drop old rate-limit windows, used sign-in codes and expired sessions.
+  async scheduled(_event: ScheduledController, env: Env) {
+    const t = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(t - 864e5),
+      env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(t - 864e5),
+      env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
+    ]);
+  },
+} satisfies ExportedHandler<Env>;
 export type ApiType = typeof api;

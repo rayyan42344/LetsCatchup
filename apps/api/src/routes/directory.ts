@@ -1,10 +1,25 @@
 import { catalogItemSchema } from "@lcu/shared";
 import { Hono, type Context } from "hono";
-import type { AppEnv, ProfileRow } from "../env";
+import type { AppEnv, MomentRow, ProfileRow } from "../env";
 import { newId } from "../lib/crypto";
 import { body, fail, now } from "../lib/http";
 import { getProfileByUsername, profileStats, relationTo, toPublic } from "../lib/profiles";
 import { readSession, requireProfile, requireUser } from "../lib/session";
+import { addActivity } from "../lib/activity";
+import { isBlocked, metInPerson, notBlockedSql, refuseIfBlocked } from "../lib/relations";
+import { PUBLIC_MOMENT_SQL, toShared } from "./moments";
+import { reactionSummary } from "./social";
+
+/** Events we know details for. Sellers join an event by setting its name on their page. */
+export const EVENTS: { slug: string; name: string; dates?: string; place?: string; about?: string }[] = [
+  {
+    slug: "liwa",
+    name: "Liwa Festival",
+    dates: "December 2026",
+    place: "Liwa, Al Dhafra, Abu Dhabi",
+    about: "Local makers, food and crafts at the Liwa date and heritage festival.",
+  },
+];
 
 interface CatalogRow {
   id: string;
@@ -50,10 +65,47 @@ export const directory = new Hono<AppEnv>()
     const following = viewer
       ? !!(await c.env.DB.prepare("SELECT 1 FROM follows WHERE follower_profile_id = ? AND followed_profile_id = ?").bind(viewer, row.id).first())
       : false;
-    return c.json({ profile, catalog: results.map(toItem), connection: conn ?? null, following });
+    const [reactions, mine, met, blocked] = await Promise.all([
+      reactionSummary(c.env, row.id, viewer),
+      viewer
+        ? c.env.DB.prepare("SELECT value FROM feelings WHERE rater_profile_id = ? AND business_profile_id = ?").bind(viewer, row.id).first<{ value: number }>()
+        : null,
+      viewer && viewer !== row.id ? metInPerson(c.env, viewer, row.id) : false,
+      viewer && viewer !== row.id ? isBlocked(c.env, viewer, row.id) : false,
+    ]);
+    return c.json({
+      profile,
+      catalog: results.map(toItem),
+      connection: conn ?? null,
+      following,
+      reactions,
+      myFeeling: mine?.value ?? null,
+      metInPerson: met,
+      blocked,
+    });
+  })
+  /**
+   * Public moments: for a business, the Visitors tab (moments about it, approved where needed);
+   * for a person, the public moments they made.
+   */
+  .get("/profiles/:username/moments", async (c) => {
+    const row = await getProfileByUsername(c.env, c.req.param("username"));
+    if (!row) return fail(404, "No one with that username");
+    const viewer = await viewerProfileId(c);
+    const col = c.req.query("as") === "author" || row.kind === "personal" ? "m.owner_profile_id" : "m.subject_profile_id";
+    const { results } = await c.env.DB.prepare(
+      `SELECT m.* FROM moments m WHERE ${col} = ?1 AND ${PUBLIC_MOMENT_SQL}
+         AND ${notBlockedSql("?2", "m.owner_profile_id")} AND ${notBlockedSql("?2", "?1")}
+       ORDER BY m.created_at DESC LIMIT 60`,
+    )
+      .bind(row.id, viewer ?? "")
+      .all<MomentRow>();
+    return c.json({ moments: await toShared(c.env, results) });
   })
   .get("/search", async (c) => {
     const q = (c.req.query("q") ?? "").trim().toLowerCase();
+    const category = (c.req.query("category") ?? "").trim().toLowerCase();
+    const event = (c.req.query("event") ?? "").trim().toLowerCase();
     const where = ["kind IN ('business','home')"];
     const args: unknown[] = [];
     if (q) {
@@ -61,18 +113,62 @@ export const directory = new Hono<AppEnv>()
       const like = `%${q}%`;
       args.push(like, like, like, like);
     }
-    const { results } = await c.env.DB.prepare(`SELECT * FROM profiles WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT 40`)
+    if (category) {
+      where.push("LOWER(COALESCE(category,'')) LIKE ?");
+      args.push(`%${category}%`);
+    }
+    if (event) {
+      where.push("LOWER(COALESCE(event_name,'')) = ?");
+      args.push(event);
+    }
+    const viewer = await viewerProfileId(c);
+    where.push(notBlockedSql("?", "profiles.id"));
+    args.push(viewer ?? "", viewer ?? "");
+    const { results } = await c.env.DB.prepare(`SELECT * FROM profiles WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT 60`)
       .bind(...args)
       .all<ProfileRow>();
     return c.json({ results: results.map((r) => toPublic(r, "none")) });
+  })
+  /** Filter chips: the most common categories among business pages. */
+  .get("/categories", async (c) => {
+    const { results } = await c.env.DB.prepare(
+      `SELECT category, COUNT(*) AS n FROM profiles WHERE kind IN ('business','home') AND category IS NOT NULL AND category != ''
+       GROUP BY LOWER(category) ORDER BY n DESC LIMIT 12`,
+    ).all<{ category: string; n: number }>();
+    return c.json({ categories: results });
+  })
+  /** Events with sellers on the app, busiest first. Details for known events come from EVENTS. */
+  .get("/events", async (c) => {
+    const { results } = await c.env.DB.prepare(
+      `SELECT event_name AS name, COUNT(*) AS sellers FROM profiles WHERE kind IN ('business','home') AND event_name IS NOT NULL AND event_name != ''
+       GROUP BY LOWER(event_name) ORDER BY sellers DESC LIMIT 30`,
+    ).all<{ name: string; sellers: number }>();
+    const known = new Map(EVENTS.map((e) => [e.name.toLowerCase(), e]));
+    const out = results.map((r) => ({ ...known.get(r.name.toLowerCase()), name: r.name, sellers: r.sellers }));
+    for (const e of EVENTS) if (!out.some((o) => o.name.toLowerCase() === e.name.toLowerCase())) out.push({ ...e, sellers: 0 });
+    return c.json({ events: out });
+  })
+  .get("/events/:name", async (c) => {
+    const name = decodeURIComponent(c.req.param("name")).trim();
+    const info = EVENTS.find((e) => e.name.toLowerCase() === name.toLowerCase() || e.slug === name.toLowerCase());
+    const eventName = info?.name ?? name;
+    const { results } = await c.env.DB.prepare(
+      "SELECT * FROM profiles WHERE kind IN ('business','home') AND LOWER(COALESCE(event_name,'')) = ? ORDER BY stall, name LIMIT 200",
+    )
+      .bind(eventName.toLowerCase())
+      .all<ProfileRow>();
+    if (!info && !results.length) return fail(404, "No event with that name");
+    return c.json({ event: { ...info, name: eventName }, sellers: results.map((r) => toPublic(r, "none")) });
   })
   .post("/follows/:username", requireUser, requireProfile, async (c) => {
     const row = await getProfileByUsername(c.env, c.req.param("username"));
     if (!row) return fail(404, "No one with that username");
     if (row.id === c.get("profile").id) fail(400, "You cannot follow yourself");
-    await c.env.DB.prepare("INSERT OR IGNORE INTO follows (follower_profile_id, followed_profile_id, created_at) VALUES (?,?,?)")
+    await refuseIfBlocked(c.env, c.get("profile").id, row.id);
+    const res = await c.env.DB.prepare("INSERT OR IGNORE INTO follows (follower_profile_id, followed_profile_id, created_at) VALUES (?,?,?)")
       .bind(c.get("profile").id, row.id, now())
       .run();
+    if (res.meta.changes) await addActivity(c.env, row.id, "follow", `${c.get("profile").name} started following you`, c.get("profile").id);
     return c.json({ following: true });
   })
   .delete("/follows/:username", requireUser, requireProfile, async (c) => {

@@ -4,6 +4,7 @@ import type { AppEnv, Env } from "../env";
 import { newId, safeEqual, sha256, sixDigitCode } from "../lib/crypto";
 import { body, fail, now } from "../lib/http";
 import { profileStats, toOwn } from "../lib/profiles";
+import { sendEmail } from "../lib/email";
 import { endSession, readSession, startSession } from "../lib/session";
 import type { ProfileRow } from "../env";
 
@@ -13,20 +14,13 @@ const MAX_ATTEMPTS = 5;
 
 const codeHash = (env: Env, email: string, code: string) => sha256(`${env.SESSION_SECRET}:${email}:${code}`);
 
-async function sendCode(env: Env, email: string, code: string) {
-  if (!env.RESEND_API_KEY) return false;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: email,
-      subject: `${code} is your ${env.APP_NAME} code`,
-      text: `Your sign-in code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`,
-    }),
-  });
-  return res.ok;
-}
+const sendCode = (env: Env, email: string, code: string) =>
+  sendEmail(
+    env,
+    email,
+    `${code} is your ${env.APP_NAME} code`,
+    `Your sign-in code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`,
+  );
 
 export const auth = new Hono<AppEnv>()
   .post("/request-code", async (c) => {

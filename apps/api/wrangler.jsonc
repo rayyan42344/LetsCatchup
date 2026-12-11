@@ -1,10 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "letscatchup",
+  "name": "letscatchup-app",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Daily housekeeping at 03:00 UTC (see scheduled() in src/index.ts).
+  "triggers": { "crons": ["0 3 * * *"] },
   // The built web app is served as static assets by the same Worker.
   "assets": {
     "directory": "../web/dist",

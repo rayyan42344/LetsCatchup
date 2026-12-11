@@ -7,6 +7,10 @@ export interface Env {
   EMAIL_FROM: string;
   DEV_SHOW_CODES?: string;
   RESEND_API_KEY?: string;
+  /** Comma-separated emails that may open the report review list. */
+  ADMIN_EMAILS?: string;
+  /** Writes allowed per user per minute (default 60). */
+  WRITE_LIMIT_PER_MINUTE?: string;
 }
 
 export interface SessionUser {
@@ -64,6 +68,12 @@ export interface MomentRow {
   price: number | null;
   currency: string | null;
   photo_key: string | null;
+  selfie_key: string | null;
+  audio_key: string | null;
+  video_key: string | null;
+  visibility: "private" | "seller" | "public";
+  seller_ok: "pending" | "approved" | "declined" | null;
+  subject_profile_id: string | null;
   chips: string;
   place: string | null;
   lat: number | null;

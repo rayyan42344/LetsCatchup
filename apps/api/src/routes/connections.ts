@@ -5,6 +5,8 @@ import { newId } from "../lib/crypto";
 import { body, fail, now } from "../lib/http";
 import { getProfileById, getProfileByUsername, profileStats, toPublic } from "../lib/profiles";
 import { verifyPersonalToken } from "../lib/qr";
+import { addActivity } from "../lib/activity";
+import { notBlockedSql, refuseIfBlocked } from "../lib/relations";
 import { requireProfile, requireUser } from "../lib/session";
 
 export function toMoment(r: MomentRow): Moment {
@@ -22,6 +24,11 @@ export function toMoment(r: MomentRow): Moment {
     price: r.price ?? undefined,
     currency: r.currency ?? undefined,
     photoKey: r.photo_key ?? undefined,
+    selfieKey: r.selfie_key ?? undefined,
+    audioKey: r.audio_key ?? undefined,
+    videoKey: r.video_key ?? undefined,
+    visibility: r.visibility ?? "private",
+    sellerOk: r.seller_ok ?? undefined,
     chips,
     place: r.place ?? undefined,
     remindAt: r.remind_at ?? undefined,
@@ -101,6 +108,7 @@ export const connections = new Hono<AppEnv>()
     const me = c.get("profile");
     const { row: target, verifiedInPerson } = await resolveTarget(c.env, input.code);
     if (target.id === me.id) fail(400, "That is your own card");
+    await refuseIfBlocked(c.env, me.id, target.id);
 
     const inPerson = verifiedInPerson && (input.via === "qr" || input.via === "nfc");
     const via = inPerson ? input.via : input.via === "qr" || input.via === "nfc" ? "search" : input.via;
@@ -142,6 +150,9 @@ export const connections = new Hono<AppEnv>()
         .bind(newId(), target.id, me.id, via, metAt, place, now())
         .run();
     }
+
+    if (!existing && status === "pending")
+      await addActivity(c.env, target.id, "contact_request", `${me.name} would like to save your contact details`, me.id, id);
 
     const row = await c.env.DB.prepare("SELECT * FROM connections WHERE id = ?").bind(id).first<ConnectionRow>();
     const [entry] = await toEntries(c.env, [row!]);
@@ -194,7 +205,7 @@ export const connections = new Hono<AppEnv>()
   .get("/requests", async (c) => {
     const me = c.get("profile");
     const { results } = await c.env.DB.prepare(
-      "SELECT * FROM connections WHERE contact_profile_id = ? AND status = 'pending' ORDER BY created_at DESC",
+      `SELECT * FROM connections c WHERE c.contact_profile_id = ?1 AND c.status = 'pending' AND ${notBlockedSql("?1", "c.owner_profile_id")} ORDER BY c.created_at DESC`,
     )
       .bind(me.id)
       .all<ConnectionRow>();
@@ -216,6 +227,10 @@ export const connections = new Hono<AppEnv>()
       .bind(status, c.req.param("id"), me.id)
       .run();
     if (!res.meta.changes) fail(404, "Request not found");
+    if (status === "accepted") {
+      const r = await c.env.DB.prepare("SELECT owner_profile_id FROM connections WHERE id = ?").bind(c.req.param("id")).first<{ owner_profile_id: string }>();
+      if (r) await addActivity(c.env, r.owner_profile_id, "contact_accepted", `${me.name} shared their contact details with you`, me.id, c.req.param("id"));
+    }
     return c.json({ ok: true });
   })
   .get("/:id", async (c) => {
