@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router";
 import { pendingCount, syncOutbox } from "../lib/offline";
 import { useSession } from "../lib/session";
 import { Icon, type IconName } from "./Icon";
-import { toast } from "./ui";
+import { Spinner, toast } from "./ui";
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: "/home", label: "Home", icon: "home" },
@@ -66,7 +66,9 @@ export function AppShell() {
         </div>
       )}
       <main className="flex-1 pb-[calc(50px+env(safe-area-inset-bottom))]">
-        <Outlet />
+        <Suspense fallback={<Spinner />}>
+          <Outlet />
+        </Suspense>
       </main>
       <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t-[0.5px] border-line bg-white">
         <ul className="grid h-[49px] grid-cols-5">

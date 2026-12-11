@@ -1,3 +1,4 @@
+import { isAdmin } from "../lib/admin";
 import { reportSchema, type ActivityItem } from "@lcu/shared";
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env";
@@ -17,12 +18,6 @@ interface ActivityRow {
   read_at: number | null;
 }
 
-const isAdmin = (env: Env, email: string) =>
-  (env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(email.toLowerCase());
 
 /** Deletes R2 objects in batches; R2 takes up to 1000 keys per call. */
 async function deleteFiles(env: Env, keys: string[]) {

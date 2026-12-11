@@ -83,6 +83,16 @@ export const profiles = new Hono<AppEnv>()
       sets.push("visibility = ?");
       values.push(JSON.stringify({ ...visibilityOf(current), ...input.visibility }));
     }
+    for (const [key, col] of [["logoKey", "logo_key"], ["coverKey", "cover_key"]] as const) {
+      const v = input[key];
+      if (v === undefined) continue;
+      if (v !== null) {
+        const up = await c.env.DB.prepare("SELECT key FROM uploads WHERE key = ? AND user_id = ?").bind(v, c.get("user").id).first();
+        if (!up || !v.startsWith("p/")) fail(400, "Unknown upload");
+      }
+      sets.push(`${col} = ?`);
+      values.push(v);
+    }
     if (input.autoAccept !== undefined) {
       sets.push("auto_accept = ?");
       values.push(input.autoAccept ? 1 : 0);

@@ -131,7 +131,7 @@ function notifySeller(c: Context<AppEnv>, seller: ProfileRow, from: ProfileRow, 
       c.env,
       to,
       `New ${summary} for ${seller.name}`,
-      `${from.name} (@${from.username}) sent ${seller.name} a new ${summary} on ${c.env.APP_NAME}.\n\nOpen it to reply: ${origin}/requests/${requestId}\n\nYou get this email because someone sent a request to your business page.`,
+      `${from.name} (@${from.username}) sent ${seller.name} a new ${summary} on ${c.env.APP_NAME}.\n\nOpen it to reply: ${origin}/orders/${requestId}\n\nYou get this email because someone sent a request to your business page.`,
     );
   };
   // Email is sent after the answer so a slow mail server never holds up the buyer.

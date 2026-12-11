@@ -80,6 +80,7 @@ export function toPublic(row: ProfileRow, relation: Relation, stats: ProfileStat
     cardColor: cardColor(row.card_color),
     cardLayout: cardLayout(row.card_layout),
     logoKey: opt(row.logo_key),
+    coverKey: opt(row.cover_key),
     verified: row.verified === 1,
     contact,
     hiddenFields,

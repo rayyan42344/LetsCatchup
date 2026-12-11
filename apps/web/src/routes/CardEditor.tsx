@@ -3,6 +3,7 @@ import type { ProfileUpdate } from "@lcu/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
+import { PagePhotos } from "../components/PhotoPicker";
 import { BusinessCard, CARD_COLORS, ErrorNote, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
@@ -75,7 +76,9 @@ export default function CardEditor() {
         />
       </div>
 
-      <fieldset className="px-4">
+      {isBiz && <PagePhotos profile={profile} />}
+
+      <fieldset className="mt-4 px-4">
         <legend className="label">Card colour</legend>
         <div className="flex flex-wrap gap-3">
           {COLOR_KEYS.map((k) => (

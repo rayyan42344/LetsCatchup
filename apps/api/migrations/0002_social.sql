@@ -1,5 +1,8 @@
 -- LetsCatchup v1.0: richer moments, feelings, reactions, posts, orders and partner requests.
 
+-- Business pages get a cover photo for the shop-front layout.
+ALTER TABLE profiles ADD COLUMN cover_key TEXT;
+
 -- Moments: selfie, voice and video, who can see them, and the seller's approval for public media.
 ALTER TABLE moments ADD COLUMN selfie_key TEXT;
 ALTER TABLE moments ADD COLUMN audio_key TEXT;

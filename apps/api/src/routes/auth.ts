@@ -1,3 +1,4 @@
+import { isAdmin } from "../lib/admin";
 import { requestCodeSchema, verifyCodeSchema } from "@lcu/shared";
 import { Hono } from "hono";
 import type { AppEnv, Env } from "../env";
@@ -77,5 +78,5 @@ export const auth = new Hono<AppEnv>()
       .bind(user.id)
       .all<ProfileRow>();
     const profiles = await Promise.all(results.map(async (r) => toOwn(r, await profileStats(c.env, r.id))));
-    return c.json({ user, profiles });
+    return c.json({ user: { ...user, admin: isAdmin(c.env, user.email) }, profiles });
   });

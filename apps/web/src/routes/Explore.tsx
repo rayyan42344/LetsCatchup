@@ -1,13 +1,23 @@
 import type { PublicProfile } from "@lcu/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import { ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 
 const TOPICS = ["Food", "Crafts", "Fashion", "Beauty", "Services", "Retail"];
+
+interface EventInfo {
+  slug?: string;
+  name: string;
+  dates?: string;
+  place?: string;
+  about?: string;
+  sellers: number;
+}
+const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
 
 export function BusinessRow({ p }: { p: PublicProfile }) {
   const where = [p.stall, p.eventName].filter(Boolean).join(" · ");
@@ -26,19 +36,24 @@ export function BusinessRow({ p }: { p: PublicProfile }) {
   );
 }
 
-/** Find local businesses by name, what they sell, or the event they are at. */
+/** Find local businesses by name, category or the event they are at. */
 export default function Explore() {
   const [q, setQ] = useState("");
+  const [category, setCategory] = useState("");
   const query = useDeferredValue(q.trim());
   const res = useQuery({
-    queryKey: ["search", query],
-    queryFn: () => api<{ results: PublicProfile[] }>(`/search?q=${encodeURIComponent(query)}`),
+    queryKey: ["search", query, category],
+    queryFn: () => api<{ results: PublicProfile[] }>(`/search?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}`),
     placeholderData: (prev) => prev,
   });
+  const cats = useQuery({ queryKey: ["categories"], queryFn: () => api<{ categories: { category: string; n: number }[] }>("/categories"), staleTime: 300_000 });
+  const events = useQuery({ queryKey: ["events"], queryFn: () => api<{ events: EventInfo[] }>("/events"), staleTime: 300_000 });
+  const chips = cats.data?.categories.length ? cats.data.categories.map((c) => c.category) : TOPICS;
   const results = res.data?.results ?? [];
+  const browsing = !query && !category;
 
   return (
-    <div>
+    <div className="pb-6">
       <TopBar title="Explore" large />
       <div className="flex flex-col gap-2.5 px-4 pb-2">
         <label className="flex h-11 items-center gap-2.5 rounded-xl bg-fill px-3.5">
@@ -52,15 +67,36 @@ export default function Explore() {
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
-          {TOPICS.map((t) => (
-            <button key={t} className="chip" aria-pressed={q.toLowerCase() === t.toLowerCase()} onClick={() => setQ((v) => (v.toLowerCase() === t.toLowerCase() ? "" : t))}>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Categories">
+          {chips.map((t) => (
+            <button key={t} className="chip shrink-0" aria-pressed={category.toLowerCase() === t.toLowerCase()} onClick={() => setCategory((v) => (v.toLowerCase() === t.toLowerCase() ? "" : t))}>
               {t}
             </button>
           ))}
         </div>
       </div>
-      <h2 className="px-4 pb-1 pt-3 text-sm font-semibold text-muted">{query ? "Results" : "New on LetsCatchup"}</h2>
+
+      {browsing && (events.data?.events.length ?? 0) > 0 && (
+        <section aria-labelledby="ev-h" className="pt-2">
+          <h2 id="ev-h" className="px-4 pb-2 text-sm font-semibold text-muted">
+            Events
+          </h2>
+          <ul className="flex gap-3 overflow-x-auto px-4 pb-1">
+            {events.data!.events.map((e) => (
+              <li key={e.name} className="w-64 shrink-0">
+                <Link to={eventPath(e)} className="flex h-full flex-col gap-1 rounded-2xl bg-moment-tint p-4 text-moment-ink">
+                  <Icon name="calendar" />
+                  <b className="mt-1 text-base text-ink">{e.name}</b>
+                  {(e.dates || e.place) && <span className="text-sm">{[e.dates, e.place].filter(Boolean).join(" · ")}</span>}
+                  <span className="text-xs font-semibold">{e.sellers ? `${e.sellers} on LetsCatchup` : "Sellers joining"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <h2 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">{browsing ? "New on LetsCatchup" : "Results"}</h2>
       {res.isPending ? (
         <Spinner />
       ) : res.error ? (
@@ -68,7 +104,7 @@ export default function Explore() {
           <ErrorNote error={res.error} />
         </div>
       ) : results.length === 0 ? (
-        <Empty icon="store" title={query ? "No businesses found" : "No businesses yet"} text={query ? "Try a shorter word or a category." : "Be the first: add a business profile from your profile tab."} />
+        <Empty icon="store" title={browsing ? "No businesses yet" : "No businesses found"} text={browsing ? "Be the first: add a business profile from your profile tab." : "Try a shorter word or another category."} />
       ) : (
         <ul>
           {results.map((p) => (
@@ -77,6 +113,46 @@ export default function Explore() {
             </li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+/** One event: what it is and every seller there, by stall. */
+export function EventPage() {
+  const name = useParams().name ?? "";
+  const q = useQuery({ queryKey: ["event", name], queryFn: () => api<{ event: Omit<EventInfo, "sellers">; sellers: PublicProfile[] }>(`/events/${encodeURIComponent(name)}`) });
+  return (
+    <div className="pb-8">
+      <TopBar back title={q.data?.event.name ?? "Event"} />
+      {q.isPending ? (
+        <Spinner />
+      ) : q.error ? (
+        <div className="p-4">
+          <ErrorNote error={q.error} />
+        </div>
+      ) : (
+        <>
+          <div className="mx-4 flex flex-col gap-1 rounded-2xl bg-moment-tint p-4 text-moment-ink">
+            <h2 className="text-xl font-bold text-ink">{q.data.event.name}</h2>
+            {(q.data.event.dates || q.data.event.place) && <p className="text-sm">{[q.data.event.dates, q.data.event.place].filter(Boolean).join(" · ")}</p>}
+            {q.data.event.about && <p className="pt-1 text-sm text-ink">{q.data.event.about}</p>}
+          </div>
+          <h3 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">
+            {q.data.sellers.length} {q.data.sellers.length === 1 ? "seller" : "sellers"}
+          </h3>
+          {q.data.sellers.length === 0 ? (
+            <p className="px-4 text-sm text-muted">Sellers show here once they set this event on their page.</p>
+          ) : (
+            <ul>
+              {q.data.sellers.map((p) => (
+                <li key={p.id}>
+                  <BusinessRow p={p} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   );

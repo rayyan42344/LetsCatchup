@@ -38,6 +38,7 @@ export interface ProfileRow {
   card_color: string;
   card_layout: string;
   logo_key: string | null;
+  cover_key: string | null;
   visibility: string;
   auto_accept: number;
   verified: number;

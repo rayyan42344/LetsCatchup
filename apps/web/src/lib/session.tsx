@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { activeProfile, api } from "./api";
 
 interface Me {
-  user: { id: string; email: string } | null;
+  user: { id: string; email: string; admin?: boolean } | null;
   profiles: OwnProfile[];
 }
 

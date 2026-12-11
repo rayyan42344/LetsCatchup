@@ -183,6 +183,10 @@ export const directory = new Hono<AppEnv>()
     if (me.kind === "personal") fail(400, "Only business profiles have a menu or catalog");
     const n = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM catalog_items WHERE profile_id = ?").bind(me.id).first<{ n: number }>();
     if ((n?.n ?? 0) >= 100) fail(400, "Up to 100 items");
+    if (input.photoKey) {
+      const up = await c.env.DB.prepare("SELECT key FROM uploads WHERE key = ? AND user_id = ?").bind(input.photoKey, c.get("user").id).first();
+      if (!up || !input.photoKey.startsWith("p/")) fail(400, "Unknown upload");
+    }
     const id = newId();
     await c.env.DB.prepare("INSERT INTO catalog_items (id, profile_id, name, price, currency, photo_key, position, created_at) VALUES (?,?,?,?,?,?,?,?)")
       .bind(id, me.id, input.name, input.price ?? null, input.currency ?? null, input.photoKey ?? null, n?.n ?? 0, now())

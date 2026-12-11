@@ -16,8 +16,8 @@ export async function compressImage(file: File, maxSide = 1280, quality = 0.8): 
   );
 }
 
-export async function uploadPhoto(file: File) {
-  const blob = await compressImage(file);
+export async function uploadPhoto(file: File | Blob) {
+  const blob = file instanceof File ? await compressImage(file) : file;
   const r = await api<{ key: string }>("/media", { raw: blob, contentType: "image/jpeg" });
   return r.key;
 }

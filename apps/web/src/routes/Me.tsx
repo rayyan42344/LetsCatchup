@@ -2,6 +2,7 @@ import type { IncomingRequest } from "@lcu/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
 import { Avatar, BusinessCard, TopBar } from "../components/ui";
 import { api } from "../lib/api";
@@ -47,7 +48,7 @@ export default function Me() {
       />
 
       <div className="flex items-center gap-4 px-4 pt-2">
-        <Avatar name={profile.name} size={80} square={isBiz} color={isBiz ? profile.cardColor : undefined} />
+        <ProfileAvatar profile={profile} name={profile.name} size={80} />
         <div className="flex flex-1 justify-around text-center">
           <div>
             <div className="text-lg font-bold">{profile.stats.metInPerson}</div>
@@ -89,9 +90,14 @@ export default function Me() {
       <nav className="mt-5 divide-y divide-line border-y border-line" aria-label="Settings">
         <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your shop or stall" : "Changes every minute"} />
         <Row to="/requests" icon="people" label="Card requests" hint={n ? `${n} waiting` : "People who want your details"} dot={n > 0} />
+        <Row to="/orders" icon="receipt" label="Orders" hint={isBiz ? "Orders and partner requests" : "Orders you've sent"} />
+        <Row to="/activity" icon="bell" label="Activity" hint="Replies, follows and shared moments" />
+        {isBiz && <Row to="/me/shared" icon="note" label="Shared with you" hint="Visitor moments waiting for your yes" />}
         <Row to="/me/privacy" icon="lock" label="Privacy" hint="Who sees your phone, email and more" />
-        {isBiz && <Row to="/me/menu" icon="receipt" label="Menu and products" hint="Shown on your page" />}
-        <Row to="/me/card" icon="edit" label="Card design" />
+        {isBiz && <Row to="/me/menu" icon="tag" label="Menu and products" hint="Shown on your page" />}
+        <Row to="/me/card" icon="edit" label="Card design" hint={isBiz ? "Logo, cover photo and colours" : undefined} />
+        <Row to="/me/print" icon="doc" label="Print my card" hint="Ready to print, QR on the back" />
+        <Row to="/me/settings" icon="settings" label="Account" hint="Blocked people, your data, delete account" />
       </nav>
 
       <div className="mt-6 flex flex-col gap-2 px-4">

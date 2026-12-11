@@ -88,6 +88,7 @@ export interface PublicProfile {
   cardColor: CardColor;
   cardLayout: CardLayout;
   logoKey?: string;
+  coverKey?: string;
   verified: boolean;
   /** Only the fields this viewer may see. */
   contact: Partial<Record<ShareableField, string>>;

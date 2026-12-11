@@ -1,12 +1,14 @@
-import { displayName, type IncomingRequest, type PublicProfile, type WalletEntry } from "@lcu/shared/core";
-import { useQuery } from "@tanstack/react-query";
+import { displayName, type Post, type PublicProfile, type WalletEntry } from "@lcu/shared/core";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { momentSummary, ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
-import { TopBar } from "../components/ui";
+import { PostCard } from "../components/PostCard";
+import { Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { timeAgo } from "../lib/format";
 import { useSession } from "../lib/session";
+import { useUnread } from "../lib/unread";
 import { BusinessRow } from "./Explore";
 
 function Logo() {
@@ -19,12 +21,19 @@ export default function Home() {
   const { profile } = useSession();
   const recent = useQuery({ queryKey: ["wallet", "all", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=all&q=") });
   const followup = useQuery({ queryKey: ["wallet", "followup", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=followup&q=") });
-  const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
+  const unread = useUnread();
+  const feed = useInfiniteQuery({
+    queryKey: ["feed", profile?.id],
+    queryFn: ({ pageParam }) => api<{ posts: Post[]; next: string | null }>(`/feed${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ""}`),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.next ?? undefined,
+  });
+  const posts = feed.data?.pages.flatMap((p) => p.posts) ?? [];
   const fresh = useQuery({ queryKey: ["search", ""], queryFn: () => api<{ results: PublicProfile[] }>("/search?q=") });
 
   const entries = recent.data?.entries ?? [];
   const follow = followup.data?.entries ?? [];
-  const n = requests.data?.requests.length ?? 0;
+  const n = unread.data ?? 0;
   const others = (fresh.data?.results ?? []).filter((p) => p.id !== profile?.id).slice(0, 5);
 
   return (
@@ -32,7 +41,7 @@ export default function Home() {
       <TopBar
         title={<Logo />}
         right={
-          <Link to="/requests" className="icon-btn relative" aria-label={n ? `Card requests, ${n} new` : "Card requests"}>
+          <Link to="/activity" className="icon-btn relative" aria-label={n ? `Activity, ${n} new` : "Activity"}>
             <Icon name="bell" />
             {n > 0 && <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full border-2 border-white bg-love" />}
           </Link>
@@ -107,6 +116,35 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="mt-6" aria-labelledby="feed-h">
+        <div className="flex items-center justify-between px-4">
+          <h2 id="feed-h" className="text-lg font-bold">
+            From businesses you know
+          </h2>
+          {profile?.kind !== "personal" && (
+            <Link to="/post/new" className="text-sm font-semibold text-brand">
+              New post
+            </Link>
+          )}
+        </div>
+        {feed.isPending ? (
+          <Spinner />
+        ) : posts.length === 0 ? (
+          <p className="px-4 pt-1 text-sm text-muted">Posts from places you've met or follow show up here, with Order right on them.</p>
+        ) : (
+          <div className="mt-1 flex flex-col">
+            {posts.map((p) => (
+              <PostCard key={p.id} post={p} />
+            ))}
+            {feed.hasNextPage && (
+              <button className="btn-secondary mx-4 mt-3" onClick={() => feed.fetchNextPage()} disabled={feed.isFetchingNextPage}>
+                {feed.isFetchingNextPage ? "Loading…" : "Show more"}
+              </button>
+            )}
+          </div>
         )}
       </section>
 

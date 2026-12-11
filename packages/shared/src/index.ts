@@ -56,7 +56,14 @@ export const profileInputSchema = z.object({
 });
 export type ProfileInput = z.input<typeof profileInputSchema>;
 
-export const profileUpdateSchema = profileInputSchema.partial().omit({ kind: true });
+export const profileUpdateSchema = profileInputSchema
+  .partial()
+  .omit({ kind: true })
+  .extend({
+    /** An uploaded photo key, or null to remove it. */
+    logoKey: z.string().max(200).nullable().optional(),
+    coverKey: z.string().max(200).nullable().optional(),
+  });
 export type ProfileUpdate = z.input<typeof profileUpdateSchema>;
 
 export const requestCodeSchema = z.object({ email: z.email().trim().toLowerCase().max(120) });

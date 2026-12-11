@@ -30,7 +30,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/u\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/api/media/"),
+            // Photos only: voice and video stream with range requests, which a cache-first copy would break on iPhone.
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/media/p/"),
             handler: "CacheFirst",
             options: { cacheName: "media", expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },

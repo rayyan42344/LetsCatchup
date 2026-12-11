@@ -1,4 +1,4 @@
-import { displayName, type ContactDetail } from "@lcu/shared/core";
+import { displayName, type ContactDetail, type Moment, type MomentVisibility } from "@lcu/shared/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -33,6 +33,15 @@ export default function Contact() {
       toast("Moment deleted");
     },
   });
+  const setVis = useMutation({
+    mutationFn: ({ mid, visibility }: { mid: string; visibility: MomentVisibility }) => api(`/moments/${mid}`, { method: "PATCH", body: { visibility } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contact", id] });
+      setVisFor(null);
+      toast("Updated who can see it");
+    },
+  });
+  const [visFor, setVisFor] = useState<Moment | null>(null);
   const remove = useMutation({
     mutationFn: () => api(`/connections/${encodeURIComponent(id)}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -127,12 +136,42 @@ export default function Contact() {
         ) : (
           <div className="mt-2 flex flex-col gap-3">
             {c.moments.map((m) => (
-              <MomentCard key={m.id} moment={m} onDelete={() => delMoment.mutate(m.id)} />
+              <MomentCard key={m.id} moment={m} onDelete={() => delMoment.mutate(m.id)} onVisibility={p ? () => setVisFor(m) : undefined} />
             ))}
           </div>
         )}
       </section>
 
+      {visFor && (
+        <div role="dialog" aria-modal="true" aria-labelledby="vis-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setVisFor(null)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
+            <h2 id="vis-h" className="pb-2 text-center font-bold">
+              Who can see this moment
+            </h2>
+            {(
+              [
+                ["private", "Only me", "lock"],
+                ["seller", `Me and ${name}`, "people"],
+                ["public", "Everyone", "globe"],
+              ] as const
+            ).map(([v, label, icon]) => (
+              <button
+                key={v}
+                className="flex min-h-[52px] w-full items-center gap-3.5 text-left text-base"
+                onClick={() => setVis.mutate({ mid: visFor.id, visibility: v })}
+                disabled={setVis.isPending}
+              >
+                <Icon name={icon} />
+                <span className="flex-1">{label}</span>
+                {visFor.visibility === v && <Icon name="check" className="text-brand" label="Current" />}
+              </button>
+            ))}
+            <p className="pt-1 text-xs text-muted">Photos and videos shown to everyone appear once {name} approves them.</p>
+            <ErrorNote error={setVis.error} />
+          </div>
+        </div>
+      )}
       {menu && (
         <div role="dialog" aria-modal="true" aria-label="More options" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setMenu(false)}>
           <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2" onClick={(e) => e.stopPropagation()}>
