@@ -34,6 +34,12 @@ const app = new Hono<AppEnv>();
 
 app.use("*", secureHeaders({ crossOriginResourcePolicy: "same-origin", referrerPolicy: "strict-origin-when-cross-origin" }));
 
+// Sign-in codes and QR codes are signed with SESSION_SECRET, so the API refuses to run without a strong one.
+app.use("/api/*", async (c, next) => {
+  if ((c.env.SESSION_SECRET ?? "").length < 32) return c.json({ error: "The app isn't set up yet. Please try again soon." }, 503);
+  await next();
+});
+
 // The API is same-origin only: reject cross-site writes (CSRF) without needing tokens.
 app.use("/api/*", async (c, next) => {
   if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {

@@ -64,7 +64,7 @@ Settings in `apps/api/.dev.vars` (and as Worker secrets when deployed):
 
 `VITE_SUPPORT_EMAIL` at build time puts a contact address on the privacy and terms pages.
 
-The app Worker is named `letscatchup-app`, so deploying it never replaces the prototype site. It needs the D1 migrations applied with `wrangler d1 migrations apply letscatchup --remote` before first use.
+The app Worker is named `letscatchup-app`, so deploying it never replaces the prototype site. See [DEPLOY.md](DEPLOY.md) to put it live.
 
 ## Licence
 
