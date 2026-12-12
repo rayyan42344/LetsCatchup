@@ -23,10 +23,11 @@ The app runs as one Cloudflare Worker, `letscatchup-app`, on **letscatchup.thelo
 4. **Address.** In Cloudflare › theloopboard.com › DNS, make sure there is no existing record for `letscatchup`. Deploying creates it.
 5. **Connect the repo.** Workers & Pages › Create › Import a repository › `letscatchup`.
    - Project name: `letscatchup-app` (it must match the config)
-   - Production branch: `main`
+   - Production branch: `v1-launch-build` for now, so `main` and the prototype stay as they are. Switch it to `main` after the pull request is merged.
    - Build command: `pnpm build`
    - Deploy command: `pnpm --filter @lcu/api run deploy:prod` (applies new database migrations, then deploys)
    - Root directory: leave empty
+   - If the first deploy stops at the database step with a permission error, give the build's API token D1 Edit access (Settings › Builds › API token) and retry.
 6. **Secrets.** When the first deploy finishes: Workers & Pages › `letscatchup-app` › Settings › Variables and Secrets › Add:
    - `SESSION_SECRET`, type Secret
    - `RESEND_API_KEY`, type Secret

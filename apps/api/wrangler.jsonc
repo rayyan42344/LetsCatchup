@@ -23,7 +23,7 @@
       "binding": "DB",
       "database_name": "letscatchup",
       // The id of the D1 database named "letscatchup" (dashboard: Storage & Databases > D1).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5e88d921-aca2-4866-85fe-eb51f74c9b9d",
       "migrations_dir": "migrations"
     }
   ],
