@@ -69,7 +69,7 @@ Settings in `apps/api/.dev.vars` (and as Worker secrets when deployed):
 
 `VITE_SUPPORT_EMAIL` at build time puts a contact address on the privacy and terms pages.
 
-The app Worker is named `letscatchup-app`, so deploying it never replaces the prototype site. See [DEPLOY.md](DEPLOY.md) to put it live.
+The app Worker is named `letscatchup`; the prototype runs on its own Worker (`letscatchup-`), so deploying the app never replaces the prototype site. See [DEPLOY.md](DEPLOY.md) to put it live.
 
 ## Licence
 

@@ -1,6 +1,6 @@
 # Going live
 
-The app runs as one Cloudflare Worker, `letscatchup-app`, on **letscatchup.theloopboard.com**. It serves the web app and the API together. The prototype's Worker (`letscatchup`) is not touched.
+The app runs as one Cloudflare Worker, `letscatchup`, on **letscatchup.theloopboard.com**. It serves the web app and the API together. The prototype's Worker was renamed `letscatchup-` and keeps serving the prototype site; nothing here touches it.
 
 ## What the Worker expects
 
@@ -22,13 +22,13 @@ The app runs as one Cloudflare Worker, `letscatchup-app`, on **letscatchup.thelo
 3. **Email.** Resend › Domains › Add `theloopboard.com`, then add the DNS records it shows (Resend can add them in Cloudflare for you). When the domain shows Verified, go to API Keys › Create, with sending access only. Keep the key for step 6.
 4. **Address.** In Cloudflare › theloopboard.com › DNS, make sure there is no existing record for `letscatchup`. Deploying creates it.
 5. **Connect the repo.** Workers & Pages › Create › Import a repository › `letscatchup`.
-   - Project name: `letscatchup-app` (it must match the config)
+   - Project name: `letscatchup` (it must match `name` in `apps/api/wrangler.jsonc`)
    - Production branch: `v1-launch-build` for now, so `main` and the prototype stay as they are. Switch it to `main` after the pull request is merged.
    - Build command: `pnpm build`
    - Deploy command: `pnpm --filter @lcu/api run deploy:prod` (applies new database migrations, then deploys)
    - Root directory: leave empty
    - If the first deploy stops at the database step with a permission error, give the build's API token D1 Edit access (Settings › Builds › API token) and retry.
-6. **Secrets.** When the first deploy finishes: Workers & Pages › `letscatchup-app` › Settings › Variables and Secrets › Add:
+6. **Secrets.** When the first deploy finishes: Workers & Pages › `letscatchup` › Settings › Variables and Secrets › Add:
    - `SESSION_SECRET`, type Secret
    - `RESEND_API_KEY`, type Secret
    - `ADMIN_EMAILS`, type Text
@@ -54,5 +54,5 @@ pnpm run deploy
 ## Keeping it healthy
 
 - **Backups:** D1 keeps 30 days of history (Time Travel). Restore with `npx wrangler d1 time-travel restore letscatchup --timestamp=<time>`.
-- **Errors:** Workers & Pages › `letscatchup-app` › Logs (turned on in the config).
+- **Errors:** Workers & Pages › `letscatchup` › Logs (turned on in the config).
 - **Uptime:** point any uptime checker at `/api/health`. It returns 503 if the database can't be reached.
