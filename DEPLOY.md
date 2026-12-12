@@ -26,7 +26,9 @@ The app runs as one Cloudflare Worker, `letscatchup`, on **letscatchup.theloopbo
    - Production branch: `v1-launch-build` for now, so `main` and the prototype stay as they are. Switch it to `main` after the pull request is merged.
    - Build command: `pnpm build`
    - Deploy command: `pnpm --filter @lcu/api run deploy:prod` (applies new database migrations, then deploys)
-   - Root directory: leave empty
+   - Version command (non-production branches): `echo`, so other branches only check that the app builds and never upload anything
+   - Root directory: `/` (or leave empty)
+   - Changing the production branch doesn't redeploy by itself, and retrying an old build keeps the branch type it had. The next push to the production branch starts a real deploy.
    - If the first deploy stops at the database step with a permission error, give the build's API token D1 Edit access (Settings › Builds › API token) and retry.
 6. **Secrets.** When the first deploy finishes: Workers & Pages › `letscatchup` › Settings › Variables and Secrets › Add:
    - `SESSION_SECRET`, type Secret
