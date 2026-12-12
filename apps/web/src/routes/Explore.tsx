@@ -6,18 +6,20 @@ import { ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
+import { useSession } from "../lib/session";
 
 const TOPICS = ["Food", "Crafts", "Fashion", "Beauty", "Services", "Retail"];
 
-interface EventInfo {
+export interface EventInfo {
   slug?: string;
   name: string;
   dates?: string;
   place?: string;
   about?: string;
   sellers: number;
+  live?: boolean;
 }
-const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
+export const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
 
 export function BusinessRow({ p }: { p: PublicProfile }) {
   const where = [p.stall, p.eventName].filter(Boolean).join(" · ");
@@ -38,6 +40,7 @@ export function BusinessRow({ p }: { p: PublicProfile }) {
 
 /** Find local businesses by name, category or the event they are at. */
 export default function Explore() {
+  const { user } = useSession();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const query = useDeferredValue(q.trim());
@@ -54,7 +57,7 @@ export default function Explore() {
 
   return (
     <div className="pb-6">
-      <TopBar title="Explore" large />
+      <TopBar title="Explore" large right={!user ? <Link to="/signin?next=/home" className="px-3 text-sm font-semibold text-brand">Sign in</Link> : undefined} />
       <div className="flex flex-col gap-2.5 px-4 pb-2">
         <label className="flex h-11 items-center gap-2.5 rounded-xl bg-fill px-3.5">
           <Icon name="search" size={20} className="text-muted" />
@@ -88,7 +91,7 @@ export default function Explore() {
                   <Icon name="calendar" />
                   <b className="mt-1 text-base text-ink">{e.name}</b>
                   {(e.dates || e.place) && <span className="text-sm">{[e.dates, e.place].filter(Boolean).join(" · ")}</span>}
-                  <span className="text-xs font-semibold">{e.sellers ? `${e.sellers} on LetsCatchup` : "Sellers joining"}</span>
+                  <span className="text-xs font-semibold">{e.live ? "On now · " : ""}{e.sellers ? `${e.sellers} on LetsCatchup` : "Businesses joining"}</span>
                 </Link>
               </li>
             ))}
@@ -139,10 +142,10 @@ export function EventPage() {
             {q.data.event.about && <p className="pt-1 text-sm text-ink">{q.data.event.about}</p>}
           </div>
           <h3 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">
-            {q.data.sellers.length} {q.data.sellers.length === 1 ? "seller" : "sellers"}
+            {q.data.sellers.length} {q.data.sellers.length === 1 ? "business" : "businesses"}
           </h3>
           {q.data.sellers.length === 0 ? (
-            <p className="px-4 text-sm text-muted">Sellers show here once they set this event on their page.</p>
+            <p className="px-4 text-sm text-muted">Businesses show here once they add this event to their page.</p>
           ) : (
             <ul>
               {q.data.sellers.map((p) => (

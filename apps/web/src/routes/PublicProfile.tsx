@@ -11,7 +11,10 @@ import { Sheet, SheetButton } from "../components/Sheet";
 import { BusinessCard, CARD_COLORS, Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { money, telLink, whatsappLink } from "../lib/format";
+import { useGate } from "../lib/gate";
+import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
+import { Tip } from "../components/Tip";
 import { useConnect } from "../lib/useConnect";
 
 interface Page {
@@ -44,6 +47,7 @@ export default function PublicProfile() {
   const key = ["page", username, me?.id];
   const q = useQuery({ queryKey: key, queryFn: () => api<Page>(`/profiles/${encodeURIComponent(username)}`) });
   const connect = useConnect();
+  const gate = useGate();
   const refresh = () => qc.invalidateQueries({ queryKey: ["page", username] });
   const path = encodeURIComponent(username);
 
@@ -200,14 +204,17 @@ export default function PublicProfile() {
         !blocked && (
           <div className="mt-3 flex flex-col gap-2 px-4">
             {isBiz && (
-              <Link to={`/order/${p.username}`} className="btn-primary h-12 w-full text-base">
-                <Icon name="receipt" size={20} />
-                Order
-              </Link>
+              <>
+                <button className="btn-primary h-12 w-full text-base" onClick={() => gate(`order from ${p.name}`, () => nav(`/order/${p.username}`))}>
+                  <Icon name="receipt" size={20} />
+                  Order
+                </button>
+                <Tip id="ordering" />
+              </>
             )}
             <div className="flex gap-2">
               {isBiz && (
-                <button className="btn-secondary flex-1" onClick={() => follow.mutate(!following)} disabled={follow.isPending} aria-pressed={following}>
+                <button className="btn-secondary flex-1" onClick={() => gate(`follow ${p.name}`, () => follow.mutate(!following))} disabled={follow.isPending} aria-pressed={following}>
                   {following ? "Following" : "Follow"}
                 </button>
               )}
@@ -219,7 +226,7 @@ export default function PublicProfile() {
               ) : (
                 <button
                   className={isBiz ? "btn-secondary flex-1" : "btn-primary flex-1"}
-                  onClick={() => connect.mutate({ code: p.username, via: "search", shareBack: true })}
+                  onClick={() => gate(`save ${p.name}`, () => connect.mutate({ code: p.username, via: "search", shareBack: true }))}
                   disabled={connect.isPending}
                 >
                   <Icon name="bookmark" size={18} />
@@ -262,7 +269,7 @@ export default function PublicProfile() {
           {!self && !blocked && (
             <button
               className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold"
-              onClick={() => setSheet("react")}
+              onClick={() => gate(`react to ${p.name}`, () => setSheet("react"))}
               aria-label={reactions.mine ? `Your reaction is ${reactions.mine}. Change it` : "React to this page"}
             >
               {reactions.mine ?? <Icon name="heart" size={18} />}
@@ -330,7 +337,7 @@ export default function PublicProfile() {
                           <div className="truncate text-sm font-semibold">{i.name}</div>
                           {i.price !== undefined && <div className="text-sm">{money(i.price, i.currency)}</div>}
                           {!self && !blocked && (
-                            <button className="btn-secondary mt-auto h-9 text-xs" onClick={() => nav(`/order/${p.username}?item=${encodeURIComponent(i.id)}`)}>
+                            <button className="btn-secondary mt-auto h-9 text-xs" onClick={() => gate(`order ${i.name}`, () => nav(`/order/${p.username}?item=${encodeURIComponent(i.id)}`))}>
                               Order
                             </button>
                           )}
@@ -359,10 +366,13 @@ export default function PublicProfile() {
                   {p.contact.instagram && <Detail label="Instagram" value={p.contact.instagram} />}
                 </dl>
                 {!self && !blocked && (
-                  <Link to={`/partner/${p.username}`} className="btn-secondary w-full">
-                    <Icon name="people" size={18} />
-                    Partner with {p.name}
-                  </Link>
+                  <>
+                    <Tip id="partner" />
+                    <button className="btn-secondary w-full" onClick={() => gate(`send ${p.name} a partner request`, () => nav(`/partner/${p.username}`))}>
+                      <Icon name="people" size={18} />
+                      Partner with {p.name}
+                    </button>
+                  </>
                 )}
               </div>
             )}
@@ -373,7 +383,7 @@ export default function PublicProfile() {
       {sheet === "more" && (
         <Sheet onClose={() => setSheet(null)}>
           {isBiz && !blocked && (
-            <SheetButton onClick={() => nav(`/partner/${p.username}`)}>
+            <SheetButton onClick={() => { setSheet(null); gate(`send ${p.name} a partner request`, () => nav(`/partner/${p.username}`)); }}>
               <Icon name="people" />
               Send a partner request
             </SheetButton>
@@ -382,6 +392,7 @@ export default function PublicProfile() {
             onClick={async () => {
               const url = `${location.origin}/u/${p.username}`;
               setSheet(null);
+              if (self) prefs.set({ shared: true });
               if (navigator.share) await navigator.share({ title: p.name, url }).catch(() => {});
               else {
                 await navigator.clipboard?.writeText(url).catch(() => {});
@@ -392,11 +403,11 @@ export default function PublicProfile() {
             <Icon name="share" />
             Share
           </SheetButton>
-          <SheetButton onClick={() => setSheet("report")}>
+          <SheetButton onClick={() => { setSheet(null); gate(`report ${p.name}`, () => setSheet("report")); }}>
             <Icon name="flag" />
             Report
           </SheetButton>
-          <SheetButton danger onClick={() => (blocked ? block.mutate(false) : setSheet("block"))}>
+          <SheetButton danger onClick={() => { setSheet(null); gate(`block ${p.name}`, () => (blocked ? block.mutate(false) : setSheet("block"))); }}>
             <Icon name="block" />
             {blocked ? "Unblock" : `Block ${p.name}`}
           </SheetButton>

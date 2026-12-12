@@ -21,3 +21,17 @@ describe("personal QR tokens (unit)", () => {
     expect(await verifyPersonalToken("other", token, 5)).toBeNull();
   });
 });
+
+describe("scan hold tickets", () => {
+  it("lasts half an hour and can't be forged or stretched", async () => {
+    const { holdTicket, verifyHoldTicket, HOLD_MS } = await import("../src/lib/qr");
+    const t0 = 2_000_000_000_000;
+    const ticket = await holdTicket(SECRET, "abc", t0);
+    expect(await verifyHoldTicket(SECRET, ticket, t0 + HOLD_MS - 1)).toBe("abc");
+    expect(await verifyHoldTicket(SECRET, ticket, t0 + HOLD_MS + 1)).toBeNull();
+    expect(await verifyHoldTicket("another-secret-another-secret-123", ticket, t0)).toBeNull();
+    const [h, id, , sig] = ticket.split(".");
+    const later = (t0 + 10 * HOLD_MS).toString(36);
+    expect(await verifyHoldTicket(SECRET, `${h}.${id}.${later}.${sig}`, t0)).toBeNull();
+  });
+});

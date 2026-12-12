@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { CARD_COLORS, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
+import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 
 type Layout = "single" | "sheet";
@@ -110,7 +111,10 @@ export default function PrintCard() {
               </div>
             </div>
           )}
-          <button className="btn-primary h-12" disabled={!svg} onClick={() => window.print()}>
+          <button className="btn-primary h-12" disabled={!svg} onClick={() => {
+            prefs.set({ printed: true });
+            window.print();
+          }}>
             Print
           </button>
         </div>

@@ -88,7 +88,7 @@ export default function Me() {
       </div>
 
       <nav className="mt-5 divide-y divide-line border-y border-line" aria-label="Settings">
-        <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your shop or stall" : "Changes every minute"} />
+        <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your counter or packaging" : "Changes every minute"} />
         <Row to="/requests" icon="people" label="Card requests" hint={n ? `${n} waiting` : "People who want your details"} dot={n > 0} />
         <Row to="/orders" icon="receipt" label="Orders" hint={isBiz ? "Orders and partner requests" : "Orders you've sent"} />
         <Row to="/activity" icon="bell" label="Activity" hint="Replies, follows and shared moments" />

@@ -6,6 +6,8 @@ import { Icon } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { activeProfile, api } from "../lib/api";
+import { showTipsAgain } from "../components/Tip";
+import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
 
 type Mini = { id: string; username: string; name: string; kind: "personal" | "business" | "home"; logoKey?: string };
@@ -39,6 +41,7 @@ export default function Settings() {
   return (
     <div className="pb-10">
       <TopBar back title="Account" />
+      <AppPrefs />
       <section className="px-4" aria-labelledby="bl-h">
         <h2 id="bl-h" className="pt-2 font-bold">
           Blocked{profile ? ` by ${profile.username}` : ""}
@@ -173,5 +176,40 @@ export function AdminReports() {
         </ul>
       )}
     </div>
+  );
+}
+
+/** Language for the first-start screens and tips, and a way to see the tips again. */
+function AppPrefs() {
+  const { lang, setLang } = useLang();
+  return (
+    <section className="px-4 pb-4" aria-labelledby="app-h">
+      <h2 id="app-h" className="pt-2 font-bold">
+        App
+      </h2>
+      <div role="group" aria-label="Language" className="mt-2 grid grid-cols-2 rounded-xl bg-fill p-1">
+        {(
+          [
+            ["en", "English"],
+            ["ar", "العربية"],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} lang={id} aria-pressed={lang === id} className={`h-10 rounded-lg text-sm font-semibold ${lang === id ? "bg-white shadow-sm" : "text-muted"}`} onClick={() => setLang(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-muted">Arabic covers the welcome screens and tips for now.</p>
+      <button
+        className="mt-2 flex min-h-12 w-full items-center gap-3 text-left"
+        onClick={() => {
+          showTipsAgain();
+          toast("Tips will show again");
+        }}
+      >
+        <Icon name="info" />
+        <span className="flex-1 font-medium">Show tips again</span>
+      </button>
+    </section>
   );
 }

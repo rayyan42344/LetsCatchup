@@ -1,15 +1,17 @@
 import { displayName, type Post, type PublicProfile, type WalletEntry } from "@lcu/shared/core";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { momentSummary, ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
 import { PostCard } from "../components/PostCard";
+import { QrImage } from "../components/QrImage";
 import { Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { timeAgo } from "../lib/format";
+import { prefs, usePrefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 import { useUnread } from "../lib/unread";
-import { BusinessRow } from "./Explore";
+import { BusinessRow, eventPath, type EventInfo } from "./Explore";
 
 function Logo() {
   return (
@@ -18,6 +20,193 @@ function Logo() {
 }
 
 export default function Home() {
+  const { loading, user, profile } = useSession();
+  if (loading) return <Spinner />;
+  if (user && !profile) return <Navigate to="/onboarding" replace />;
+  if (!profile) return <VisitorHome />;
+  return <MemberHome />;
+}
+
+/** Looking around before signing up: what the app is for, and things to open straight away. */
+function VisitorHome() {
+  return (
+    <div className="pb-6">
+      <TopBar
+        title={<Logo />}
+        right={
+          <Link to="/signin?next=/home" className="px-3 text-sm font-semibold text-brand">
+            Sign in
+          </Link>
+        }
+      />
+      <StarterStrip />
+      <LiveEvent />
+      <MetSomeone />
+      <Loved />
+    </div>
+  );
+}
+
+/** Discover, Connect, Catch up: a short reminder of what the app does, until they hide it. */
+function StarterStrip() {
+  const p = usePrefs();
+  if (p.stripHidden) return null;
+  const items: { icon: "explore" | "chat" | "bookmark"; title: string; text: string; to: string }[] = [
+    { icon: "explore", title: "Discover", text: "Businesses and people near you", to: "/explore" },
+    { icon: "chat", title: "Connect", text: "Follow, chat, order", to: "/explore" },
+    { icon: "bookmark", title: "Catch up", text: "Everyone you've met, kept", to: "/wallet" },
+  ];
+  return (
+    <section aria-label="What you can do here" className="relative mx-4 mt-2 rounded-2xl bg-wash p-3 pr-10">
+      <button className="icon-btn absolute right-0 top-0" aria-label="Hide this" onClick={() => prefs.set({ stripHidden: true })}>
+        <Icon name="x" size={18} />
+      </button>
+      <ul className="grid grid-cols-3 gap-2">
+        {items.map((i) => (
+          <li key={i.title}>
+            <Link to={i.to} className="flex flex-col gap-1.5">
+              <span className="flex size-9 items-center justify-center rounded-full bg-white text-brand-ink">
+                <Icon name={i.icon} size={18} />
+              </span>
+              <b className="text-sm">{i.title}</b>
+              <span className="text-xs leading-4 text-muted">{i.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Shown only while an event is on. */
+function LiveEvent() {
+  const events = useQuery({ queryKey: ["events"], queryFn: () => api<{ events: EventInfo[] }>("/events"), staleTime: 300_000 });
+  const e = events.data?.events.find((x) => x.live);
+  if (!e) return null;
+  return (
+    <Link to={eventPath(e)} className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-moment-tint p-4 text-moment-ink">
+      <Icon name="calendar" size={26} />
+      <span className="flex-1">
+        <b className="block">{e.name} is on now</b>
+        <span className="text-sm">{e.sellers ? `${e.sellers} businesses on LetsCatchup` : e.place}</span>
+      </span>
+      <Icon name="right" size={20} />
+    </Link>
+  );
+}
+
+function MetSomeone() {
+  return (
+    <Link to="/scan" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white">
+      <Icon name="scan" size={28} />
+      <span className="flex-1">
+        <b className="block">Met someone? Scan them</b>
+        <span className="text-sm opacity-90">Their QR, or a paper business card</span>
+      </span>
+      <Icon name="right" size={20} />
+    </Link>
+  );
+}
+
+/** Ranked by good feelings from people who visited in person; newest pages until anyone has rated. */
+function Loved() {
+  const { profile } = useSession();
+  const loved = useQuery({ queryKey: ["loved"], queryFn: () => api<{ results: PublicProfile[]; ranked: boolean }>("/loved"), staleTime: 120_000 });
+  const list = (loved.data?.results ?? []).filter((p) => p.id !== profile?.id).slice(0, 6);
+  if (!list.length) return null;
+  return (
+    <section className="mt-6" aria-labelledby="loved-h">
+      <div className="flex items-center justify-between px-4">
+        <h2 id="loved-h" className="text-lg font-bold">
+          {loved.data?.ranked ? "Loved by real visitors" : "New on LetsCatchup"}
+        </h2>
+        <Link to="/explore" className="text-sm font-semibold text-brand">
+          Explore
+        </Link>
+      </div>
+      <ul className="mt-1">
+        {list.map((p) => (
+          <li key={p.id}>
+            <BusinessRow p={p} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A business's first days: a checklist that ticks itself, their QR, and their page as others see it. */
+function BusinessStart() {
+  const { profile } = useSession();
+  const p = usePrefs();
+  const page = useQuery({
+    queryKey: ["page", profile!.username, profile!.id],
+    queryFn: () => api<{ profile: PublicProfile; catalog: unknown[] }>(`/profiles/${encodeURIComponent(profile!.username)}`),
+  });
+  if (!profile) return null;
+  const items = page.data?.catalog.length ?? 0;
+  const stats = page.data?.profile.stats;
+  const url = `${location.origin}/u/${profile.username}?via=qr`;
+  const steps = [
+    { done: !!profile.logoKey, label: "Add your logo", to: "/me/card" },
+    { done: items >= 3, label: `Add 3 menu items${items && items < 3 ? ` (${items} so far)` : ""}`, to: "/me/menu" },
+    { done: !!p.printed, label: "Print your QR", to: "/me/print" },
+    { done: !!p.shared, label: "Share your page", to: `/p/${profile.username}` },
+  ];
+  const left = steps.filter((s) => !s.done).length;
+  const rated = stats?.feeling?.count ?? 0;
+  return (
+    <>
+      {left > 0 && (
+        <section aria-labelledby="setup-h" className="mx-4 mt-2 rounded-2xl border border-line p-4">
+          <h2 id="setup-h" className="font-bold">
+            Set up your page
+          </h2>
+          <p className="text-sm text-muted">
+            {4 - left} of 4 done
+          </p>
+          <ul className="mt-2 flex flex-col">
+            {steps.map((s) => (
+              <li key={s.label}>
+                <Link to={s.to} className="flex min-h-11 items-center gap-3">
+                  <span className={`flex size-6 shrink-0 items-center justify-center rounded-full ${s.done ? "bg-brand text-white" : "border-2 border-line"}`}>
+                    {s.done && <Icon name="check" size={14} />}
+                  </span>
+                  <span className={`flex-1 text-[15px] ${s.done ? "text-muted line-through" : ""}`}>{s.label}</span>
+                  {!s.done && <Icon name="right" size={18} className="text-muted" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="mx-4 mt-3 grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl bg-fill p-4">
+        <Link to="/me/qr" aria-label="Show my QR full screen" className="rounded-xl bg-white p-1.5">
+          <QrImage url={url} size={88} label={`QR code for ${profile.name}`} />
+        </Link>
+        <div className="min-w-0">
+          <b className="block">Your QR</b>
+          <p className="text-sm text-muted">Customers scan it to save you and rate their visit.</p>
+          <Link to={`/p/${profile.username}`} className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brand">
+            See your page
+            <Icon name="right" size={16} />
+          </Link>
+        </div>
+      </div>
+      <p className="mx-4 mt-3 rounded-2xl bg-wash px-4 py-3 text-sm">
+        {stats?.feeling?.goodShare != null ? (
+          <>
+            <b>{stats.feeling.goodShare}% felt good</b> after visiting, from {rated} real visitors.
+          </>
+        ) : (
+          <>After 3 ratings you'll see how visits felt{rated ? ` (${rated} so far)` : ""}.</>
+        )}
+      </p>
+    </>
+  );
+}
+
+function MemberHome() {
   const { profile } = useSession();
   const recent = useQuery({ queryKey: ["wallet", "all", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=all&q=") });
   const followup = useQuery({ queryKey: ["wallet", "followup", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=followup&q=") });
@@ -29,12 +218,10 @@ export default function Home() {
     getNextPageParam: (last) => last.next ?? undefined,
   });
   const posts = feed.data?.pages.flatMap((p) => p.posts) ?? [];
-  const fresh = useQuery({ queryKey: ["search", ""], queryFn: () => api<{ results: PublicProfile[] }>("/search?q=") });
 
   const entries = recent.data?.entries ?? [];
   const follow = followup.data?.entries ?? [];
   const n = unread.data ?? 0;
-  const others = (fresh.data?.results ?? []).filter((p) => p.id !== profile?.id).slice(0, 5);
 
   return (
     <div className="pb-6">
@@ -48,22 +235,30 @@ export default function Home() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-2.5 px-4 pt-2">
-        <Link to="/scan" className="flex flex-col gap-3 rounded-2xl bg-brand p-4 text-white">
-          <Icon name="scan" size={28} />
-          <span>
-            <b className="block">Scan a card</b>
-            <span className="text-sm opacity-90">Save it with a moment</span>
-          </span>
-        </Link>
-        <Link to="/me/qr" className="flex flex-col gap-3 rounded-2xl bg-fill p-4">
-          <Icon name="qr" size={28} />
-          <span>
-            <b className="block">Show my QR</b>
-            <span className="text-sm text-muted">Let them save you</span>
-          </span>
-        </Link>
-      </div>
+      {profile?.kind === "personal" ? (
+        <>
+          <StarterStrip />
+          <LiveEvent />
+          <div className="grid grid-cols-2 gap-2.5 px-4 pt-3">
+            <Link to="/scan" className="flex flex-col gap-3 rounded-2xl bg-brand p-4 text-white">
+              <Icon name="scan" size={28} />
+              <span>
+                <b className="block">Met someone?</b>
+                <span className="text-sm opacity-90">Scan them to save</span>
+              </span>
+            </Link>
+            <Link to="/me/qr" className="flex flex-col gap-3 rounded-2xl bg-fill p-4">
+              <Icon name="qr" size={28} />
+              <span>
+                <b className="block">Show my QR</b>
+                <span className="text-sm text-muted">Let them save you</span>
+              </span>
+            </Link>
+          </div>
+        </>
+      ) : (
+        <BusinessStart />
+      )}
 
       {follow.length > 0 && (
         <section className="mt-6" aria-labelledby="fu-h">
@@ -103,7 +298,7 @@ export default function Home() {
           )}
         </div>
         {entries.length === 0 ? (
-          <p className="px-4 pt-1 text-sm text-muted">Cards you scan at shops, stalls and events show up here.</p>
+          <p className="px-4 pt-1 text-sm text-muted">People and businesses you save show up here, with your moments.</p>
         ) : (
           <ul className="mt-2 flex gap-4 overflow-x-auto px-4 pb-1">
             {entries.slice(0, 12).map((e) => (
@@ -148,25 +343,7 @@ export default function Home() {
         )}
       </section>
 
-      {others.length > 0 && (
-        <section className="mt-6" aria-labelledby="new-h">
-          <div className="flex items-center justify-between px-4">
-            <h2 id="new-h" className="text-lg font-bold">
-              New businesses
-            </h2>
-            <Link to="/explore" className="text-sm font-semibold text-brand">
-              Explore
-            </Link>
-          </div>
-          <ul className="mt-1">
-            {others.map((p) => (
-              <li key={p.id}>
-                <BusinessRow p={p} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Loved />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { WalletRow } from "../components/contact";
 import { Icon } from "../components/Icon";
+import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 
@@ -42,6 +43,7 @@ export default function Wallet() {
         }
       />
       <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 flex flex-col gap-2.5 bg-white px-4 pb-2.5">
+        <Tip id="wallet" />
         <label className="flex h-11 items-center gap-2.5 rounded-xl bg-fill px-3.5">
           <Icon name="search" size={20} className="text-muted" />
           <input
@@ -97,7 +99,7 @@ export default function Wallet() {
           <Empty
             icon="wallet"
             title="Your wallet is empty"
-            text="Scan a QR code at a shop or stall. Their card and your notes land here."
+            text="Scan someone's QR when you meet. Their card and your notes land here."
             action={
               <Link to="/scan" className="btn btn-primary mt-3">
                 Scan a card

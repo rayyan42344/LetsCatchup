@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Icon } from "../components/Icon";
+import { Tip } from "../components/Tip";
 import { ErrorNote, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { money } from "../lib/format";
@@ -114,6 +115,7 @@ export default function PostNew() {
         )}
         <fieldset>
           <legend className="label">Who sees it</legend>
+          <Tip id="posts" className="mb-2" />
           <div className="flex flex-col gap-2">
             {POST_AUDIENCES.map((a) => (
               <label key={a} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 ${audience === a ? "border-ink bg-fill" : "border-line"}`}>

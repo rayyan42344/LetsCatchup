@@ -30,7 +30,7 @@ function vcard(p: PublicProfile) {
   return lines.map((l) => l.replace(/\r?\n/g, " ")).join("\r\n");
 }
 
-function page(origin: string, p: PublicProfile, saveCode: string, menu: { name: string; price?: number; currency?: string }[]) {
+function page(origin: string, p: PublicProfile, saveCode: string, fromQr: boolean, menu: { name: string; price?: number; currency?: string }[]) {
   const c = CARD[p.cardColor] ?? CARD.ocean!;
   const url = `${origin}/u/${p.username}`;
   const wa = p.contact.whatsapp ? `https://wa.me/${digits(p.contact.whatsapp).replace(/^\+/, "")}` : null;
@@ -63,7 +63,7 @@ h2{font-size:16px;margin:8px 0 4px}.item{display:flex;justify-content:space-betw
 .note{font-size:14px;color:#737373;margin:0}.foot{font-size:12px;color:#737373;text-align:center}
 .bio{margin:0;font-size:15px}
 </style></head><body><main>
-<div class="app"><span class="mark" aria-hidden="true">${APP_ICON_SVG}</span><span style="flex:1">Save this card with your own photo and notes in <b>LetsCatchup</b></span><a class="btn pri" style="min-height:36px;font-size:13px" href="/save?code=${encodeURIComponent(saveCode)}">Save in app</a></div>
+<div class="app"><span class="mark" aria-hidden="true">${APP_ICON_SVG}</span><span style="flex:1">Save this card with your own photo and notes in <b>LetsCatchup</b></span><a class="btn pri" style="min-height:36px;font-size:13px" href="${esc(`/save?code=${encodeURIComponent(saveCode)}&u=${encodeURIComponent(p.username)}${fromQr ? "&via=qr" : ""}`)}">Save in app</a></div>
 <section class="card" aria-label="Business card">
 <div class="row"><span class="logo" aria-hidden="true">${esc(initials(p.name))}</span><div><h1>${esc(p.name)}</h1>${p.category ? `<div class="sub">${esc(p.category)}</div>` : ""}</div></div>
 ${where || p.hours ? `<div class="sub">${esc(where)}${where && p.hours ? "<br>" : ""}${esc(p.hours)}</div>` : ""}
@@ -96,8 +96,10 @@ export const webcard = new Hono<AppEnv>()
       .all<{ name: string; price: number | null; currency: string | null }>();
     const token = c.req.query("t");
     const saveCode = token && token.startsWith("p.") ? token : p.username;
+    // Printed business QR codes carry ?via=qr, so a scan of one counts as being there.
+    const fromQr = c.req.query("via") === "qr" && row.kind !== "personal";
     return c.html(
-      page(new URL(c.req.url).origin, p, saveCode, results.map((r) => ({ name: r.name, price: r.price ?? undefined, currency: r.currency ?? undefined }))),
+      page(new URL(c.req.url).origin, p, saveCode, fromQr, results.map((r) => ({ name: r.name, price: r.price ?? undefined, currency: r.currency ?? undefined }))),
       200,
       { "Cache-Control": "public, max-age=60", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
     );

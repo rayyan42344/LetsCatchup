@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { Toaster } from "./components/ui";
 import { ApiError } from "./lib/api";
+import { GateProvider } from "./lib/gate";
 import { SessionProvider } from "./lib/session";
 import "./styles/app.css";
 
@@ -22,7 +23,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <App />
+        <GateProvider>
+          <App />
+        </GateProvider>
         <Toaster />
       </SessionProvider>
     </QueryClientProvider>

@@ -4,7 +4,7 @@ import type { AppEnv, ConnectionRow, Env, MomentRow, ProfileRow } from "../env";
 import { newId } from "../lib/crypto";
 import { body, fail, now } from "../lib/http";
 import { getProfileById, getProfileByUsername, profileStats, toPublic } from "../lib/profiles";
-import { verifyPersonalToken } from "../lib/qr";
+import { verifyHoldTicket, verifyPersonalToken } from "../lib/qr";
 import { addActivity } from "../lib/activity";
 import { notBlockedSql, refuseIfBlocked } from "../lib/relations";
 import { requireProfile, requireUser } from "../lib/session";
@@ -89,6 +89,12 @@ export async function toEntries(env: Env, rows: ConnectionRow[]): Promise<Wallet
 }
 
 async function resolveTarget(env: Env, code: string) {
+  if (code.startsWith("h.")) {
+    const id = await verifyHoldTicket(env.SESSION_SECRET, code);
+    if (!id) return fail(400, "That scan is too old now. Ask them to show their QR again.");
+    const row = await getProfileById(env, id);
+    return row ? { row, verifiedInPerson: true } : fail(404, "Profile not found");
+  }
   if (code.startsWith("p.")) {
     const id = await verifyPersonalToken(env.SESSION_SECRET, code);
     if (!id) return fail(400, "This QR code has expired. Ask them to show it again.");

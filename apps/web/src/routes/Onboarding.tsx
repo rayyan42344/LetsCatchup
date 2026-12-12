@@ -1,30 +1,23 @@
 import type { OwnProfile, ProfileKind } from "@lcu/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Icon, type IconName } from "../components/Icon";
-import { BusinessCard, ErrorNote } from "../components/ui";
+import { QrImage } from "../components/QrImage";
+import { BusinessCard, ErrorNote, toast } from "../components/ui";
 import { activeProfile, api } from "../lib/api";
+import { suggestUsername } from "../lib/format";
+import { useGate } from "../lib/gate";
+import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 
 const KINDS: { kind: ProfileKind; icon: IconName; title: string; text: string }[] = [
-  { kind: "personal", icon: "user", title: "Personal", text: "Collect cards, keep memories, share your experiences." },
-  { kind: "business", icon: "store", title: "Business", text: "A shop, stall, studio or company with its own page and card." },
-  { kind: "home", icon: "home", title: "Home business", text: "You sell from home. No licence or website needed to start." },
+  { kind: "personal", icon: "user", title: "Personal", text: "Connect with people and businesses you've met." },
+  { kind: "business", icon: "store", title: "Business", text: "A shop, brand, studio or company with its own page and card." },
+  { kind: "home", icon: "home", title: "Home business", text: "Sell from home, no licence needed to start." },
 ];
 
 const CATEGORIES = ["Food", "Crafts", "Fashion", "Beauty", "Services", "Retail"];
-
-const suggestUsername = (name: string) =>
-  name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^\w\s.]/g, "")
-    .trim()
-    .replace(/\s+/g, ".")
-    .replace(/[^a-z0-9._]/g, "")
-    .replace(/^[._]+|[._]+$/g, "")
-    .slice(0, 24);
 
 function Progress({ step }: { step: number }) {
   return (
@@ -37,10 +30,15 @@ function Progress({ step }: { step: number }) {
 }
 
 export default function Onboarding() {
-  const { profiles, switchProfile, refresh } = useSession();
+  const { user, profiles, switchProfile, refresh } = useSession();
   const nav = useNavigate();
-  const [step, setStep] = useState(1);
-  const [kind, setKind] = useState<ProfileKind>("personal");
+  const gate = useGate();
+  const [params] = useSearchParams();
+  // Chosen on the first start screen already, so go straight to the details.
+  const preset = params.get("kind") as ProfileKind | null;
+  const presetOk = preset === "personal" || preset === "business" || preset === "home";
+  const [step, setStep] = useState(presetOk ? 2 : 1);
+  const [kind, setKind] = useState<ProfileKind>(presetOk ? preset : "personal");
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [touchedUsername, setTouchedUsername] = useState(false);
@@ -87,7 +85,17 @@ export default function Onboarding() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    create.mutate();
+    prefs.set({ role: kind });
+    gate(kind === "personal" ? "save your card" : "save your page", () => create.mutate(), { needProfile: false });
+  };
+  const pageUrl = created ? `${location.origin}/u/${created.username}` : "";
+  const share = async () => {
+    prefs.set({ shared: true });
+    if (navigator.share) await navigator.share({ title: created?.name, url: pageUrl }).catch(() => {});
+    else {
+      await navigator.clipboard?.writeText(pageUrl).catch(() => {});
+      toast("Link copied");
+    }
   };
 
   if (step === 3 && created) {
@@ -104,20 +112,37 @@ export default function Onboarding() {
             </span>
             <div>
               <h1 className="text-[22px] font-bold leading-7">Your card is ready</h1>
-              <p className="text-sm text-muted">Share it, print the QR, or keep building your page.</p>
+              <p className="text-sm text-muted">{created.kind === "personal" ? "Show your QR when you meet someone." : "Print the QR for your counter, or share your page."}</p>
             </div>
           </div>
           <BusinessCard profile={{ ...created, phone: created.whatsapp }} />
-          <div className="flex gap-2.5">
-            <Link to="/me/qr" className="btn-secondary flex-1">
-              <Icon name="qr" size={20} />
-              Show my QR
-            </Link>
-            <Link to="/me/card" className="btn-secondary flex-1">
-              <Icon name="edit" size={20} />
-              Edit card
-            </Link>
+          {created.kind !== "personal" && (
+            <div className="flex items-center gap-4 rounded-2xl border border-line p-3">
+              <QrImage url={`${pageUrl}?via=qr`} size={96} label={`QR code for ${created.name}`} />
+              <p className="flex-1 text-sm text-muted">This QR never changes, so you can print it once and keep it at your counter or on your packaging.</p>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2.5">
+            {created.kind !== "personal" ? (
+              <Link to="/me/print" className="btn-secondary">
+                <Icon name="download" size={20} />
+                Print
+              </Link>
+            ) : (
+              <Link to="/me/qr" className="btn-secondary">
+                <Icon name="qr" size={20} />
+                Show my QR
+              </Link>
+            )}
+            <button className="btn-secondary" onClick={share}>
+              <Icon name="share" size={20} />
+              Share
+            </button>
           </div>
+          <Link to="/me/card" className="btn text-brand">
+            <Icon name="edit" size={20} />
+            Edit card
+          </Link>
         </div>
         <div className="safe-bottom px-5 py-4">
           <button className="btn-primary w-full" onClick={() => nav("/home", { replace: true })}>
@@ -131,16 +156,14 @@ export default function Onboarding() {
   return (
     <div className="mx-auto flex min-h-full max-w-[480px] flex-col">
       <div className="safe-top flex h-14 items-center gap-2 px-2">
-        {step === 2 ? (
+        {step === 2 && !presetOk ? (
           <button className="icon-btn" aria-label="Back" onClick={() => setStep(1)}>
             <Icon name="left" />
           </button>
-        ) : profiles.length ? (
-          <Link className="icon-btn" aria-label="Cancel" to="/me">
+        ) : (
+          <Link className="icon-btn" aria-label="Cancel" to={profiles.length ? "/me" : user ? "/explore" : "/"}>
             <Icon name="x" />
           </Link>
-        ) : (
-          <span className="size-11" />
         )}
         <Progress step={step} />
       </div>
@@ -187,7 +210,7 @@ export default function Onboarding() {
         <form onSubmit={submit} className="flex flex-1 flex-col gap-4 px-5 pt-2">
           <div>
             <p className="text-[13px] font-semibold text-brand-ink">Step 2 of 3</p>
-            <h1 className="mt-1 text-[24px] font-bold leading-[30px]">{kind === "personal" ? "Your card" : "Your first business card"}</h1>
+            <h1 className="mt-1 text-[24px] font-bold leading-[30px]">{kind === "personal" ? "Your card" : "Set up your page"}</h1>
           </div>
           <label>
             <span className="label">{kind === "personal" ? "Your name" : "Business name"}</span>
@@ -237,7 +260,7 @@ export default function Onboarding() {
           </label>
           {kind !== "personal" && (
             <div className="rounded-2xl border border-line bg-wash p-3.5">
-              <p className="mb-2 text-sm font-semibold">Part of an event, market or mall? (optional)</p>
+              <p className="mb-2 text-sm font-semibold">At an event, market or mall right now? (optional)</p>
               <div className="flex gap-2">
                 <input className="field h-11 flex-1" placeholder="Event or place" value={eventName} onChange={(e) => setEventName(e.target.value)} aria-label="Event or place" />
                 <input className="field h-11 w-28" placeholder="Stall" value={stall} onChange={(e) => setStall(e.target.value)} aria-label="Stall or booth" />
@@ -247,7 +270,7 @@ export default function Onboarding() {
           <ErrorNote error={create.error} />
           <div className="safe-bottom mt-auto pb-6">
             <button className="btn-primary w-full" disabled={create.isPending || !name || (check.data ? !check.data.available : true)}>
-              {create.isPending ? "Creating…" : "Create my card"}
+              {create.isPending ? "Creating…" : kind === "personal" ? "Create my card" : user ? "Create my page" : "Save my page"}
             </button>
           </div>
         </form>

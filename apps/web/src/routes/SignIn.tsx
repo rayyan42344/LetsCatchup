@@ -1,19 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ErrorNote, TopBar } from "../components/ui";
 import { api } from "../lib/api";
+import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
 
-export default function SignIn() {
+/** Email, then the 6-digit code. Used by the sign-in page and by the sign-in sheet. */
+export function SignInForm({ title, sub, onDone, onBackToStart }: { title: ReactNode; sub?: ReactNode; onDone: () => void | Promise<void>; onBackToStart?: () => void }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [devCode, setDevCode] = useState<string | null>(null);
   const { refresh } = useSession();
-  const nav = useNavigate();
-  const [params] = useSearchParams();
-  const next = params.get("next") ?? "/home";
 
   const request = useMutation({
     mutationFn: () => api<{ ok: true; devCode?: string }>("/auth/request-code", { body: { email } }),
@@ -23,11 +22,11 @@ export default function SignIn() {
     },
   });
   const verify = useMutation({
-    mutationFn: () => api("/auth/verify", { body: { email, code } }),
-    onSuccess: async () => {
+    mutationFn: async () => {
+      await api("/auth/verify", { body: { email, code } });
       await refresh();
-      nav(/^\/(?!\/)/.test(next) ? next : "/home", { replace: true });
     },
+    onSuccess: () => onDone(),
   });
 
   const submit = (e: FormEvent) => {
@@ -37,57 +36,78 @@ export default function SignIn() {
   };
 
   return (
-    <div className="mx-auto min-h-full max-w-[480px]">
-      <TopBar back={step === "code" ? undefined : "/"} title="" />
-      <form onSubmit={submit} className="flex flex-col gap-4 px-5 pt-2">
-        {step === "email" ? (
-          <>
-            <h1 className="text-[26px] font-bold leading-8">What's your email?</h1>
-            <p className="-mt-2 text-sm text-muted">We'll send a code to sign you in. New here? This creates your account.</p>
-            <label>
-              <span className="label">Email</span>
-              <input className="field" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-            </label>
-            <ErrorNote error={request.error} />
-            <button className="btn-primary w-full" disabled={request.isPending || !email}>
-              {request.isPending ? "Sending…" : "Send code"}
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {step === "email" ? (
+        <>
+          <h1 className="text-[26px] font-bold leading-8">{title}</h1>
+          {sub && <p className="-mt-2 text-sm text-muted">{sub}</p>}
+          <label>
+            <span className="label">Email</span>
+            <input className="field" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          </label>
+          <ErrorNote error={request.error} />
+          <button className="btn-primary w-full" disabled={request.isPending || !email}>
+            {request.isPending ? "Sending…" : "Send code"}
+          </button>
+          {onBackToStart && (
+            <button type="button" className="btn text-muted" onClick={onBackToStart}>
+              Not now
             </button>
-          </>
-        ) : (
-          <>
-            <h1 className="text-[26px] font-bold leading-8">Enter your code</h1>
-            <p className="-mt-2 text-sm text-muted">
-              Sent to <b className="text-ink">{email}</b>. It works for 10 minutes.
+          )}
+        </>
+      ) : (
+        <>
+          <h1 className="text-[26px] font-bold leading-8">Enter your code</h1>
+          <p className="-mt-2 text-sm text-muted">
+            Sent to <b className="text-ink">{email}</b>. It works for 10 minutes.
+          </p>
+          {devCode && (
+            <p className="rounded-xl bg-fill px-3 py-2.5 text-sm text-ink">
+              Test mode: your code is <b>{devCode}</b>
             </p>
-            {devCode && (
-              <p className="rounded-xl bg-fill px-3 py-2.5 text-sm text-ink">
-                Test mode: your code is <b>{devCode}</b>
-              </p>
-            )}
-            <label>
-              <span className="label">6-digit code</span>
-              <input
-                className="field text-center text-2xl tracking-[0.4em]"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="\d{6}"
-                maxLength={6}
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                autoFocus
-              />
-            </label>
-            <ErrorNote error={verify.error} />
-            <button className="btn-primary w-full" disabled={verify.isPending || code.length !== 6}>
-              {verify.isPending ? "Checking…" : "Continue"}
-            </button>
-            <button type="button" className="btn text-brand" onClick={() => { setCode(""); setStep("email"); }}>
-              Use a different email
-            </button>
-          </>
-        )}
-      </form>
+          )}
+          <label>
+            <span className="label">6-digit code</span>
+            <input
+              className="field text-center text-2xl tracking-[0.4em]"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              autoFocus
+            />
+          </label>
+          <ErrorNote error={verify.error} />
+          <button className="btn-primary w-full" disabled={verify.isPending || code.length !== 6}>
+            {verify.isPending ? "Checking…" : "Continue"}
+          </button>
+          <button type="button" className="btn text-brand" onClick={() => { setCode(""); setStep("email"); }}>
+            Use a different email
+          </button>
+        </>
+      )}
+    </form>
+  );
+}
+
+export default function SignIn() {
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get("next") ?? "/home";
+  const { t, dir } = useLang();
+  return (
+    <div className="mx-auto min-h-full max-w-[480px]">
+      <TopBar back={true} title="" />
+      <div className="px-5 pt-2">
+        <SignInForm
+          title={<span dir={dir}>{t("signin.title")}</span>}
+          sub={<span dir={dir}>{t("signin.sub")}</span>}
+          onDone={() => nav(/^\/(?!\/)/.test(next) ? next : "/home", { replace: true })}
+        />
+      </div>
     </div>
   );
 }

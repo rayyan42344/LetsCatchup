@@ -23,15 +23,20 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 
 ## Working app (v1.0)
 
+- First start in English or Arabic: welcome, a four-screen intro shown once, then personal, business or home business
+- Look around without an account (Explore, events, business and person pages, menus, posts); sign-in is asked only on save, follow, react, order, message or partner, and then the action carries on
+- Scanning a QR or opening a shared link goes straight to that page with one Save button; a scan made before signing in still counts as met in person for half an hour
+- Home is never empty: discovery, businesses loved by real visitors, an event card while one is on, and for businesses a setup checklist that ticks itself
+- One-line first-time tips, one at a time, with Show tips again in Profile, Account
 - Sign in with a one-time email code, no password
 - Personal profile or business page with logo, cover photo, menu and prices
-- Rotating personal QR code and a fixed stall code; one scan connects both ways, marked Met in person
+- Rotating personal QR code and a fixed business code; one scan connects both ways, marked Met in person
 - Moments your way: text, photo, selfie, voice note, short video, price, and who can see it (only me, me and them, everyone). Public moments with a photo or video show on a business page only after the business approves
 - Sad-to-happy slider after meeting in person; a page shows the share of visits that felt good once 3 people have rated
 - Reactions on business pages, follows, and posts reaching people met, followers or everyone
 - Order from a page, a menu item or a post; partner requests between businesses; an order thread with status, delivery fee and the seller's payment link
 - Activity with an unread bell, block and report, admin review of reports
-- Explore by category and event (Liwa Festival), paper cards read with the camera in English and Arabic
+- Explore by category and event, paper cards read with the camera in English and Arabic
 - Print-ready 85 x 55 mm card with the QR on the back, one card or 10 on A4
 - Download all your data or delete your account from Profile, Account
 - Scans saved offline and sent when back online

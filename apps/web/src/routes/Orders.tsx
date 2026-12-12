@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { MetBadge, ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
+import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
+import { useSession } from "../lib/session";
 import { dayLabel, localCurrency, money, timeAgo, timeLabel } from "../lib/format";
 
 const STATUS: Record<RequestStatus, { label: string; cls: string }> = {
@@ -39,10 +41,12 @@ export function requestTitle(r: TradeRequest) {
 export function Orders() {
   const [params, setParams] = useSearchParams();
   const box = params.get("box") === "out" ? "out" : "in";
+  const { profile } = useSession();
   const q = useQuery({ queryKey: ["orders", box], queryFn: () => api<{ requests: TradeRequest[] }>(`/requests?box=${box}`), refetchInterval: 30_000 });
   return (
     <div className="pb-8">
       <TopBar back title="Orders" />
+      {box === "in" && profile && profile.kind !== "personal" && <Tip id="orders" className="mx-4 mb-3" />}
       <div role="group" aria-label="Show" className="mx-4 grid grid-cols-2 rounded-xl bg-fill p-1">
         {(["in", "out"] as const).map((b) => (
           <button

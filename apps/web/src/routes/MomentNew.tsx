@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Icon } from "../components/Icon";
+import { Tip } from "../components/Tip";
 import { ErrorNote, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
 import { uploadPhoto } from "../lib/image";
@@ -141,6 +142,7 @@ export default function MomentNew() {
         back
       />
       <div className="flex flex-1 flex-col gap-5 px-4 pt-2">
+        <Tip id="moment" />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
@@ -274,6 +276,7 @@ export default function MomentNew() {
         {canShare && (
           <fieldset className="flex flex-col gap-2">
             <legend className="label mb-2">Who can see this</legend>
+            <Tip id="audience" className="mb-2" />
             <div className="flex flex-col gap-2">
               {VISIBILITY.map((o) => (
                 <label key={o.v} className={`flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 ${visibility === o.v ? "border-ink" : "border-line"}`}>

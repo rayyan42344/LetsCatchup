@@ -48,3 +48,26 @@ export const money = (n?: number, currency = "USD") =>
 /** wa.me wants digits only, country code included. */
 export const whatsappLink = (num: string) => `https://wa.me/${num.replace(/[^\d]/g, "")}`;
 export const telLink = (num: string) => `tel:${num.replace(/[^\d+]/g, "")}`;
+
+/** A username suggestion from a name: lowercase letters, digits, dots and underscores. */
+export const suggestUsername = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s.]/g, "")
+    .trim()
+    .replace(/\s+/g, ".")
+    .replace(/[^a-z0-9._]/g, "")
+    .replace(/^[._]+|[._]+$/g, "")
+    .slice(0, 24);
+
+/** The username inside a scanned LetsCatchup link (/u/name or /p/name), if there is one. */
+export function usernameFromScan(text: string): string | null {
+  try {
+    const m = new URL(text.trim()).pathname.match(/^\/(?:u|p)\/([a-z0-9._]{3,30})\/?$/i);
+    return m ? m[1]!.toLowerCase() : null;
+  } catch {
+    const u = text.trim().replace(/^@/, "");
+    return /^[a-z0-9._]{3,30}$/i.test(u) ? u.toLowerCase() : null;
+  }
+}

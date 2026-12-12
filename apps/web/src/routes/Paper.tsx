@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { Icon } from "../components/Icon";
+import { Tip } from "../components/Tip";
 import { ErrorNote, TopBar } from "../components/ui";
 import { readCard } from "../lib/ocr";
 import { api } from "../lib/api";
@@ -62,6 +63,7 @@ export default function Paper() {
     <form onSubmit={submit}>
       <TopBar title="Paper card" back />
       <div className="flex flex-col gap-4 px-4 pb-8 pt-2">
+        <Tip id="paper" />
         <label className={`btn-secondary h-12 cursor-pointer ${reading !== null ? "pointer-events-none opacity-60" : ""}`}>
           <Icon name="camera" size={20} />
           {reading !== null ? `Reading the card… ${Math.round(reading * 100)}%` : "Take a photo of the card"}

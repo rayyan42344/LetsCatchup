@@ -3,7 +3,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon } from "../components/Icon";
 import { ErrorNote, Switch } from "../components/ui";
-import { codeFromScan } from "../lib/format";
+import { Tip } from "../components/Tip";
+import { codeFromScan, usernameFromScan } from "../lib/format";
+import { useSession } from "../lib/session";
 import { useConnect } from "../lib/useConnect";
 
 type Mode = "qr" | "paper";
@@ -89,11 +91,18 @@ export default function Scan() {
   const [badCode, setBadCode] = useState<string | null>(null);
   const connect = useConnect();
   const [scanKey, setScanKey] = useState(0);
+  const { profile } = useSession();
 
   const { videoRef, error } = useQrCamera(mode === "qr" && !connect.isPending && !badCode, (text) => {
     const code = codeFromScan(text);
     if (!code) {
       setBadCode("That QR code is not a LetsCatchup card.");
+      return;
+    }
+    // Not signed in yet: open their page first; sign-in is asked only when they tap Save.
+    if (!profile) {
+      const u = usernameFromScan(text);
+      nav(`/save?code=${encodeURIComponent(code)}${u ? `&u=${encodeURIComponent(u)}` : ""}&via=qr`);
       return;
     }
     connect.mutate({ code, via: "qr", shareBack });
@@ -112,7 +121,7 @@ export default function Scan() {
           <video ref={videoRef} className="absolute inset-0 size-full object-cover" playsInline muted aria-label="Camera view" />
         ) : null}
         <div className="safe-top absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-2">
-          <Link to="/home" className="icon-btn bg-white/15 text-white hover:bg-white/25" aria-label="Close scanner">
+          <Link to={profile ? "/home" : "/explore"} className="icon-btn bg-white/15 text-white hover:bg-white/25" aria-label="Close scanner">
             <Icon name="x" />
           </Link>
           <Link to="/me/qr" className="flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold">
@@ -132,6 +141,9 @@ export default function Scan() {
             <p className="absolute inset-x-0 top-[calc(42%+150px)] px-8 text-center text-sm font-medium drop-shadow">
               {connect.isPending ? "Saving card…" : "Point at a LetsCatchup QR code"}
             </p>
+            <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+64px)]">
+              <Tip id="scanner" />
+            </div>
           </>
         )}
         {mode === "paper" && (
@@ -194,13 +206,13 @@ export default function Scan() {
             className="h-11 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
           />
         </form>
-        <div className="flex items-center gap-3">
+        {profile && <div className="flex items-center gap-3">
           <span className="flex-1 text-sm">
             <b className="block">Send my card back</b>
             <span className="text-white/70">They get your card when you scan theirs</span>
           </span>
           <Switch on={shareBack} onChange={setShareBack} label="Send my card back" />
-        </div>
+        </div>}
       </div>
     </div>
   );

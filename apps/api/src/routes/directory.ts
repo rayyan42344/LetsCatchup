@@ -1,9 +1,10 @@
-import { catalogItemSchema } from "@lcu/shared";
+import { catalogItemSchema, FEELING_GOOD_AT } from "@lcu/shared";
 import { Hono, type Context } from "hono";
 import type { AppEnv, MomentRow, ProfileRow } from "../env";
 import { newId } from "../lib/crypto";
 import { body, fail, now } from "../lib/http";
-import { getProfileByUsername, profileStats, relationTo, toPublic } from "../lib/profiles";
+import { getProfileById, getProfileByUsername, profileStats, relationTo, toPublic } from "../lib/profiles";
+import { holdTicket, verifyPersonalToken } from "../lib/qr";
 import { readSession, requireProfile, requireUser } from "../lib/session";
 import { addActivity } from "../lib/activity";
 import { isBlocked, metInPerson, notBlockedSql, refuseIfBlocked } from "../lib/relations";
@@ -11,7 +12,7 @@ import { PUBLIC_MOMENT_SQL, toShared } from "./moments";
 import { reactionSummary } from "./social";
 
 /** Events we know details for. Sellers join an event by setting its name on their page. */
-export const EVENTS: { slug: string; name: string; dates?: string; place?: string; about?: string }[] = [
+export const EVENTS: { slug: string; name: string; dates?: string; place?: string; about?: string; start?: string; end?: string }[] = [
   {
     slug: "liwa",
     name: "Liwa Festival",
@@ -36,6 +37,13 @@ const toItem = (r: CatalogRow) => ({
   currency: r.currency ?? undefined,
   photoKey: r.photo_key ?? undefined,
 });
+
+/** An event is on when today falls between its start and end dates (YYYY-MM-DD, inclusive). */
+export function eventLive(e: { start?: string; end?: string }, at = Date.now()) {
+  if (!e.start || !e.end) return false;
+  const day = new Date(at + 4 * 3600_000).toISOString().slice(0, 10); // Gulf time, where the first events are
+  return e.start <= day && day <= e.end;
+}
 
 /** The viewer's acting profile, when signed in and the header names one of theirs. */
 async function viewerProfileId(c: Context<AppEnv>) {
@@ -129,6 +137,34 @@ export const directory = new Hono<AppEnv>()
       .all<ProfileRow>();
     return c.json({ results: results.map((r) => toPublic(r, "none")) });
   })
+  /**
+   * Businesses loved by real visitors: ranked by good feelings from people who met them in person.
+   * Until anyone has rated, it falls back to the newest pages so the home screen is never empty.
+   */
+  .get("/loved", async (c) => {
+    const viewer = await viewerProfileId(c);
+    const { results } = await c.env.DB.prepare(
+      `SELECT p.*, (SELECT COUNT(*) FROM feelings f WHERE f.business_profile_id = p.id AND f.value >= ?1) AS good
+       FROM profiles p WHERE p.kind IN ('business','home') AND ${notBlockedSql("?2", "p.id")}
+       ORDER BY good DESC, p.created_at DESC LIMIT 10`,
+    )
+      .bind(FEELING_GOOD_AT, viewer ?? "")
+      .all<ProfileRow & { good: number }>();
+    const ranked = results.some((r) => r.good > 0);
+    const out = await Promise.all(results.map(async (r) => toPublic(r, "none", await profileStats(c.env, r.id))));
+    return c.json({ results: out, ranked });
+  })
+  /**
+   * Someone scanned a rotating personal QR before signing in. Swap the live token for a
+   * half-hour ticket so the scan still counts as in person once they have signed in.
+   */
+  .get("/qr/hold", async (c) => {
+    const id = await verifyPersonalToken(c.env.SESSION_SECRET, c.req.query("t") ?? "");
+    if (!id) return fail(400, "This QR code has expired. Ask them to show it again.");
+    const row = await getProfileById(c.env, id);
+    if (!row) return fail(404, "Profile not found");
+    return c.json({ ticket: await holdTicket(c.env.SESSION_SECRET, id), username: row.username });
+  })
   /** Filter chips: the most common categories among business pages. */
   .get("/categories", async (c) => {
     const { results } = await c.env.DB.prepare(
@@ -146,7 +182,7 @@ export const directory = new Hono<AppEnv>()
     const known = new Map(EVENTS.map((e) => [e.name.toLowerCase(), e]));
     const out = results.map((r) => ({ ...known.get(r.name.toLowerCase()), name: r.name, sellers: r.sellers }));
     for (const e of EVENTS) if (!out.some((o) => o.name.toLowerCase() === e.name.toLowerCase())) out.push({ ...e, sellers: 0 });
-    return c.json({ events: out });
+    return c.json({ events: out.map((e) => ({ ...e, live: eventLive(e) })) });
   })
   .get("/events/:name", async (c) => {
     const name = decodeURIComponent(c.req.param("name")).trim();

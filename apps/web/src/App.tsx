@@ -71,31 +71,46 @@ function Page() {
   );
 }
 
+/** Pages anyone can open, signed in or not. Actions inside them ask for sign-in when needed. */
+function Open({ children }: { children?: ReactNode }) {
+  return <Suspense fallback={<Loading />}>{children ?? <Outlet />}</Suspense>;
+}
+
 const router = createBrowserRouter([
   { path: "/", element: <Start /> },
   { path: "/signin", element: <SignIn /> },
-  { path: "/legal/privacy", element: <Suspense fallback={<Loading />}><PrivacyPolicy /></Suspense> },
-  { path: "/legal/terms", element: <Suspense fallback={<Loading />}><Terms /></Suspense> },
-  { path: "/onboarding", element: <Guard needProfile={false}><Onboarding /></Guard> },
+  { path: "/legal/privacy", element: <Open><PrivacyPolicy /></Open> },
+  { path: "/legal/terms", element: <Open><Terms /></Open> },
+  // A new business can fill in its page first and sign in at the end to save it.
+  { path: "/onboarding", element: <Open><Onboarding /></Open> },
+  { path: "/scan", element: <Open><Scan /></Open> },
   {
-    element: <Guard />,
+    element: <AppShell />,
     children: [
+      { path: "/home", element: <Home /> },
+      { path: "/explore", element: <Explore /> },
+      { path: "/events/:name", element: <EventPage /> },
+      { path: "/p/:username", element: <PublicProfile /> },
       {
-        element: <AppShell />,
+        element: <Guard />,
         children: [
-          { path: "/home", element: <Home /> },
-          { path: "/explore", element: <Explore /> },
-          { path: "/events/:name", element: <EventPage /> },
           { path: "/wallet", element: <Wallet /> },
           { path: "/wallet/:id", element: <Contact /> },
           { path: "/me", element: <Me /> },
-          { path: "/p/:username", element: <PublicProfile /> },
           { path: "/requests", element: <Requests /> },
           { path: "/activity", element: <Activity /> },
           { path: "/orders", element: <Orders /> },
         ],
       },
-      { path: "/scan", element: <Scan /> },
+    ],
+  },
+  {
+    element: <Page />,
+    children: [{ path: "/save", element: <Save /> }],
+  },
+  {
+    element: <Guard />,
+    children: [
       { path: "/me/qr", element: <MyQR /> },
       {
         element: <Page />,
@@ -103,7 +118,6 @@ const router = createBrowserRouter([
           { path: "/saved/:id", element: <Saved /> },
           { path: "/moment/:id", element: <MomentNew /> },
           { path: "/paper", element: <Paper /> },
-          { path: "/save", element: <Save /> },
           { path: "/me/card", element: <CardEditor /> },
           { path: "/me/privacy", element: <Privacy /> },
           { path: "/me/menu", element: <Menu /> },
