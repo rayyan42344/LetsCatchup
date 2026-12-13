@@ -60,7 +60,8 @@
   @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-opacity active:opacity-70 disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white;
+  /* Disabled reads as plainly off (grey), not as a washed-out blue that looks broken. */
+  @apply btn bg-brand text-white disabled:bg-fill disabled:text-muted disabled:opacity-100;
 }
 @utility btn-secondary {
   @apply btn bg-fill text-ink;

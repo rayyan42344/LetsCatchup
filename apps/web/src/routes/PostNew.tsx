@@ -13,7 +13,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
-import { Tip } from "../components/Tip";
 import { ErrorNote, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { money } from "../lib/format";
@@ -114,28 +113,29 @@ export default function PostNew() {
           </button>
         }
       />
-      <div className="flex flex-col gap-5 px-4 pt-2">
-        {personal ? (
-          <div>
-            <label className="label" htmlFor="ptext">
-              Your post
-            </label>
-            <textarea
-              id="ptext"
-              className="field min-h-28"
-              maxLength={1000}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={(prompt && EXAMPLES[prompt]) || ANYTHING}
-            />
-            <p className="mt-3 text-xs font-semibold text-muted">Need an idea? (optional)</p>
-            <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Ideas for your post, optional">
+      <div className="flex flex-col gap-4 px-4 pt-1">
+        <div>
+          <label className="sr-only" htmlFor="ptext">
+            {personal ? "Your post" : "What's new?"}
+          </label>
+          <textarea
+            id="ptext"
+            className="field h-auto min-h-24 py-2.5 leading-5"
+            rows={4}
+            maxLength={1000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={personal ? (prompt && EXAMPLES[prompt]) || ANYTHING : "What's new? Fresh batch today, a new flavour, where to find you this weekend…"}
+          />
+          {personal && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Ideas for your post, optional">
+              <span className="text-xs text-muted">Ideas:</span>
               {EXPERIENCE_PROMPTS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   aria-pressed={prompt === p}
-                  className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold ${prompt === p ? "border-ink bg-ink text-white" : "border-line"}`}
+                  className="chip h-7 rounded-full px-2.5 text-xs"
                   onClick={() => {
                     setPrompt(prompt === p ? null : p);
                     document.getElementById("ptext")?.focus();
@@ -145,29 +145,45 @@ export default function PostNew() {
                 </button>
               ))}
             </div>
-          </div>
-        ) : (
-          <div>
-            <label className="label" htmlFor="ptext">
-              What's new?
-            </label>
-            <textarea id="ptext" className="field min-h-28" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Fresh batch today, new flavour, where to find you this weekend…" />
-          </div>
-        )}
-        {personal && <TagPicker value={tag} onChange={setTag} selfId={profile?.id} />}
-        <div>
-          <span className="label">Photo</span>
-          {preview ? (
-            <div className="relative">
-              <img src={preview} alt="Chosen photo" className="aspect-square w-full rounded-2xl object-cover" />
-              <button type="button" className="icon-btn absolute right-2 top-2 bg-white/90" aria-label="Remove photo" onClick={() => setPhoto(null)}>
-                <Icon name="x" />
+          )}
+        </div>
+        <fieldset>
+          <legend className="label">Who sees it</legend>
+          <div className="grid grid-cols-3 rounded-lg bg-fill p-0.5" role="radiogroup" aria-label="Who sees it">
+            {audiences.map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={audience === a}
+                className={`h-8 rounded-md text-[13px] font-semibold ${audience === a ? "bg-white text-ink shadow-sm" : "text-muted"}`}
+                onClick={() => setAudience(a)}
+              >
+                {POST_AUDIENCE_LABELS[a]}
               </button>
-            </div>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-muted">{hints[audience]}</p>
+        </fieldset>
+        {personal && <TagPicker value={tag} onChange={setTag} selfId={profile?.id} />}
+        <div className="flex items-center gap-3">
+          {preview ? (
+            <>
+              <img src={preview} alt="Chosen photo" className="size-16 rounded-lg object-cover" />
+              <label className="chip cursor-pointer">
+                <Icon name="camera" size={16} />
+                Change
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+              </label>
+              <button type="button" className="chip" onClick={() => setPhoto(null)}>
+                <Icon name="x" size={16} />
+                Remove
+              </button>
+            </>
           ) : (
-            <label className="flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line text-muted">
-              <Icon name="camera" />
-              <span className="text-sm font-semibold">Add a photo</span>
+            <label className="chip cursor-pointer">
+              <Icon name="camera" size={16} />
+              Add a photo
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
             </label>
           )}
@@ -187,25 +203,10 @@ export default function PostNew() {
               ))}
             </select>
             {!photo && catalog.find((i) => i.id === itemId)?.photoKey && (
-              <img src={mediaUrl(catalog.find((i) => i.id === itemId)!.photoKey)} alt="" className="mt-2 size-20 rounded-xl object-cover" />
+              <img src={mediaUrl(catalog.find((i) => i.id === itemId)!.photoKey)} alt="" className="mt-2 size-16 rounded-lg object-cover" />
             )}
           </div>
         )}
-        <fieldset>
-          <legend className="label">Who sees it</legend>
-          <Tip id={personal ? "postsPersonal" : "posts"} className="mb-2" />
-          <div className="flex flex-col gap-2">
-            {audiences.map((a) => (
-              <label key={a} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 ${audience === a ? "border-ink bg-fill" : "border-line"}`}>
-                <input type="radio" name="aud" className="size-4 accent-[var(--color-ink)]" checked={audience === a} onChange={() => setAudience(a)} />
-                <span>
-                  <span className="block font-semibold">{POST_AUDIENCE_LABELS[a]}</span>
-                  <span className="text-xs text-muted">{hints[a]}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <ErrorNote error={post.error} />
       </div>
     </form>
