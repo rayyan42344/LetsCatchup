@@ -228,10 +228,17 @@ function MemberHome() {
       <TopBar
         title={<Logo />}
         right={
-          <Link to="/activity" className="icon-btn relative" aria-label={n ? `Activity, ${n} new` : "Activity"}>
-            <Icon name="bell" />
-            {n > 0 && <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full border-2 border-white bg-love" />}
-          </Link>
+          <>
+            <Link to="/post/new" className="icon-btn" aria-label={profile?.kind === "personal" ? "Share an experience" : "New post"}>
+              <span className="grid size-8 place-items-center rounded-full bg-brand text-white">
+                <Icon name="plus" size={20} />
+              </span>
+            </Link>
+            <Link to="/activity" className="icon-btn relative" aria-label={n ? `Activity, ${n} new` : "Activity"}>
+              <Icon name="bell" />
+              {n > 0 && <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full border-2 border-white bg-love" />}
+            </Link>
+          </>
         }
       />
 
@@ -319,18 +326,13 @@ function MemberHome() {
       </section>
 
       <section className="mt-6" aria-labelledby="feed-h">
-        <div className="flex items-center justify-between px-4">
-          <h2 id="feed-h" className="text-lg font-bold">
-            From people and places you know
-          </h2>
-          <Link to="/post/new" className="text-sm font-semibold text-brand">
-            {profile?.kind === "personal" ? "Share" : "New post"}
-          </Link>
-        </div>
+        <h2 id="feed-h" className="px-4 text-lg font-bold">
+          From people and places you know
+        </h2>
         {feed.isPending ? (
           <Spinner />
         ) : posts.length === 0 ? (
-          <p className="px-4 pt-1 text-sm text-muted">Posts from people and places you've met or follow show up here.</p>
+          <p className="px-4 pt-1 text-sm text-muted">Posts from people and places you've met or follow show up here. Tap + at the top to share your own.</p>
         ) : (
           <div className="mt-1 flex flex-col">
             {posts.map((p) => (
@@ -350,7 +352,7 @@ function MemberHome() {
   );
 }
 
-/** The one obvious way to post, right under the quick actions. */
+/** The big way in to posting, under the quick actions (the + in the top bar is the other). */
 function ShareButton({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="px-4 pt-2.5">

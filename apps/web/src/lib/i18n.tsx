@@ -43,6 +43,7 @@ const en = {
   "tip.ordering": "Ask for something from this page. The business replies here with price and delivery.",
   "tip.orders": "New orders land here. Reply with a price, delivery fee and your payment link.",
   "tip.posts": "Choose who sees it: people you met, your followers, or everyone.",
+  "tip.postsPersonal": "Choose who sees it: only you, your followers, or everyone. It starts as only you.",
   "tip.paper": "Hold a printed card flat. English and Arabic both work.",
   "tip.partner": "Propose working together with another business.",
 };
@@ -88,6 +89,7 @@ const ar: Record<Key, string> = {
   "tip.ordering": "اطلب شيئاً من هذه الصفحة. سيرد صاحب النشاط هنا بالسعر وطريقة التوصيل.",
   "tip.orders": "تصل الطلبات الجديدة إلى هنا. رُدّ بالسعر ورسوم التوصيل ورابط الدفع.",
   "tip.posts": "اختر من يرى المنشور: من التقيت بهم، أو متابعوك، أو الجميع.",
+  "tip.postsPersonal": "اختر من يرى المنشور: أنت فقط، أو متابعوك، أو الجميع. يبدأ لك وحدك.",
   "tip.paper": "ضع البطاقة المطبوعة بشكل مستوٍ. العربية والإنجليزية تعملان.",
   "tip.partner": "اقترح العمل مع نشاط تجاري آخر.",
 };

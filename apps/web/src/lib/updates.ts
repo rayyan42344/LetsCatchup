@@ -48,6 +48,32 @@ export function applyUpdate() {
   location.reload();
 }
 
+/** True for the errors a phone gets when it runs an old version whose files were replaced by a newer deploy. */
+export function isStaleVersionError(err: unknown) {
+  const msg = err instanceof Error ? `${err.name} ${err.message}` : String(err ?? "");
+  return /dynamically imported module|Importing a module script failed|MIME type|module script|ChunkLoadError|Loading chunk|error loading dynamically/i.test(msg);
+}
+
+const RELOAD_KEY = "lcu-stale-reload-at";
+/**
+ * Moves to the newest version after an old screen failed to load. Reloads at most once a minute,
+ * so a real outage shows the error screen instead of reloading forever. Returns false when it won't reload.
+ */
+export function reloadForNewVersion(store: Pick<Storage, "getItem" | "setItem"> | undefined = globalThis.sessionStorage, now = Date.now()) {
+  try {
+    const last = Number(store?.getItem(RELOAD_KEY) ?? 0);
+    if (now - last < 60_000) return false;
+    store?.setItem(RELOAD_KEY, String(now));
+  } catch {
+    /* private mode without storage: still reload once */
+  }
+  if (typeof location === "undefined" || reloading) return true;
+  reloading = true;
+  // Ask for the new service worker first so the reload opens the new version, then reload either way.
+  void Promise.race([checkForUpdate(), new Promise((r) => setTimeout(r, 2500))]).then(() => location.reload());
+  return true;
+}
+
 let registration: ServiceWorkerRegistration | undefined;
 /** Asks the server whether a new version exists. Safe to call any time. */
 export async function checkForUpdate() {
@@ -60,9 +86,9 @@ export async function checkForUpdate() {
 
 export function startUpdates() {
   // A lazily loaded screen from an old version may no longer exist on the server after a deploy.
-  window.addEventListener("vite:preloadError", (e) => {
-    e.preventDefault();
-    applyUpdate();
+  // The route's error screen takes over if this won't reload (see RouteError).
+  window.addEventListener("vite:preloadError", () => {
+    reloadForNewVersion();
   });
   if (!("serviceWorker" in navigator) || import.meta.env.DEV) return;
 

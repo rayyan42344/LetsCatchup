@@ -3,7 +3,7 @@ import { useLang, type TKey } from "../lib/i18n";
 import { prefs, usePrefs } from "../lib/prefs";
 import { Icon } from "./Icon";
 
-export type TipId = "scanner" | "moment" | "audience" | "feeling" | "wallet" | "ordering" | "orders" | "posts" | "paper" | "partner";
+export type TipId = "scanner" | "moment" | "audience" | "feeling" | "wallet" | "ordering" | "orders" | "posts" | "postsPersonal" | "paper" | "partner";
 
 // Tips that want to show, in the order they appeared. Only the first one shows, so there is
 // never more than one tip on screen; dismissing it lets the next one through.

@@ -71,6 +71,17 @@ app.onError((err, c) => {
   return c.json({ error: "Something went wrong on our side" }, 500);
 });
 
+// Built files under /assets have content hashes in their names. A miss means an old version of the app is asking
+// for a file a newer deploy replaced: answer 404 (never the app's HTML, which crashes as a script) so it can reload.
+app.all("/assets/*", async (c) => {
+  const res = await c.env.ASSETS.fetch(c.req.raw);
+  const html = (res.headers.get("content-type") ?? "").includes("text/html");
+  if (!res.ok || html) return c.text("Not found", 404, { "cache-control": "no-store" });
+  const out = new Response(res.body, res);
+  out.headers.set("cache-control", "public, max-age=31536000, immutable");
+  return out;
+});
+
 // Everything else is the web app (static assets with single-page fallback).
 // Asset responses have read-only headers, so copy them before the security headers are added.
 app.all("*", async (c) => {

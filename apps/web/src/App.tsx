@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
 import { AppShell } from "./components/AppShell";
+import { RouteError } from "./components/RouteError";
 import { Spinner } from "./components/ui";
 import { useSession } from "./lib/session";
 import Contact from "./routes/Contact";
@@ -76,7 +77,7 @@ function Open({ children }: { children?: ReactNode }) {
   return <Suspense fallback={<Loading />}>{children ?? <Outlet />}</Suspense>;
 }
 
-const router = createBrowserRouter([
+const routes = [
   { path: "/", element: <Start /> },
   { path: "/signin", element: <SignIn /> },
   { path: "/legal/privacy", element: <Open><PrivacyPolicy /></Open> },
@@ -134,7 +135,10 @@ const router = createBrowserRouter([
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
-]);
+];
+
+// Every screen falls back to a friendly error page with a Reload button, never the raw router error.
+const router = createBrowserRouter([{ errorElement: <RouteError />, children: routes }]);
 
 export default function App() {
   return <RouterProvider router={router} />;
