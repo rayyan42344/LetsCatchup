@@ -31,18 +31,14 @@ export const dayLabel = (ms: number) =>
 
 export const timeLabel = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
-/** Currency for new prices: from the browser's region, with a sensible default. */
-export function localCurrency() {
-  const region = (navigator.language.split("-")[1] ?? "").toUpperCase();
-  const map: Record<string, string> = {
-    IN: "INR", AE: "AED", US: "USD", GB: "GBP", SA: "SAR", PK: "PKR", BD: "BDT", NG: "NGN", KE: "KES", JP: "JPY",
-    SG: "SGD", MY: "MYR", ID: "IDR", PH: "PHP", AU: "AUD", CA: "CAD", ZA: "ZAR", EG: "EGP", BR: "BRL", MX: "MXN",
-    DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR",
-  };
-  return map[region] ?? "USD";
-}
+/**
+ * Currency for new prices. The app is built for the UAE, so prices start in AED
+ * whatever language the phone is set to (an en-IN or en-US phone in Dubai still
+ * sells in dirhams). Sellers can change it on each item.
+ */
+export const localCurrency = () => "AED";
 
-export const money = (n?: number, currency = "USD") =>
+export const money = (n?: number, currency = "AED") =>
   n === undefined ? "" : new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 
 /** wa.me wants digits only, country code included. */

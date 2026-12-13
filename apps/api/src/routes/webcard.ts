@@ -38,7 +38,7 @@ function page(origin: string, p: PublicProfile, saveCode: string, fromQr: boolea
   const where = [p.stall, p.eventName].filter(Boolean).join(" · ");
   const desc = [p.category, where].filter(Boolean).join(" · ") || `${p.name} on LetsCatchup`;
   const money = (n?: number, cur?: string) =>
-    n === undefined ? "" : new Intl.NumberFormat("en", { style: "currency", currency: cur ?? "USD", maximumFractionDigits: 2 }).format(n);
+    n === undefined ? "" : new Intl.NumberFormat("en", { style: "currency", currency: cur ?? "AED", maximumFractionDigits: 2 }).format(n);
   const hidden = p.hiddenFields.length
     ? `<p class="note">More contact details are shared once ${esc(p.name)} accepts you in the app.</p>`
     : "";

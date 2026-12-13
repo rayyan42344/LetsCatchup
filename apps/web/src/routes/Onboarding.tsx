@@ -255,7 +255,7 @@ export default function Onboarding() {
           )}
           <label>
             <span className="label">WhatsApp or phone, with country code</span>
-            <input className="field" inputMode="tel" autoComplete="tel" placeholder="+91 98200 12345" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+            <input className="field" inputMode="tel" autoComplete="tel" placeholder="+971 50 123 4567" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
             {kind === "personal" && <span className="mt-1 block text-xs text-muted">Only shared with people you approve.</span>}
           </label>
           {kind !== "personal" && (

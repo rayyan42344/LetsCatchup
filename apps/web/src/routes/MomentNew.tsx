@@ -242,7 +242,7 @@ export default function MomentNew() {
           </label>
         </div>
         <p id="cur-hint" className="-mt-3 text-xs text-muted">
-          Three letters, like USD, EUR, INR or AED.
+          Three letters, like AED, SAR, USD or EUR.
         </p>
 
         <label className="flex flex-col gap-1.5">

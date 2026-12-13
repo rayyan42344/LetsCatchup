@@ -86,10 +86,10 @@ export default function Paper() {
         {readError && <ErrorNote error={readError} />}
         {(
           [
-            ["name", "Name", "Ana Lima", "name", "text"],
-            ["business", "Business", "Lima Ceramics", "organization", "text"],
-            ["phone", "Phone", "+55 11 91234 5678", "tel", "tel"],
-            ["email", "Email", "ana@example.com", "email", "email"],
+            ["name", "Name", "Mariam Ahmed", "name", "text"],
+            ["business", "Business", "Mariam Ceramics", "organization", "text"],
+            ["phone", "Phone", "+971 50 123 4567", "tel", "tel"],
+            ["email", "Email", "mariam@example.com", "email", "email"],
             ["place", "Where you met", "Saturday craft fair", "off", "text"],
           ] as const
         ).map(([k, label, ph, ac, type]) => (
