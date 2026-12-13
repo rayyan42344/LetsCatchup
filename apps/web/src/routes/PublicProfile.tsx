@@ -509,6 +509,11 @@ function Posts({ username, self, personal }: { username: string; self: boolean; 
     );
   return (
     <div className="-mx-4 flex flex-col">
+      {self && (
+        <Link to="/post/new" className="btn-primary mx-4 mb-2">
+          {personal ? "Share an experience" : "New post"}
+        </Link>
+      )}
       {q.data.posts.map((p) => (
         <PostCard key={p.id} post={p} />
       ))}

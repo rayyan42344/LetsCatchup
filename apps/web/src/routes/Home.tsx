@@ -255,9 +255,13 @@ function MemberHome() {
               </span>
             </Link>
           </div>
+          <ShareButton title="Share an experience" sub="Who you met, what you bought, where you went" />
         </>
       ) : (
-        <BusinessStart />
+        <>
+          <BusinessStart />
+          <ShareButton title="New post" sub="Show what's new, an offer or an update" />
+        </>
       )}
 
       {follow.length > 0 && (
@@ -342,6 +346,24 @@ function MemberHome() {
       </section>
 
       <Loved />
+    </div>
+  );
+}
+
+/** The one obvious way to post, right under the quick actions. */
+function ShareButton({ title, sub }: { title: string; sub: string }) {
+  return (
+    <div className="px-4 pt-2.5">
+      <Link to="/post/new" className="flex items-center gap-3 rounded-2xl border border-line p-4">
+        <span className="grid size-10 place-items-center rounded-full bg-brand text-white">
+          <Icon name="plus" size={22} />
+        </span>
+        <span className="flex-1">
+          <b className="block">{title}</b>
+          <span className="text-sm text-muted">{sub}</span>
+        </span>
+        <Icon name="right" size={20} className="text-muted" />
+      </Link>
     </div>
   );
 }

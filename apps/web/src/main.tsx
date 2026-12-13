@@ -6,6 +6,8 @@ import { Toaster } from "./components/ui";
 import { ApiError } from "./lib/api";
 import { GateProvider } from "./lib/gate";
 import { SessionProvider } from "./lib/session";
+import { startUpdates } from "./lib/updates";
+import { UpdateBar } from "./components/UpdateBar";
 import "./styles/app.css";
 
 const queryClient = new QueryClient({
@@ -19,6 +21,8 @@ const queryClient = new QueryClient({
   },
 });
 
+startUpdates();
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -27,6 +31,7 @@ createRoot(document.getElementById("root")!).render(
           <App />
         </GateProvider>
         <Toaster />
+        <UpdateBar />
       </SessionProvider>
     </QueryClientProvider>
   </StrictMode>,

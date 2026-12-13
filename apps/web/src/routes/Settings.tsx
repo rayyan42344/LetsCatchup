@@ -9,6 +9,7 @@ import { activeProfile, api } from "../lib/api";
 import { showTipsAgain } from "../components/Tip";
 import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
+import { BUILD_TIME, checkForUpdate } from "../lib/updates";
 
 type Mini = { id: string; username: string; name: string; kind: "personal" | "business" | "home"; logoKey?: string };
 
@@ -209,6 +210,19 @@ function AppPrefs() {
       >
         <Icon name="info" />
         <span className="flex-1 font-medium">Show tips again</span>
+      </button>
+      <button
+        className="flex min-h-12 w-full items-center gap-3 text-left"
+        onClick={async () => {
+          toast("Checking for a new version");
+          await checkForUpdate();
+        }}
+      >
+        <Icon name="sync" />
+        <span className="flex-1">
+          <span className="block font-medium">Check for updates</span>
+          {BUILD_TIME && <span className="block text-xs text-muted">This version: {new Date(BUILD_TIME).toLocaleString()}</span>}
+        </span>
       </button>
     </section>
   );

@@ -81,6 +81,9 @@ export default function Me() {
             Share card
           </Link>
         )}
+        <Link to="/post/new" className="btn-primary col-span-2">
+          {isBiz ? "New post" : "Share an experience"}
+        </Link>
       </div>
 
       <div className="mt-5 px-4">
