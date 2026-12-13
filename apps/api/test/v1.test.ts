@@ -278,8 +278,10 @@ run("F7 posts and feed", () => {
     await follower.call("POST", `/api/follows/${shop.username}`);
   });
 
-  it("F7-01 a personal profile can't post", async () => {
-    expect((await follower.call("POST", "/api/posts", { text: "hi" })).status).toBe(403);
+  it("F7-01 a personal profile can post, and it starts private", async () => {
+    const r = await follower.call("POST", "/api/posts", { text: "hi" });
+    expect(r.status).toBe(201);
+    expect(r.json.post.audience).toBe("private");
   });
 
   it("F7-02 a People I met post never reaches someone who only follows", async () => {

@@ -27,13 +27,20 @@ export type SellerApproval = "pending" | "approved" | "declined";
 export const REACTION_EMOJIS = ["❤️", "😍", "🔥", "👏", "🤩", "😋", "🙏", "💯"] as const;
 export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
 
-export const POST_AUDIENCES = ["met", "followers", "everyone"] as const;
+export const POST_AUDIENCES = ["private", "met", "followers", "everyone"] as const;
 export type PostAudience = (typeof POST_AUDIENCES)[number];
+/** Who a business can post to. */
+export const BUSINESS_POST_AUDIENCES = ["met", "followers", "everyone"] as const satisfies readonly PostAudience[];
+/** Who a personal profile can post to. New personal posts start private. */
+export const PERSONAL_POST_AUDIENCES = ["private", "followers", "everyone"] as const satisfies readonly PostAudience[];
 export const POST_AUDIENCE_LABELS: Record<PostAudience, string> = {
+  private: "Only me",
   met: "People I met",
   followers: "Followers",
   everyone: "Everyone",
 };
+/** Starter questions in a personal post box, so people know what to share. */
+export const EXPERIENCE_PROMPTS = ["Who did you meet?", "What did you buy?", "Where did you go?", "How was the service?"] as const;
 
 export const ORDER_MODES = ["same", "custom"] as const;
 export const DELIVERY_MODES = ["collect", "courier"] as const;
@@ -156,6 +163,10 @@ export interface Post {
   photoKey?: string;
   item?: { id: string; name: string; price?: number; currency?: string; photoKey?: string };
   audience: PostAudience;
+  /** The one shop, business or person the post is about. */
+  tag?: Pick<PublicProfile, "id" | "username" | "name" | "kind" | "logoKey">;
+  /** What the app knows really happened between the author and the tagged profile. */
+  proof?: { met: boolean; ordered: boolean };
   createdAt: number;
   mine: boolean;
 }
@@ -202,7 +213,8 @@ export type ActivityKind =
   | "approval_given"
   | "follow"
   | "contact_request"
-  | "contact_accepted";
+  | "contact_accepted"
+  | "tagged";
 
 export interface ActivityItem {
   id: string;

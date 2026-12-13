@@ -10,7 +10,10 @@ import { ReportSheet } from "./Report";
 import { Sheet, SheetButton } from "./Sheet";
 import { toast } from "./ui";
 
-/** One post from a business: who, when, text, photo or menu item, and Order straight from it. */
+/**
+ * One post: who, when, text, photo or menu item. A business post has Order on it;
+ * a personal post can name the shop or person it is about, with proof the app saw happen.
+ */
 export function PostCard({ post }: { post: Post }) {
   const qc = useQueryClient();
   const nav = useNavigate();
@@ -25,6 +28,7 @@ export function PostCard({ post }: { post: Post }) {
     },
   });
   const photo = post.photoKey ?? post.item?.photoKey;
+  const fromBusiness = post.author.kind !== "personal";
   const orderTo = `/order/${post.author.username}?post=${encodeURIComponent(post.id)}${post.item ? `&item=${encodeURIComponent(post.item.id)}` : ""}`;
   return (
     <article className="border-b border-line pb-3">
@@ -36,6 +40,7 @@ export function PostCard({ post }: { post: Post }) {
             <span className="block text-xs text-muted">
               {timeAgo(post.createdAt)}
               {post.author.category ? ` · ${post.author.category}` : ""}
+              {post.mine && post.audience === "private" ? " · Only you" : ""}
             </span>
           </span>
         </Link>
@@ -51,8 +56,18 @@ export function PostCard({ post }: { post: Post }) {
             {post.item.price !== undefined && <span className="font-bold">{money(post.item.price, post.item.currency)}</span>}
           </div>
         )}
+        {post.tag && (
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
+            <Icon name="tag" size={16} className="text-muted" />
+            <Link to={`/p/${post.tag.username}`} className="font-semibold text-brand">
+              {post.tag.name}
+            </Link>
+            {post.proof?.met && <Proof icon="verified" label="Met in person" />}
+            {post.proof?.ordered && <Proof icon="receipt" label="Ordered" />}
+          </div>
+        )}
         {post.text && <p className="whitespace-pre-wrap text-[15px]">{post.text}</p>}
-        {!post.mine && (
+        {!post.mine && fromBusiness && (
           <Link to={orderTo} className="btn-primary mt-1 h-10 self-start px-5 text-sm">
             <Icon name="receipt" size={18} />
             Order
@@ -69,7 +84,7 @@ export function PostCard({ post }: { post: Post }) {
           ) : (
             <>
               <SheetButton onClick={() => nav(`/p/${post.author.username}`)}>
-                <Icon name="store" />
+                <Icon name={fromBusiness ? "store" : "user"} />
                 Open {post.author.name}
               </SheetButton>
               <SheetButton onClick={() => setSheet("report")}>
@@ -82,5 +97,14 @@ export function PostCard({ post }: { post: Post }) {
       )}
       {sheet === "report" && <ReportSheet targetType="post" targetId={post.id} name={post.author.name} onClose={() => setSheet(null)} />}
     </article>
+  );
+}
+
+function Proof({ icon, label }: { icon: "verified" | "receipt"; label: string }) {
+  return (
+    <span className="inline-flex h-6 items-center gap-1 rounded-full bg-brand-tint px-2 text-xs font-semibold text-brand-ink">
+      <Icon name={icon} size={14} />
+      {label}
+    </span>
   );
 }

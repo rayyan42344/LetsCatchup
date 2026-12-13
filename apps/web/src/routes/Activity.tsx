@@ -19,6 +19,7 @@ const ICON: Record<ActivityKind, IconName> = {
   follow: "user",
   contact_request: "bookmark",
   contact_accepted: "bookmark",
+  tagged: "tag",
 };
 
 /** Where tapping an item goes. */

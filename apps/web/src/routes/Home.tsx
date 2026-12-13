@@ -317,18 +317,16 @@ function MemberHome() {
       <section className="mt-6" aria-labelledby="feed-h">
         <div className="flex items-center justify-between px-4">
           <h2 id="feed-h" className="text-lg font-bold">
-            From businesses you know
+            From people and places you know
           </h2>
-          {profile?.kind !== "personal" && (
-            <Link to="/post/new" className="text-sm font-semibold text-brand">
-              New post
-            </Link>
-          )}
+          <Link to="/post/new" className="text-sm font-semibold text-brand">
+            {profile?.kind === "personal" ? "Share" : "New post"}
+          </Link>
         </div>
         {feed.isPending ? (
           <Spinner />
         ) : posts.length === 0 ? (
-          <p className="px-4 pt-1 text-sm text-muted">Posts from places you've met or follow show up here, with Order right on them.</p>
+          <p className="px-4 pt-1 text-sm text-muted">Posts from people and places you've met or follow show up here.</p>
         ) : (
           <div className="mt-1 flex flex-col">
             {posts.map((p) => (

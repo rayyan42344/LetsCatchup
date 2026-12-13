@@ -134,7 +134,16 @@ export const postSchema = z
     text: optionalText(1000),
     photoKey: optionalText(200),
     catalogItemId: optionalText(64),
-    audience: z.enum(POST_AUDIENCES).default("everyone"),
+    /** Left out: private for a personal profile, everyone for a business. */
+    audience: z.enum(POST_AUDIENCES).optional(),
+    /** Username of the one shop, business or person the post is about. */
+    tag: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^@?[a-z0-9._]{1,30}$/, "That isn't a username")
+      .transform((u) => u.replace(/^@/, ""))
+      .optional(),
   })
   .refine((p) => p.text || p.photoKey || p.catalogItemId, "Add some text, a photo or a menu item");
 

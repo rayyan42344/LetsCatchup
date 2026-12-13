@@ -28,9 +28,10 @@ interface Page {
   blocked: boolean;
 }
 
-type Tab = "posts" | "menu" | "visitors" | "about";
+type Tab = "posts" | "reviews" | "menu" | "visitors" | "about";
 const TABS: { id: Tab; label: string }[] = [
   { id: "posts", label: "Posts" },
+  { id: "reviews", label: "Reviews" },
   { id: "menu", label: "Menu" },
   { id: "visitors", label: "Visitors" },
   { id: "about", label: "About" },
@@ -213,11 +214,9 @@ export default function PublicProfile() {
               </>
             )}
             <div className="flex gap-2">
-              {isBiz && (
-                <button className="btn-secondary flex-1" onClick={() => gate(`follow ${p.name}`, () => follow.mutate(!following))} disabled={follow.isPending} aria-pressed={following}>
-                  {following ? "Following" : "Follow"}
-                </button>
-              )}
+              <button className="btn-secondary flex-1" onClick={() => gate(`follow ${p.name}`, () => follow.mutate(!following))} disabled={follow.isPending} aria-pressed={following}>
+                {following ? "Following" : "Follow"}
+              </button>
               {connection ? (
                 <Link to={`/wallet/${connection.id}`} className="btn-secondary flex-1">
                   <Icon name="people" size={18} />
@@ -294,6 +293,15 @@ export default function PublicProfile() {
               Some details are shared only after {p.name} approves you
             </p>
           )}
+          <div className="mt-6 flex items-center justify-between">
+            <h2 className="text-lg font-bold">Posts</h2>
+            {self && (
+              <Link to="/post/new" className="text-sm font-semibold text-brand">
+                Share an experience
+              </Link>
+            )}
+          </div>
+          <Posts username={p.username} self={self} personal />
           <h2 className="mt-6 text-lg font-bold">Moments</h2>
           <VisitorMoments username={p.username} empty={self ? "Moments you set to Everyone show here." : `${p.name} hasn't shared any moments publicly.`} />
         </div>
@@ -301,7 +309,7 @@ export default function PublicProfile() {
 
       {isBiz && (
         <>
-          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 mt-5 grid grid-cols-4 border-b border-line bg-white">
+          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 mt-5 grid grid-cols-5 border-b border-line bg-white">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -318,6 +326,14 @@ export default function PublicProfile() {
           </div>
           <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`} className="px-4 pt-3">
             {tab === "posts" && <Posts username={p.username} self={self} />}
+            {tab === "reviews" && (
+              <Reviews
+                username={p.username}
+                name={p.name}
+                canShare={!self && !blocked && (!me || me.kind === "personal")}
+                onShare={() => gate(`share your experience with ${p.name}`, () => nav(`/post/new?tag=${encodeURIComponent(p.username)}`))}
+              />
+            )}
             {tab === "menu" && (
               <>
                 {catalog.length === 0 ? (
@@ -464,7 +480,7 @@ function Detail({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-function Posts({ username, self }: { username: string; self: boolean }) {
+function Posts({ username, self, personal }: { username: string; self: boolean; personal?: boolean }) {
   const q = useQuery({ queryKey: ["posts", username], queryFn: () => api<{ posts: Post[] }>(`/posts/by/${encodeURIComponent(username)}`) });
   if (q.isPending) return <Spinner />;
   if (q.error) return <ErrorNote error={q.error} />;
@@ -473,11 +489,19 @@ function Posts({ username, self }: { username: string; self: boolean }) {
       <Empty
         icon="note"
         title="No posts yet"
-        text={self ? "Share what's fresh today. Posts reach people you met and your followers." : "When they post, it shows here and in your home feed if you follow."}
+        text={
+          personal
+            ? self
+              ? "Share a shop you visited, someone you met or something you bought. Posts start private, so only you see them until you choose."
+              : "Posts they share with you or with everyone show here."
+            : self
+              ? "Share what's fresh today. Posts reach people you met and your followers."
+              : "When they post, it shows here and in your home feed if you follow."
+        }
         action={
           self && (
             <Link to="/post/new" className="btn-primary mt-2">
-              New post
+              {personal ? "Share an experience" : "New post"}
             </Link>
           )
         }
@@ -488,6 +512,36 @@ function Posts({ username, self }: { username: string; self: boolean }) {
       {q.data.posts.map((p) => (
         <PostCard key={p.id} post={p} />
       ))}
+    </div>
+  );
+}
+
+/** What people say about this business: their Everyone posts that tag it, with proof where the app saw a visit or an order. */
+function Reviews({ username, name, canShare, onShare }: { username: string; name: string; canShare: boolean; onShare: () => void }) {
+  const q = useQuery({ queryKey: ["posts", "about", username], queryFn: () => api<{ posts: Post[] }>(`/posts/about/${encodeURIComponent(username)}`) });
+  const share = canShare && (
+    <button className="btn-secondary w-full" onClick={onShare}>
+      <Icon name="edit" size={18} />
+      Share your experience
+    </button>
+  );
+  if (q.isPending) return <Spinner />;
+  if (q.error) return <ErrorNote error={q.error} />;
+  if (!q.data.posts.length)
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="pt-1 text-sm text-muted">No one has posted about {name} yet. Posts that tag them and are set to Everyone show here.</p>
+        {share}
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-3">
+      {share}
+      <div className="-mx-4 flex flex-col">
+        {q.data.posts.map((p) => (
+          <PostCard key={p.id} post={p} />
+        ))}
+      </div>
     </div>
   );
 }

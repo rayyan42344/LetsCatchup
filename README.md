@@ -34,6 +34,7 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 - Moments your way: text, photo, selfie, voice note, short video, price, and who can see it (only me, me and them, everyone). Public moments with a photo or video show on a business page only after the business approves
 - Sad-to-happy slider after meeting in person; a page shows the share of visits that felt good once 3 people have rated
 - Reactions on business pages, follows, and posts reaching people met, followers or everyone
+- Experience posts from personal profiles (who you met, what you bought, where you went), private by default, for followers or everyone; tag a shop or a person you met, with Met in person and Ordered badges, and Everyone posts show on the shop's Reviews
 - Order from a page, a menu item or a post; partner requests between businesses; an order thread with status, delivery fee and the seller's payment link
 - Activity with an unread bell, block and report, admin review of reports
 - Explore by category and event, paper cards read with the camera in English and Arabic

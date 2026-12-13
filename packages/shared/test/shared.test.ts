@@ -22,7 +22,10 @@ describe("input checks", () => {
   });
   it("posts need something to show", () => {
     expect(postSchema.safeParse({ audience: "met" }).success).toBe(false);
-    expect(postSchema.parse({ text: "hello" }).audience).toBe("everyone");
+    // The server picks the audience when none is given: private for a person, everyone for a business.
+    expect(postSchema.parse({ text: "hello" }).audience).toBeUndefined();
+    expect(postSchema.parse({ text: "hi", tag: "@Karak.Corner" }).tag).toBe("karak.corner");
+    expect(postSchema.safeParse({ text: "hi", tag: "not a name" }).success).toBe(false);
   });
   it("partner requests need a note; orders default sensibly", () => {
     expect(newRequestSchema.safeParse({ kind: "partner", to: "x", partnerKind: "stock", note: " " }).success).toBe(false);
