@@ -39,6 +39,8 @@ const EXAMPLES: Record<string, string> = {
   "How was the service?": "They helped me with… Quick, friendly…",
 };
 
+const ANYTHING = "Write anything: a note, what it cost, a good deal, who you met…";
+
 type Tagged = Pick<PublicProfile, "id" | "username" | "name" | "kind" | "logoKey">;
 
 /**
@@ -56,7 +58,8 @@ export default function PostNew() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [itemId, setItemId] = useState("");
   const [audience, setAudience] = useState<PostAudience>(personal ? "private" : "everyone");
-  const [prompt, setPrompt] = useState<string>(EXPERIENCE_PROMPTS[0]);
+  // Optional starters only: nothing is picked at first, and a second tap clears the pick.
+  const [prompt, setPrompt] = useState<string | null>(null);
   const [tag, setTag] = useState<Tagged | null>(null);
   useEffect(() => setAudience(personal ? "private" : "everyone"), [personal]);
   // Opened from a shop's page: start with that shop tagged.
@@ -114,7 +117,19 @@ export default function PostNew() {
       <div className="flex flex-col gap-5 px-4 pt-2">
         {personal ? (
           <div>
-            <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Ideas for your post">
+            <label className="label" htmlFor="ptext">
+              Your post
+            </label>
+            <textarea
+              id="ptext"
+              className="field min-h-28"
+              maxLength={1000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={(prompt && EXAMPLES[prompt]) || ANYTHING}
+            />
+            <p className="mt-3 text-xs font-semibold text-muted">Need an idea? (optional)</p>
+            <div className="-mx-4 mt-1.5 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Ideas for your post, optional">
               {EXPERIENCE_PROMPTS.map((p) => (
                 <button
                   key={p}
@@ -122,7 +137,7 @@ export default function PostNew() {
                   aria-pressed={prompt === p}
                   className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold ${prompt === p ? "border-ink bg-ink text-white" : "border-line"}`}
                   onClick={() => {
-                    setPrompt(p);
+                    setPrompt(prompt === p ? null : p);
                     document.getElementById("ptext")?.focus();
                   }}
                 >
@@ -130,10 +145,6 @@ export default function PostNew() {
                 </button>
               ))}
             </div>
-            <label className="label" htmlFor="ptext">
-              {prompt}
-            </label>
-            <textarea id="ptext" className="field min-h-28" maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={EXAMPLES[prompt] ?? ""} />
           </div>
         ) : (
           <div>
