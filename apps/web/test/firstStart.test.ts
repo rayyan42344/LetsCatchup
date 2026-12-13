@@ -11,7 +11,7 @@ describe("first start text", () => {
 
   it("no longer talks about stalls or a single festival", () => {
     const all = Object.values(dictionaries.en).join(" ").toLowerCase();
-    expect(all).not.toMatch(/stall|liwa|festival/);
+    expect(all).not.toMatch(/\bstalls?\b|liwa|festival/);
   });
 });
 

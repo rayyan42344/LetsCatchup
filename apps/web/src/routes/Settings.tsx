@@ -10,6 +10,7 @@ import { showTipsAgain } from "../components/Tip";
 import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
 import { BUILD_TIME, checkForUpdate } from "../lib/updates";
+import { InstallSteps } from "../components/Install";
 
 type Mini = { id: string; username: string; name: string; kind: "personal" | "business" | "home"; logoKey?: string };
 
@@ -182,7 +183,8 @@ export function AdminReports() {
 
 /** Language for the first-start screens and tips, and a way to see the tips again. */
 function AppPrefs() {
-  const { lang, setLang } = useLang();
+  const { lang, setLang, t } = useLang();
+  const [installOpen, setInstallOpen] = useState(false);
   return (
     <section className="px-4 pb-4" aria-labelledby="app-h">
       <h2 id="app-h" className="pt-2 font-bold">
@@ -211,6 +213,15 @@ function AppPrefs() {
         <Icon name="info" />
         <span className="flex-1 font-medium">Show tips again</span>
       </button>
+      <button className="flex min-h-12 w-full items-center gap-3 text-left" onClick={() => setInstallOpen(true)}>
+        <Icon name="download" />
+        <span className="flex-1 font-medium">{t("install.title")}</span>
+      </button>
+      {installOpen && (
+        <Sheet title={t("install.title")} onClose={() => setInstallOpen(false)}>
+          <InstallSteps />
+        </Sheet>
+      )}
       <button
         className="flex min-h-12 w-full items-center gap-3 text-left"
         onClick={async () => {

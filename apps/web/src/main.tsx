@@ -7,6 +7,7 @@ import { ApiError } from "./lib/api";
 import { GateProvider } from "./lib/gate";
 import { SessionProvider } from "./lib/session";
 import { startUpdates } from "./lib/updates";
+import { startInstall } from "./lib/install";
 import { UpdateBar } from "./components/UpdateBar";
 import "./styles/app.css";
 
@@ -22,6 +23,7 @@ const queryClient = new QueryClient({
 });
 
 startUpdates();
+startInstall();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

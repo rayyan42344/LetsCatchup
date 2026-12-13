@@ -14,6 +14,8 @@ export interface Prefs {
   tipsDone?: string[];
   printed?: boolean;
   shared?: boolean;
+  /** When the add-to-Home-Screen banner was last closed. */
+  installDismissedAt?: number;
 }
 
 let cache: Prefs | null = null;

@@ -4,6 +4,7 @@ import { NavLink, Outlet } from "react-router";
 import { pendingCount, syncOutbox } from "../lib/offline";
 import { useSession } from "../lib/session";
 import { Icon, type IconName } from "./Icon";
+import { InstallBanner } from "./Install";
 import { Spinner, toast } from "./ui";
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
@@ -70,6 +71,7 @@ export function AppShell() {
           <Outlet />
         </Suspense>
       </main>
+      <InstallBanner />
       <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t-[0.5px] border-line bg-white">
         <ul className="grid h-[49px] grid-cols-5">
           {TABS.map((t) => (
