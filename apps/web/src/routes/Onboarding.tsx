@@ -1,13 +1,14 @@
 import type { OwnProfile, ProfileKind } from "@lcu/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Icon, type IconName } from "../components/Icon";
 import { QrImage } from "../components/QrImage";
 import { BusinessCard, ErrorNote, toast } from "../components/ui";
 import { activeProfile, api } from "../lib/api";
 import { suggestUsername } from "../lib/format";
 import { useGate } from "../lib/gate";
+import { onboardingRedirect } from "../lib/onboarding";
 import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 
@@ -34,6 +35,10 @@ export default function Onboarding() {
   const nav = useNavigate();
   const gate = useGate();
   const [params] = useSearchParams();
+  const loc = useLocation();
+  // Opened on purpose from "Add a profile". Anything else with a profile already made is a walk back through history.
+  const adding = params.get("add") === "1";
+  const finished = (loc.state as { done?: boolean } | null)?.done === true;
   // Chosen on the first start screen already, so go straight to the details.
   const preset = params.get("kind") as ProfileKind | null;
   const presetOk = preset === "personal" || preset === "business" || preset === "home";
@@ -77,6 +82,8 @@ export default function Onboarding() {
     onSuccess: async (r) => {
       activeProfile.set(r.profile.id);
       setCreated(r.profile);
+      // Mark this history entry as finished, so going back from My QR, Print or Edit card never reopens step 1.
+      nav(loc.pathname + loc.search, { replace: true, state: { done: true } });
       await refresh();
       switchProfile(r.profile.id);
       setStep(3);
@@ -97,6 +104,9 @@ export default function Onboarding() {
       toast("Link copied");
     }
   };
+
+  const away = onboardingRedirect({ created: !!created, finished, hasProfile: profiles.length > 0, adding });
+  if (away) return <Navigate to={away} replace />;
 
   if (step === 3 && created) {
     return (
