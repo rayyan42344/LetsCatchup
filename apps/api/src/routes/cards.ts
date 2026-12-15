@@ -81,10 +81,10 @@ function toBase64(bytes: Uint8Array) {
   return btoa(s);
 }
 
-export async function readCardImage(env: Env, bytes: Uint8Array, type: string): Promise<CardRead | null> {
+export async function readCardImage(env: Env, bytes: Uint8Array, type: string, models = MODELS): Promise<CardRead | null> {
   if (!env.AI) return null;
   const url = `data:${type};base64,${toBase64(bytes)}`;
-  for (const model of MODELS) {
+  for (const model of models) {
     try {
       const res = await env.AI.run(model, {
         messages: [
@@ -133,10 +133,12 @@ export const cards = new Hono<AppEnv>()
   .get("/sample/:name", async (c) => {
     const name = c.req.param("name");
     if (!["english", "arabic", "mixed"].includes(name)) fail(404, "No such sample.");
-    await limit(c.env, "cardsample:all", 20, 3600_000, "Too many sample reads.");
+    await limit(c.env, "cardsample:all", 40, 3600_000, "Too many sample reads.");
     const img = await c.env.ASSETS.fetch(new Request(new URL(`/ocr-samples/${name}.jpg`, c.req.url)));
     if (!img.ok) fail(404, "Sample missing.");
     const started = Date.now();
-    const fields = await readCardImage(c.env, new Uint8Array(await img.arrayBuffer()), "image/jpeg");
-    return c.json({ fields, ms: Date.now() - started, ai: !!c.env.AI });
+    const TRY = ["@cf/qwen/qwen3.8-27b", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/moonshotai/kimi-k2.6"];
+    const m = TRY[Number(c.req.query("m") ?? 0)] ?? TRY[0]!;
+    const fields = await readCardImage(c.env, new Uint8Array(await img.arrayBuffer()), "image/jpeg", [m]);
+    return c.json({ model: m, fields, ms: Date.now() - started, ai: !!c.env.AI });
   });
