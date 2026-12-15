@@ -5,8 +5,8 @@ import { Link, useParams } from "react-router";
 import { BusinessRow } from "../components/ProfileSearch";
 import { Icon } from "../components/Icon";
 import { PostGrid } from "../components/PostGrid";
-import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
-import { api } from "../lib/api";
+import { Avatar, Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
+import { api, mediaUrl } from "../lib/api";
 import { useSession } from "../lib/session";
 
 const TOPICS = ["Food", "Crafts", "Fashion", "Beauty", "Services", "Retail"];
@@ -29,6 +29,7 @@ export default function Explore() {
   const { user } = useSession();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
+  const [allNew, setAllNew] = useState(false);
   const query = useDeferredValue(q.trim());
   const res = useQuery({
     queryKey: ["search", query, category],
@@ -101,7 +102,15 @@ export default function Explore() {
 
       {browsing ? (
         <>
-          <h2 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">New on LetsCatchup</h2>
+          <div className="flex items-center justify-between px-4 pb-1 pt-4">
+            <h2 className="text-sm font-semibold text-muted">New on LetsCatchup</h2>
+            {results.length > 0 && (
+              <button className="flex items-center gap-0.5 text-sm font-semibold text-brand" aria-expanded={allNew} onClick={() => setAllNew((v) => !v)}>
+                {allNew ? "Show less" : "See all"}
+                <Icon name={allNew ? "down" : "right"} size={16} />
+              </button>
+            )}
+          </div>
           {res.isPending ? (
             <Spinner />
           ) : res.error ? (
@@ -110,8 +119,10 @@ export default function Explore() {
             </div>
           ) : results.length === 0 ? (
             <p className="px-4 pb-2 text-sm text-muted">No businesses yet. Add one from your profile tab.</p>
-          ) : (
+          ) : allNew ? (
             <ProfileList list={results} />
+          ) : (
+            <ProfileStrip list={results} onMore={() => setAllNew(true)} />
           )}
         </>
       ) : res.error ? (
@@ -165,6 +176,38 @@ function ResultSection({ title, children }: { title: string; children: React.Rea
       <h2 className="px-4 pb-1 text-sm font-semibold text-muted">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** Story-style row: round pictures with the name under each, swiped sideways. */
+function ProfileStrip({ list, onMore }: { list: PublicProfile[]; onMore: () => void }) {
+  return (
+    <ul className="scroll-row flex gap-3 px-4 pb-1 pt-1" aria-label="New on LetsCatchup">
+      {list.map((p) => (
+        <li key={p.id} className="w-[76px] shrink-0">
+          <Link to={`/p/${p.username}`} className="flex flex-col items-center gap-1.5 text-center">
+            <span className="rounded-full bg-gradient-to-tr from-brand to-moment p-[2.5px]">
+              <span className="block rounded-full bg-white p-[2px]">
+                {p.logoKey ? (
+                  <img src={mediaUrl(p.logoKey)} alt="" className="size-[62px] rounded-full object-cover" />
+                ) : (
+                  <Avatar name={p.name} size={62} color={p.cardColor} />
+                )}
+              </span>
+            </span>
+            <span className="w-full truncate text-xs font-medium">{p.name}</span>
+          </Link>
+        </li>
+      ))}
+      <li className="w-[76px] shrink-0">
+        <button onClick={onMore} className="flex w-full flex-col items-center gap-1.5 text-center">
+          <span className="grid size-[71px] place-items-center rounded-full bg-fill text-brand">
+            <Icon name="right" size={26} />
+          </span>
+          <span className="text-xs font-semibold text-brand">See all</span>
+        </button>
+      </li>
+    </ul>
   );
 }
 
