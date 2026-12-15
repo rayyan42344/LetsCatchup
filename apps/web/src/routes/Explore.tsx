@@ -40,6 +40,20 @@ export default function Explore() {
   const chips = cats.data?.categories.length ? cats.data.categories.map((c) => c.category) : TOPICS;
   const results = res.data?.results ?? [];
   const browsing = !query && !category;
+  const term = query.replace(/^@/, "").toLowerCase();
+  const posts = useQuery({
+    queryKey: ["posts", "public", term],
+    queryFn: () => api<{ posts: Post[] }>(`/posts/public?q=${encodeURIComponent(term)}`),
+    enabled: term.length >= 2,
+    placeholderData: (prev) => prev,
+  });
+  const people = results.filter((p) => p.kind === "personal");
+  const businesses = results.filter((p) => p.kind !== "personal");
+  const foundEvents = term
+    ? (events.data?.events ?? []).filter((e) => [e.name, e.place, e.about, e.dates].some((v) => v?.toLowerCase().includes(term)))
+    : [];
+  const foundPosts = term.length >= 2 ? (posts.data?.posts ?? []) : [];
+  const nothing = !res.isPending && !posts.isFetching && results.length + foundEvents.length + foundPosts.length === 0;
 
   return (
     <div className="pb-6">
@@ -52,7 +66,7 @@ export default function Explore() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="People, businesses, products, events"
-            aria-label="Search people and businesses"
+            aria-label="Search people, businesses, events and posts"
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
@@ -85,31 +99,84 @@ export default function Explore() {
         </section>
       )}
 
-      <h2 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">{browsing ? "New on LetsCatchup" : "Results"}</h2>
-      {res.isPending ? (
-        <Spinner />
+      {browsing ? (
+        <>
+          <h2 className="px-4 pb-1 pt-4 text-sm font-semibold text-muted">New on LetsCatchup</h2>
+          {res.isPending ? (
+            <Spinner />
+          ) : res.error ? (
+            <div className="p-4">
+              <ErrorNote error={res.error} />
+            </div>
+          ) : results.length === 0 ? (
+            <p className="px-4 pb-2 text-sm text-muted">No businesses yet. Add one from your profile tab.</p>
+          ) : (
+            <ProfileList list={results} />
+          )}
+        </>
       ) : res.error ? (
         <div className="p-4">
           <ErrorNote error={res.error} />
         </div>
-      ) : results.length === 0 ? (
-        browsing ? (
-          <p className="px-4 pb-2 text-sm text-muted">No businesses yet. Add one from your profile tab.</p>
-        ) : (
-          <Empty icon="search" title="Nothing found" text="Try their exact username, a shorter word or another category." />
-        )
+      ) : res.isPending && !foundEvents.length ? (
+        <Spinner />
+      ) : nothing ? (
+        <Empty icon="search" title="Nothing found" text="Try a shorter word, a username or another category." />
       ) : (
-        <ul>
-          {results.map((p) => (
-            <li key={p.id}>
-              <BusinessRow p={p} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {people.length > 0 && <ResultSection title="People"><ProfileList list={people} /></ResultSection>}
+          {foundEvents.length > 0 && (
+            <ResultSection title="Events">
+              <ul>
+                {foundEvents.map((e) => (
+                  <li key={e.name}>
+                    <Link to={eventPath(e)} className="flex items-center gap-3 px-4 py-2.5 active:bg-wash">
+                      <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-moment-tint text-moment-ink">
+                        <Icon name="calendar" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-semibold">{e.name}</div>
+                        <div className="truncate text-sm text-muted">{[e.live ? "On now" : e.ended ? "Ended" : "", e.dates, e.place].filter(Boolean).join(" · ")}</div>
+                      </div>
+                      <Icon name="right" size={20} className="text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </ResultSection>
+          )}
+          {foundPosts.length > 0 && (
+            <ResultSection title="Posts">
+              <PostGrid posts={foundPosts} />
+            </ResultSection>
+          )}
+          {businesses.length > 0 && <ResultSection title="Businesses"><ProfileList list={businesses} /></ResultSection>}
+        </>
       )}
 
       {browsing && <PublicPosts />}
     </div>
+  );
+}
+
+function ResultSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="pt-4">
+      <h2 className="px-4 pb-1 text-sm font-semibold text-muted">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function ProfileList({ list }: { list: PublicProfile[] }) {
+  return (
+    <ul>
+      {list.map((p) => (
+        <li key={p.id}>
+          <BusinessRow p={p} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

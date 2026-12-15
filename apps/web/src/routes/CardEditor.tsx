@@ -6,20 +6,21 @@ import { useNavigate } from "react-router";
 import { PagePhotos } from "../components/PhotoPicker";
 import { BusinessCard, CARD_COLORS, ErrorNote, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
+import { withScheme } from "../lib/format";
 import { useSession } from "../lib/session";
 
-type Field = { key: keyof ProfileUpdate & keyof OwnProfile; label: string; ph: string; type?: string; ac?: string; biz?: boolean; area?: boolean };
+type Field = { key: keyof ProfileUpdate & keyof OwnProfile; label: string; ph: string; type?: string; ac?: string; mode?: "url"; biz?: boolean; area?: boolean };
 
 const FIELDS: Field[] = [
-  { key: "name", label: "Name", ph: "Hill Honey Co.", ac: "name" },
-  { key: "username", label: "Username", ph: "hillhoney", ac: "off" },
-  { key: "category", label: "What you do", ph: "Raw honey and beeswax", biz: true },
-  { key: "bio", label: "Bio", ph: "Small-batch honey from our own hives.", area: true },
+  { key: "name", label: "Name", ph: "Your name or business name", ac: "name" },
+  { key: "username", label: "Username", ph: "yourname", ac: "off" },
+  { key: "category", label: "What you do", ph: "What you sell or do", biz: true },
+  { key: "bio", label: "Bio", ph: "A line or two about you", area: true },
   { key: "phone", label: "Phone", ph: "+971 4 123 4567", type: "tel", ac: "tel" },
   { key: "whatsapp", label: "WhatsApp", ph: "+971 50 123 4567", type: "tel", ac: "tel" },
   { key: "email", label: "Email", ph: "hello@example.com", type: "email", ac: "email" },
-  { key: "website", label: "Website", ph: "example.com", type: "url", ac: "url" },
-  { key: "instagram", label: "Instagram", ph: "@hillhoney" },
+  { key: "website", label: "Website", ph: "yourshop.ae", ac: "url", mode: "url" },
+  { key: "instagram", label: "Instagram", ph: "@yourhandle" },
   { key: "address", label: "Address", ph: "Shop 4, Al Wasl Road, Dubai", ac: "street-address", biz: true },
   { key: "hours", label: "Opening hours", ph: "Sat–Sun, 9:00–15:00", biz: true },
   { key: "eventName", label: "Event or market", ph: "Sunday Farmers Market", biz: true },
@@ -39,7 +40,7 @@ export default function CardEditor() {
   const save = useMutation({
     mutationFn: () => {
       const body: Record<string, unknown> = { cardColor: color };
-      for (const f of FIELDS) if (!f.biz || isBiz) body[f.key] = form[f.key]?.trim() ?? "";
+      for (const f of FIELDS) if (!f.biz || isBiz) body[f.key] = f.key === "website" ? withScheme(form[f.key] ?? "") : (form[f.key]?.trim() ?? "");
       return api<{ profile: OwnProfile }>("/profiles/me", { method: "PATCH", body });
     },
     onSuccess: async () => {
@@ -61,17 +62,25 @@ export default function CardEditor() {
         title="Edit card"
         back
       />
-      <div className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 bg-white px-4 pb-3">
+      <div className="px-4 pb-3 pt-1">
         <BusinessCard
           profile={{
             kind: profile.kind,
             name: form.name || "Your name",
             username: form.username || "username",
-            category: form.category || undefined,
-            eventName: form.eventName || undefined,
-            stall: form.stall || undefined,
+            category: (isBiz && form.category) || undefined,
+            bio: form.bio || undefined,
+            eventName: (isBiz && form.eventName) || undefined,
+            stall: (isBiz && form.stall) || undefined,
             cardColor: color,
+            logoKey: profile.logoKey,
             phone: form.phone || undefined,
+            whatsapp: form.whatsapp || undefined,
+            email: form.email || undefined,
+            website: form.website || undefined,
+            instagram: form.instagram || undefined,
+            address: (isBiz && form.address) || undefined,
+            hours: (isBiz && form.hours) || undefined,
           }}
         />
       </div>
@@ -111,6 +120,9 @@ export default function CardEditor() {
               <input
                 className="field"
                 type={f.type ?? "text"}
+                inputMode={f.mode}
+                autoCapitalize={f.mode ? "off" : undefined}
+                autoCorrect={f.mode ? "off" : undefined}
                 autoComplete={f.ac}
                 value={form[f.key]}
                 onChange={(e) => setForm((v) => ({ ...v, [f.key]: f.key === "username" ? e.target.value.toLowerCase() : e.target.value }))}

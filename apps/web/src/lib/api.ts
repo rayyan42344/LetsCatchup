@@ -57,4 +57,6 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   return data as T;
 }
 
-export const mediaUrl = (key?: string) => (key ? `/api/media/${key}` : undefined);
+/** Where a stored photo loads from. Demo photos ("unsplash/…") load straight from Unsplash's image server. */
+export const mediaUrl = (key?: string) =>
+  !key ? undefined : key.startsWith("unsplash/") ? `https://images.unsplash.com/${key.slice(9)}?auto=format&fit=crop&w=900&q=75` : `/api/media/${key}`;

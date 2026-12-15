@@ -2,6 +2,7 @@ import { initials, type CardColor, type PublicProfile } from "@lcu/shared/core";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon, type IconName } from "./Icon";
+import { mediaUrl } from "../lib/api";
 
 export const CARD_COLORS: Record<CardColor, { bg: string; fg: string; logoBg: string; logoFg: string; label: string }> = {
   spice: { bg: "#8A4600", fg: "#FFFFFF", logoBg: "#FFEFD9", logoFg: "#8A4600", label: "Spice" },
@@ -54,26 +55,70 @@ export function TopBar({ title, back, right, large }: { title?: ReactNode; back?
   );
 }
 
-export function BusinessCard({ profile, compact }: { profile: Pick<PublicProfile, "name" | "category" | "cardColor" | "username" | "eventName" | "stall" | "kind"> & { phone?: string }; compact?: boolean }) {
+export type CardDetails = {
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+  website?: string;
+  instagram?: string;
+  address?: string;
+  hours?: string;
+};
+
+/**
+ * The card people see when you share or they scan you: name, what you do, your note and every detail you chose to show.
+ * The same card shows on your profile, in the editor while you type, and on your page.
+ */
+export function BusinessCard({
+  profile,
+  compact,
+}: {
+  profile: Pick<PublicProfile, "name" | "category" | "cardColor" | "username" | "eventName" | "stall" | "kind"> & CardDetails & { bio?: string; logoKey?: string };
+  compact?: boolean;
+}) {
   const c = CARD_COLORS[profile.cardColor] ?? CARD_COLORS.ocean;
   const where = [profile.stall, profile.eventName].filter(Boolean).join(" · ");
+  const site = profile.website?.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  const insta = profile.instagram ? `@${profile.instagram.replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/$/, "")}` : undefined;
+  const lines: [IconName, string][] = [];
+  if (profile.phone) lines.push(["phone", profile.phone]);
+  if (profile.whatsapp && profile.whatsapp !== profile.phone) lines.push(["chat", profile.whatsapp]);
+  if (profile.email) lines.push(["note", profile.email]);
+  if (site) lines.push(["globe", site]);
+  if (insta) lines.push(["image", insta]);
+  if (profile.address) lines.push(["pin", profile.address]);
+  if (profile.hours) lines.push(["clock", profile.hours]);
+  if (where) lines.push(["store", where]);
   return (
-    <div className="flex flex-col gap-4 rounded-[18px] p-5 shadow-[0_10px_24px_rgba(0,0,0,.14)]" style={{ background: c.bg, color: c.fg }}>
+    <div className="flex flex-col gap-3.5 rounded-[18px] p-5 shadow-[0_10px_24px_rgba(0,0,0,.14)]" style={{ background: c.bg, color: c.fg }}>
       <div className="flex items-center gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold" style={{ background: c.logoBg, color: c.logoFg }}>
-          {initials(profile.name)}
-        </span>
+        {profile.logoKey ? (
+          <img src={mediaUrl(profile.logoKey)} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold" style={{ background: c.logoBg, color: c.logoFg }}>
+            {initials(profile.name)}
+          </span>
+        )}
         <div className="min-w-0">
           <div className="truncate text-lg font-bold">{profile.name}</div>
-          {profile.category && <div className="truncate text-sm opacity-90">{profile.category}</div>}
+          <div className="truncate text-sm opacity-90">{profile.category || `@${profile.username}`}</div>
         </div>
       </div>
       {!compact && (
-        <div className="text-sm leading-5 opacity-95">
-          {profile.phone && <div>{profile.phone}</div>}
-          <div>@{profile.username}</div>
-          {where && <div>{where}</div>}
-        </div>
+        <>
+          {profile.bio && <p className="line-clamp-3 text-sm leading-5 opacity-95">{profile.bio}</p>}
+          {lines.length > 0 && (
+            <ul className="flex flex-col gap-1 text-sm leading-5">
+              {lines.map(([icon, text]) => (
+                <li key={icon + text} className="flex min-w-0 items-center gap-2">
+                  <Icon name={icon} size={15} className="shrink-0 opacity-80" />
+                  <span className="truncate">{text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {profile.category && <div className="text-sm opacity-80">@{profile.username}</div>}
+        </>
       )}
     </div>
   );

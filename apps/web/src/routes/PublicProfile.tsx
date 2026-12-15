@@ -11,7 +11,7 @@ import { ReportSheet } from "../components/Report";
 import { Sheet, SheetButton } from "../components/Sheet";
 import { BusinessCard, CARD_COLORS, Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
-import { money, telLink, whatsappLink } from "../lib/format";
+import { money, telLink, whatsappLink, withScheme } from "../lib/format";
 import { useGate } from "../lib/gate";
 import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
@@ -288,7 +288,7 @@ export default function PublicProfile() {
 
       {!isBiz && (
         <div className="mt-5 px-4">
-          <BusinessCard profile={{ ...p, phone: p.contact.phone }} />
+          <BusinessCard profile={{ ...p, ...p.contact }} />
           {p.hiddenFields.length > 0 && !self && (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
               <Icon name="lock" size={14} />
@@ -376,11 +376,20 @@ export default function PublicProfile() {
               <div className="flex flex-col gap-4">
                 {p.bio && <p className="whitespace-pre-wrap text-sm">{p.bio}</p>}
                 {p.verified && <VerifiedBadge />}
-                <BusinessCard profile={{ ...p, phone: p.contact.phone }} />
+                <BusinessCard profile={{ ...p, ...p.contact }} />
                 <dl className="flex flex-col gap-2 text-sm">
                   {p.contact.phone && <Detail label="Phone" value={<a href={telLink(p.contact.phone)} className="text-brand">{p.contact.phone}</a>} />}
                   {p.contact.email && <Detail label="Email" value={<a href={`mailto:${p.contact.email}`} className="text-brand">{p.contact.email}</a>} />}
-                  {p.contact.website && <Detail label="Website" value={p.contact.website} />}
+                  {p.contact.website && (
+                    <Detail
+                      label="Website"
+                      value={
+                        <a href={withScheme(p.contact.website)} target="_blank" rel="noopener noreferrer" className="text-brand">
+                          {p.contact.website.replace(/^https?:\/\//i, "").replace(/\/$/, "")}
+                        </a>
+                      }
+                    />
+                  )}
                   {p.contact.instagram && <Detail label="Instagram" value={p.contact.instagram} />}
                 </dl>
                 {!self && !blocked && (

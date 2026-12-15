@@ -172,9 +172,10 @@ export const directory = new Hono<AppEnv>()
     const term = q.replace(/^@/, "");
     if (term) {
       const like = `%${term}%`;
-      where.push(`((kind IN ('business','home') AND (LOWER(name) LIKE ? OR username LIKE ? OR LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(event_name,'')) LIKE ?))
+      where.push(`((kind IN ('business','home') AND (LOWER(name) LIKE ? OR username LIKE ? OR LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(event_name,'')) LIKE ?
+          OR LOWER(COALESCE(bio,'')) LIKE ? OR id IN (SELECT profile_id FROM catalog_items WHERE LOWER(name) LIKE ?)))
         OR (kind = 'personal' AND (username LIKE ? OR LOWER(name) LIKE ?)))`);
-      args.push(like, like, like, like, like, like);
+      args.push(like, like, like, like, like, like, like, like);
     } else where.push("kind IN ('business','home')");
     if (category) {
       where.push("LOWER(COALESCE(category,'')) LIKE ?");

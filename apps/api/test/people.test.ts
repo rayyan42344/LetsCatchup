@@ -37,6 +37,12 @@ describe("finding people and public posts", () => {
     const pub2 = await stranger.call("GET", "/api/posts/public");
     expect(pub2.json.posts.some((p: any) => p.text === `everyone ${tag}`)).toBe(true);
 
+    // A word search over captions finds the Everyone post only, whatever the case.
+    const found = await anon.call("GET", `/api/posts/public?q=${encodeURIComponent(tag.toUpperCase())}`);
+    expect(found.json.posts.map((p: any) => p.text)).toEqual([`everyone ${tag}`]);
+    const none = await anon.call("GET", `/api/posts/public?q=nothing-matches-${tag}`);
+    expect(none.json.posts).toEqual([]);
+
     const own = await author.call("GET", `/api/posts/by/${author.username}`);
     expect(own.json.posts.map((p: any) => p.text).sort()).toEqual([`everyone ${tag}`, `followers ${tag}`, `private ${tag}`]);
   });

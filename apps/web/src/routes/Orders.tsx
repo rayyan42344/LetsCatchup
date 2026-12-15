@@ -8,7 +8,7 @@ import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
-import { dayLabel, localCurrency, money, timeAgo, timeLabel } from "../lib/format";
+import { dayLabel, localCurrency, money, timeAgo, timeLabel, withScheme } from "../lib/format";
 
 const STATUS: Record<RequestStatus, { label: string; cls: string }> = {
   pending: { label: "Waiting", cls: "bg-fill text-ink" },
@@ -144,7 +144,7 @@ export function OrderThread() {
           text: text.trim() || undefined,
           deliveryFee: fee.trim() ? Number(fee) : undefined,
           currency: fee.trim() ? currency : undefined,
-          paymentLink: link.trim() || undefined,
+          paymentLink: link.trim() ? withScheme(link) : undefined,
         },
       }),
     onSuccess: () => {
@@ -284,9 +284,9 @@ export function OrderThread() {
               </div>
               <div className="col-span-2">
                 <label className="label" htmlFor="plink">
-                  Payment link (https)
+                  Payment link
                 </label>
-                <input id="plink" className="field" type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} />
+                <input id="plink" className="field" type="text" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="pay.yourshop.ae/123" value={link} onChange={(e) => setLink(e.target.value)} />
               </div>
             </div>
           )}

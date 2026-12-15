@@ -90,7 +90,7 @@ export default function Saved() {
 
       {c?.profile && (
         <div className="mt-5">
-          <BusinessCard profile={{ ...c.profile, phone: c.profile.contact.phone }} />
+          <BusinessCard profile={{ ...c.profile, ...c.profile.contact }} />
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {metInPerson(c) && <MetBadge />}
             {c.profile.verified && <VerifiedBadge />}

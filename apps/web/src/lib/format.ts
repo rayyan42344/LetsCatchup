@@ -67,3 +67,10 @@ export function usernameFromScan(text: string): string | null {
     return /^[a-z0-9._]{3,30}$/i.test(u) ? u.toLowerCase() : null;
   }
 }
+
+/** A link someone typed, with https:// added when they left it off: "shop.ae" becomes "https://shop.ae". */
+export function withScheme(v: string): string {
+  const t = v.trim();
+  if (!t) return "";
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : `https://${t.replace(/^\/+/, "")}`;
+}

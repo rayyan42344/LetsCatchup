@@ -242,11 +242,17 @@ export const social = new Hono<AppEnv>()
   .get("/posts/public", async (c) => {
     const viewer = await viewerProfileId(c);
     const cur = cursorSql(c.req.query("cursor"));
+    // An optional word matches the caption, the item, or who wrote or is tagged in it. Only Everyone posts ever show.
+    const term = (c.req.query("q") ?? "").trim().replace(/^@/, "").toLowerCase().slice(0, 80);
+    const match = term
+      ? ` AND (LOWER(COALESCE(p.text,'')) LIKE ?2 OR LOWER(COALESCE(i.name,'')) LIKE ?2 OR LOWER(a.name) LIKE ?2 OR a.username LIKE ?2
+           OR LOWER(COALESCE(t.name,'')) LIKE ?2 OR COALESCE(t.username,'') LIKE ?2)`
+      : "";
     const { results } = await c.env.DB.prepare(
-      `${POST_SELECT} WHERE p.audience = 'everyone' AND ${notBlockedSql("?1", "p.author_profile_id")}${cur.sql}
+      `${POST_SELECT} WHERE p.audience = 'everyone' AND ${notBlockedSql("?1", "p.author_profile_id")}${match}${cur.sql}
        ORDER BY p.created_at DESC, p.id DESC LIMIT ${FEED_PAGE}`,
     )
-      .bind(viewer ?? "", ...cur.args)
+      .bind(viewer ?? "", ...(term ? [`%${term}%`] : []), ...cur.args)
       .all<PostRow>();
     const lastPost = results.at(-1);
     return c.json({

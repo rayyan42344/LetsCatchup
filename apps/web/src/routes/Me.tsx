@@ -95,7 +95,7 @@ export default function Me() {
       </div>
 
       <div className="mt-5 px-4">
-        <BusinessCard profile={{ ...profile, phone: profile.phone }} />
+        <BusinessCard profile={profile} />
       </div>
 
       <section aria-labelledby="my-posts-h" className="mt-6 px-4">
