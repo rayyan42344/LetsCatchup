@@ -59,7 +59,7 @@ export default function Wallet() {
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
-        <div role="tablist" aria-label="Filter" className="-mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="tablist" aria-label="Filter" className="-mx-4 flex gap-2 scroll-row px-4">
           {FILTERS.map(([key, label]) => (
             <button
               key={key}

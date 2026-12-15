@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, ScrollRestoration } from "react-router";
 import { pendingCount, syncOutbox } from "../lib/offline";
 import { useSession } from "../lib/session";
 import { Icon, type IconName } from "./Icon";
@@ -66,6 +66,7 @@ export function AppShell() {
           {online ? `Syncing ${pending} saved ${pending === 1 ? "item" : "items"}…` : `Offline${pending ? ` · ${pending} waiting to sync` : ", scans will sync later"}`}
         </div>
       )}
+      <ScrollRestoration />
       <main className="flex-1 pb-[calc(50px+env(safe-area-inset-bottom))]">
         <Suspense fallback={<Spinner />}>
           <Outlet />

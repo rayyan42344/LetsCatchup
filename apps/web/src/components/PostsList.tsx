@@ -2,7 +2,7 @@ import type { Post } from "@lcu/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { api } from "../lib/api";
-import { PostCard } from "./PostCard";
+import { PostGrid } from "./PostGrid";
 import { Empty, ErrorNote, Spinner } from "./ui";
 
 /** One profile's posts that the viewer may see; the author sees all of theirs, each marked with who sees it. */
@@ -40,9 +40,7 @@ export function Posts({ username, self, personal, hideNew }: { username: string;
           {personal ? "Share an experience" : "New post"}
         </Link>
       )}
-      {q.data.posts.map((p) => (
-        <PostCard key={p.id} post={p} />
-      ))}
+      <PostGrid posts={q.data.posts} showAudience={self} />
     </div>
   );
 }

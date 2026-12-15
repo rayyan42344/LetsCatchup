@@ -281,7 +281,7 @@ function MemberHome() {
               See all
             </Link>
           </div>
-          <ul className="-mx-0 mt-2 flex gap-3 overflow-x-auto px-4 pb-1">
+          <ul className="scroll-row mt-2 flex gap-3 px-4 pb-1">
             {follow.slice(0, 8).map((e) => (
               <li key={e.id} className="w-60 shrink-0">
                 <Link to={`/wallet/${e.id}`} className="flex h-full flex-col gap-2 rounded-2xl border border-line p-3">
@@ -311,7 +311,7 @@ function MemberHome() {
         {entries.length === 0 ? (
           <p className="px-4 pt-1 text-sm text-muted">People and businesses you save show up here, with your moments.</p>
         ) : (
-          <ul className="mt-2 flex gap-4 overflow-x-auto px-4 pb-1">
+          <ul className="scroll-row mt-2 flex gap-4 px-4 pb-1">
             {entries.slice(0, 12).map((e) => (
               <li key={e.id} className="w-[72px] shrink-0">
                 <Link to={`/wallet/${e.id}`} className="flex flex-col items-center gap-1 text-center">

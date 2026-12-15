@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from "react";
 import { Link, useParams } from "react-router";
 import { BusinessRow } from "../components/ProfileSearch";
 import { Icon } from "../components/Icon";
-import { PostCard } from "../components/PostCard";
+import { PostGrid } from "../components/PostGrid";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
@@ -56,7 +56,7 @@ export default function Explore() {
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Categories">
+        <div className="-mx-4 flex gap-2 scroll-row px-4" role="group" aria-label="Categories">
           {chips.map((t) => (
             <button key={t} className="chip shrink-0" aria-pressed={category.toLowerCase() === t.toLowerCase()} onClick={() => setCategory((v) => (v.toLowerCase() === t.toLowerCase() ? "" : t))}>
               {t}
@@ -70,7 +70,7 @@ export default function Explore() {
           <h2 id="ev-h" className="px-4 pb-2 text-sm font-semibold text-muted">
             Events
           </h2>
-          <ul className="flex gap-3 overflow-x-auto px-4 pb-1">
+          <ul className="scroll-row flex gap-3 px-4 pb-1">
             {events.data!.events.map((e) => (
               <li key={e.name} className="w-64 shrink-0">
                 <Link to={eventPath(e)} className="flex h-full flex-col gap-1 rounded-2xl bg-moment-tint p-4 text-moment-ink">
@@ -130,11 +130,7 @@ function PublicPosts() {
       ) : q.data.posts.length === 0 ? (
         <p className="px-4 text-sm text-muted">Posts shared with everyone show here.</p>
       ) : (
-        <div className="flex flex-col">
-          {q.data.posts.map((p) => (
-            <PostCard key={p.id} post={p} />
-          ))}
-        </div>
+        <PostGrid posts={q.data.posts} />
       )}
     </section>
   );

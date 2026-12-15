@@ -31,6 +31,7 @@
   body {
     margin: 0;
     background: #fff;
+    overscroll-behavior-y: none;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -43,6 +44,12 @@
   select,
   button {
     font: inherit;
+  }
+  /* On a wide screen the app sits in a centred phone-width column on a grey backdrop. */
+  @media (min-width: 520px) {
+    body {
+      background: #f2f2f2;
+    }
   }
   /* 16px inputs stop iOS from zooming the page on focus. */
   input,
@@ -81,6 +88,19 @@
   &[aria-pressed="true"],
   &[aria-selected="true"] {
     @apply border-ink bg-ink text-white;
+  }
+}
+/* A sideways row (chips, cards): it never scrolls up and down by itself, shows no scrollbar,
+   and leaves room for the chips' larger touch area so nothing is cut off. */
+@utility scroll-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 @utility field {

@@ -35,7 +35,7 @@ export function Avatar({ name, size = 48, square, color }: { name: string; size?
 export function TopBar({ title, back, right, large }: { title?: ReactNode; back?: string | true; right?: ReactNode; large?: boolean }) {
   const nav = useNavigate();
   return (
-    <header className="safe-top sticky top-0 z-20 bg-white/95 backdrop-blur">
+    <header className="safe-top sticky top-0 z-20 bg-white">
       <div className="flex h-14 items-center gap-1 px-2">
         {back &&
           (back === true ? (
