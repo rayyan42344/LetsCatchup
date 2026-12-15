@@ -21,7 +21,7 @@ export interface CardRead {
 const KEYS: (keyof CardRead)[] = ["name", "title", "business", "phone", "whatsapp", "email", "website", "instagram", "address", "other"];
 const MAX_BYTES = 3_000_000;
 // Vision models on Workers AI, best first. The second is only tried when the first fails.
-const MODELS = ["@cf/qwen/qwen3.8-27b", "@cf/google/gemma-4-26b-a4b-it"];
+const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b"];
 
 const PROMPT = `You read photos of paper business cards. The card can be in any language or a mix of languages and scripts (for example English, Arabic, Hindi, Urdu, Malayalam, Tagalog, Chinese, Russian, French).
 Reply with one JSON object and nothing else, with exactly these string keys:
@@ -132,12 +132,12 @@ export const cards = new Hono<AppEnv>()
   // TEMPORARY: reads one of three bundled test cards so the live reading can be checked without signing in. Remove after the check.
   .get("/sample/:name", async (c) => {
     const name = c.req.param("name");
-    if (!["english", "arabic", "mixed"].includes(name)) fail(404, "No such sample.");
+    if (!["english", "arabic", "mixed", "russian"].includes(name)) fail(404, "No such sample.");
     await limit(c.env, "cardsample:all", 40, 3600_000, "Too many sample reads.");
     const img = await c.env.ASSETS.fetch(new Request(new URL(`/ocr-samples/${name}.jpg`, c.req.url)));
     if (!img.ok) fail(404, "Sample missing.");
     const started = Date.now();
-    const TRY = ["@cf/qwen/qwen3.8-27b", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/moonshotai/kimi-k2.6"];
+    const TRY = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/moonshotai/kimi-k2.6"];
     const m = TRY[Number(c.req.query("m") ?? 0)] ?? TRY[0]!;
     const fields = await readCardImage(c.env, new Uint8Array(await img.arrayBuffer()), "image/jpeg", [m]);
     return c.json({ model: m, fields, ms: Date.now() - started, ai: !!c.env.AI });
