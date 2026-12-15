@@ -2,6 +2,7 @@ import jsQR from "jsqr";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon } from "../components/Icon";
+import { BusinessRow, useProfileSearch } from "../components/ProfileSearch";
 import { ErrorNote, Switch } from "../components/ui";
 import { Tip } from "../components/Tip";
 import { codeFromScan, usernameFromScan } from "../lib/format";
@@ -81,6 +82,32 @@ function useQrCamera(active: boolean, onCode: (text: string) => void) {
   }, [active]);
 
   return { videoRef, error };
+}
+
+/** Matches as they type, so nobody has to know that the keyboard's return key opens a profile. */
+function SearchResults({ text }: { text: string }) {
+  const typed = text.trim();
+  const isLink = /^https?:|^p\./i.test(typed);
+  const res = useProfileSearch(isLink ? "" : typed);
+  if (isLink || typed.replace(/^@/, "").length < 2) return null;
+  const results = res.data?.results ?? [];
+  return (
+    <div className="-mx-4 max-h-56 overflow-y-auto" aria-live="polite">
+      {res.isFetching && !results.length ? (
+        <p className="px-4 py-2 text-sm text-white/70">Searching…</p>
+      ) : results.length === 0 ? (
+        <p className="px-4 py-2 text-sm text-white/70">No one found with that name or username.</p>
+      ) : (
+        <ul>
+          {results.slice(0, 8).map((p) => (
+            <li key={p.id}>
+              <BusinessRow p={p} dark />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 export default function Scan() {
@@ -204,8 +231,12 @@ export default function Scan() {
             placeholder="Search @username or paste a card link"
             aria-label="Search by username or card link"
             className="h-11 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
           />
         </form>
+        <SearchResults text={search} />
         {profile && <div className="flex items-center gap-3">
           <span className="flex-1 text-sm">
             <b className="block">Send my card back</b>

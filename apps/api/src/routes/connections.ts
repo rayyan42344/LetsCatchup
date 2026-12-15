@@ -146,7 +146,12 @@ export const connections = new Hono<AppEnv>()
     }
 
     // Mutual exchange: the scanner chose to give their card too, so the other side gets it already approved.
+    let gaveCard = false;
     if (input.shareBack) {
+      const before = await c.env.DB.prepare("SELECT status FROM connections WHERE owner_profile_id = ? AND contact_profile_id = ?")
+        .bind(target.id, me.id)
+        .first<{ status: string }>();
+      gaveCard = before?.status !== "accepted";
       await c.env.DB.prepare(
         `INSERT INTO connections (id, owner_profile_id, contact_profile_id, status, via, met_at, place, created_at)
          VALUES (?,?,?,'accepted',?,?,?,?)
@@ -159,6 +164,9 @@ export const connections = new Hono<AppEnv>()
 
     if (!existing && status === "pending")
       await addActivity(c.env, target.id, "contact_request", `${me.name} would like to save your contact details`, me.id, id);
+    else if (gaveCard)
+      // The other side should know someone gave them their card, or it sits in their network unseen.
+      await addActivity(c.env, target.id, "card_shared", `${me.name} shared their card with you`, me.id);
 
     const row = await c.env.DB.prepare("SELECT * FROM connections WHERE id = ?").bind(id).first<ConnectionRow>();
     const [entry] = await toEntries(c.env, [row!]);

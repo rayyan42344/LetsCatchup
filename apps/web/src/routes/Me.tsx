@@ -7,6 +7,8 @@ import { Icon, type IconName } from "../components/Icon";
 import { Avatar, BusinessCard, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
+import { Posts } from "../components/PostsList";
+import { useFollows } from "./Follows";
 
 function Row({ to, icon, label, hint, dot }: { to: string; icon: IconName; label: string; hint?: string; dot?: boolean }) {
   return (
@@ -27,9 +29,11 @@ export default function Me() {
   const nav = useNavigate();
   const [switcher, setSwitcher] = useState(false);
   const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
+  const follows = useFollows();
   if (!profile) return null;
   const isBiz = profile.kind !== "personal";
   const n = requests.data?.requests.length ?? 0;
+  const following = follows.data?.following.length;
 
   return (
     <div className="pb-6">
@@ -54,10 +58,14 @@ export default function Me() {
             <div className="text-lg font-bold">{profile.stats.metInPerson}</div>
             <div className="text-[13px] text-muted">met in person</div>
           </div>
-          <div>
+          <Link to="/me/follows" className="rounded-lg px-2 active:bg-wash">
             <div className="text-lg font-bold">{profile.stats.followers}</div>
             <div className="text-[13px] text-muted">followers</div>
-          </div>
+          </Link>
+          <Link to="/me/follows?tab=following" className="rounded-lg px-2 active:bg-wash">
+            <div className="text-lg font-bold">{following ?? "–"}</div>
+            <div className="text-[13px] text-muted">following</div>
+          </Link>
         </div>
       </div>
       <div className="px-4 pt-3">
@@ -89,6 +97,18 @@ export default function Me() {
       <div className="mt-5 px-4">
         <BusinessCard profile={{ ...profile, phone: profile.phone }} />
       </div>
+
+      <section aria-labelledby="my-posts-h" className="mt-6 px-4">
+        <div className="flex items-center justify-between pb-1">
+          <h2 id="my-posts-h" className="font-bold">
+            Your posts
+          </h2>
+          <Link to={`/p/${profile.username}`} className="text-sm font-semibold text-brand">
+            See as others do
+          </Link>
+        </div>
+        <Posts username={profile.username} self personal={!isBiz} hideNew />
+      </section>
 
       <nav className="mt-5 divide-y divide-line border-y border-line" aria-label="Settings">
         <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your counter or packaging" : "Changes every minute"} />

@@ -1,9 +1,10 @@
-import type { PublicProfile } from "@lcu/shared";
+import type { Post, PublicProfile } from "@lcu/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 import { Link, useParams } from "react-router";
-import { ProfileAvatar } from "../components/contact";
+import { BusinessRow } from "../components/ProfileSearch";
 import { Icon } from "../components/Icon";
+import { PostCard } from "../components/PostCard";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
@@ -19,26 +20,10 @@ export interface EventInfo {
   sellers: number;
   live?: boolean;
 }
+export { BusinessRow };
 export const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
 
-export function BusinessRow({ p }: { p: PublicProfile }) {
-  const where = [p.stall, p.eventName].filter(Boolean).join(" · ");
-  return (
-    <Link to={`/p/${p.username}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-wash">
-      <ProfileAvatar profile={p} name={p.name} size={52} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1">
-          <span className="truncate font-semibold">{p.name}</span>
-          {p.verified && <Icon name="verified" size={16} className="shrink-0 text-brand" label="Verified" />}
-        </div>
-        <div className="truncate text-sm text-muted">{[p.category, where].filter(Boolean).join(" · ") || `@${p.username}`}</div>
-      </div>
-      <Icon name="right" size={20} className="text-muted" />
-    </Link>
-  );
-}
-
-/** Find local businesses by name, category or the event they are at. */
+/** Find people by name or username, and businesses by name, category or the event they are at. */
 export default function Explore() {
   const { user } = useSession();
   const [q, setQ] = useState("");
@@ -65,8 +50,8 @@ export default function Explore() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Businesses, products, events"
-            aria-label="Search businesses"
+            placeholder="People, businesses, products, events"
+            aria-label="Search people and businesses"
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
@@ -107,7 +92,11 @@ export default function Explore() {
           <ErrorNote error={res.error} />
         </div>
       ) : results.length === 0 ? (
-        <Empty icon="store" title={browsing ? "No businesses yet" : "No businesses found"} text={browsing ? "Be the first: add a business profile from your profile tab." : "Try a shorter word or another category."} />
+        browsing ? (
+          <p className="px-4 pb-2 text-sm text-muted">No businesses yet. Add one from your profile tab.</p>
+        ) : (
+          <Empty icon="search" title="Nothing found" text="Try their exact username, a shorter word or another category." />
+        )
       ) : (
         <ul>
           {results.map((p) => (
@@ -117,7 +106,36 @@ export default function Explore() {
           ))}
         </ul>
       )}
+
+      {browsing && <PublicPosts />}
     </div>
+  );
+}
+
+/** Posts people and businesses shared with everyone, so a new account has something to read. */
+function PublicPosts() {
+  const q = useQuery({ queryKey: ["posts", "public"], queryFn: () => api<{ posts: Post[] }>("/posts/public") });
+  return (
+    <section aria-labelledby="pp-h" className="pt-4">
+      <h2 id="pp-h" className="px-4 pb-1 text-sm font-semibold text-muted">
+        Latest posts
+      </h2>
+      {q.isPending ? (
+        <Spinner />
+      ) : q.error ? (
+        <div className="p-4">
+          <ErrorNote error={q.error} />
+        </div>
+      ) : q.data.posts.length === 0 ? (
+        <p className="px-4 text-sm text-muted">Posts shared with everyone show here.</p>
+      ) : (
+        <div className="flex flex-col">
+          {q.data.posts.map((p) => (
+            <PostCard key={p.id} post={p} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

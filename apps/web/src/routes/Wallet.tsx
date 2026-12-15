@@ -7,6 +7,7 @@ import { Icon } from "../components/Icon";
 import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
+import { BusinessRow, useProfileSearch } from "../components/ProfileSearch";
 
 const FILTERS = [
   ["all", "All"],
@@ -30,6 +31,9 @@ export default function Wallet() {
   const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
   const pending = requests.data?.requests.length ?? 0;
   const entries = list.data?.entries ?? [];
+  const others = useProfileSearch(query);
+  const saved = new Set(entries.map((e) => e.profile?.id).filter(Boolean));
+  const more = query.replace(/^@/, "").length >= 2 ? (others.data?.results ?? []).filter((p) => !saved.has(p.id)) : [];
 
   return (
     <div>
@@ -94,7 +98,7 @@ export default function Wallet() {
         </div>
       ) : entries.length === 0 ? (
         query || filter !== "all" ? (
-          <Empty icon="search" title="Nothing found" text="Try another word, or a different filter." />
+          more.length ? null : <Empty icon="search" title="Nothing found" text="Try another word, or a different filter." />
         ) : (
           <Empty
             icon="wallet"
@@ -120,6 +124,21 @@ export default function Wallet() {
             ))}
           </ul>
         </>
+      )}
+
+      {more.length > 0 && (
+        <section aria-labelledby="more-h" className="pt-3">
+          <h2 id="more-h" className="px-4 pb-1 text-xs font-semibold text-muted">
+            On LetsCatchup
+          </h2>
+          <ul>
+            {more.slice(0, 20).map((p) => (
+              <li key={p.id}>
+                <BusinessRow p={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

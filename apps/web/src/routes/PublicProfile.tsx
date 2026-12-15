@@ -6,6 +6,7 @@ import { ProfileAvatar, SharedMomentCard, VerifiedBadge } from "../components/co
 import { FeelingSlider } from "../components/Feeling";
 import { Icon } from "../components/Icon";
 import { PostCard } from "../components/PostCard";
+import { Posts } from "../components/PostsList";
 import { ReportSheet } from "../components/Report";
 import { Sheet, SheetButton } from "../components/Sheet";
 import { BusinessCard, CARD_COLORS, Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
@@ -57,6 +58,7 @@ export default function PublicProfile() {
     onSuccess: (_, on) => {
       refresh();
       qc.invalidateQueries({ queryKey: ["feed"] });
+      qc.invalidateQueries({ queryKey: ["follows"] });
       toast(on ? "Following" : "Unfollowed");
     },
   });
@@ -476,47 +478,6 @@ function Detail({ label, value }: { label: string; value: ReactNode }) {
     <div className="flex gap-3">
       <dt className="w-20 shrink-0 text-muted">{label}</dt>
       <dd className="min-w-0 break-words">{value}</dd>
-    </div>
-  );
-}
-
-function Posts({ username, self, personal }: { username: string; self: boolean; personal?: boolean }) {
-  const q = useQuery({ queryKey: ["posts", username], queryFn: () => api<{ posts: Post[] }>(`/posts/by/${encodeURIComponent(username)}`) });
-  if (q.isPending) return <Spinner />;
-  if (q.error) return <ErrorNote error={q.error} />;
-  if (!q.data.posts.length)
-    return (
-      <Empty
-        icon="note"
-        title="No posts yet"
-        text={
-          personal
-            ? self
-              ? "Share a shop you visited, someone you met or something you bought. Posts start private, so only you see them until you choose."
-              : "Posts they share with you or with everyone show here."
-            : self
-              ? "Share what's fresh today. Posts reach people you met and your followers."
-              : "When they post, it shows here and in your home feed if you follow."
-        }
-        action={
-          self && (
-            <Link to="/post/new" className="btn-primary mt-2">
-              {personal ? "Share an experience" : "New post"}
-            </Link>
-          )
-        }
-      />
-    );
-  return (
-    <div className="-mx-4 flex flex-col">
-      {self && (
-        <Link to="/post/new" className="btn-primary mx-4 mb-2">
-          {personal ? "Share an experience" : "New post"}
-        </Link>
-      )}
-      {q.data.posts.map((p) => (
-        <PostCard key={p.id} post={p} />
-      ))}
     </div>
   );
 }

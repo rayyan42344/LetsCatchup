@@ -101,10 +101,10 @@ export default function Contact() {
         {wa && <Action href={whatsappLink(wa)} icon="chat" label="WhatsApp" />}
         {phone && <Action href={telLink(phone)} icon="phone" label="Call" />}
         {email && <Action href={`mailto:${email}`} icon="link" label="Email" />}
-        {p && p.kind !== "personal" && (
+        {p && (
           <Link to={`/p/${p.username}`} className="flex flex-1 flex-col items-center gap-1 rounded-xl bg-fill py-2.5 text-xs font-semibold">
-            <Icon name="store" size={22} />
-            Page
+            <Icon name={p.kind === "personal" ? "user" : "store"} size={22} />
+            {p.kind === "personal" ? "Profile" : "Page"}
           </Link>
         )}
       </div>

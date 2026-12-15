@@ -19,6 +19,7 @@ const ICON: Record<ActivityKind, IconName> = {
   follow: "user",
   contact_request: "bookmark",
   contact_accepted: "bookmark",
+  card_shared: "bookmark",
   tagged: "tag",
 };
 

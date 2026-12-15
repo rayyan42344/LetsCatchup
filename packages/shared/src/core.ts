@@ -214,6 +214,7 @@ export type ActivityKind =
   | "follow"
   | "contact_request"
   | "contact_accepted"
+  | "card_shared"
   | "tagged";
 
 export interface ActivityItem {

@@ -238,6 +238,22 @@ export const social = new Hono<AppEnv>()
     if (!res.meta.changes) fail(404, "Post not found");
     return c.json({ ok: true });
   })
+  /** Every post shared with everyone, newest first: what Explore shows, signed in or not. */
+  .get("/posts/public", async (c) => {
+    const viewer = await viewerProfileId(c);
+    const cur = cursorSql(c.req.query("cursor"));
+    const { results } = await c.env.DB.prepare(
+      `${POST_SELECT} WHERE p.audience = 'everyone' AND ${notBlockedSql("?1", "p.author_profile_id")}${cur.sql}
+       ORDER BY p.created_at DESC, p.id DESC LIMIT ${FEED_PAGE}`,
+    )
+      .bind(viewer ?? "", ...cur.args)
+      .all<PostRow>();
+    const lastPost = results.at(-1);
+    return c.json({
+      posts: results.map((r) => toPost(r, viewer)),
+      next: results.length === FEED_PAGE && lastPost ? `${lastPost.created_at}_${lastPost.id}` : null,
+    });
+  })
   .get("/posts/by/:username", async (c) => {
     const author = await businessByUsername(c.env, c.req.param("username"));
     const viewer = await viewerProfileId(c);

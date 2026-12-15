@@ -8,6 +8,7 @@ import Contact from "./routes/Contact";
 import Explore, { EventPage } from "./routes/Explore";
 import Home from "./routes/Home";
 import Me from "./routes/Me";
+import Follows from "./routes/Follows";
 import Onboarding from "./routes/Onboarding";
 import Paper from "./routes/Paper";
 import PublicProfile from "./routes/PublicProfile";
@@ -113,6 +114,7 @@ const routes = [
     element: <Guard />,
     children: [
       { path: "/me/qr", element: <MyQR /> },
+      { path: "/me/follows", element: <Follows /> },
       {
         element: <Page />,
         children: [

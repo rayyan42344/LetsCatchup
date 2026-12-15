@@ -7,6 +7,7 @@ import { getProfileById, getProfileByUsername, profileStats, relationTo, toPubli
 import { holdTicket, verifyPersonalToken } from "../lib/qr";
 import { readSession, requireProfile, requireUser } from "../lib/session";
 import { addActivity } from "../lib/activity";
+import { toMini } from "../lib/mini";
 import { isBlocked, metInPerson, notBlockedSql, refuseIfBlocked } from "../lib/relations";
 import { PUBLIC_MOMENT_SQL, toShared } from "./moments";
 import { reactionSummary } from "./social";
@@ -114,13 +115,16 @@ export const directory = new Hono<AppEnv>()
     const q = (c.req.query("q") ?? "").trim().toLowerCase();
     const category = (c.req.query("category") ?? "").trim().toLowerCase();
     const event = (c.req.query("event") ?? "").trim().toLowerCase();
-    const where = ["kind IN ('business','home')"];
+    // People are found by their username or name only, so a word search never lists everyone.
+    const where: string[] = [];
     const args: unknown[] = [];
-    if (q) {
-      where.push("(LOWER(name) LIKE ? OR username LIKE ? OR LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(event_name,'')) LIKE ?)");
-      const like = `%${q}%`;
-      args.push(like, like, like, like);
-    }
+    const term = q.replace(/^@/, "");
+    if (term) {
+      const like = `%${term}%`;
+      where.push(`((kind IN ('business','home') AND (LOWER(name) LIKE ? OR username LIKE ? OR LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(event_name,'')) LIKE ?))
+        OR (kind = 'personal' AND (username LIKE ? OR LOWER(name) LIKE ?)))`);
+      args.push(like, like, like, like, like, like);
+    } else where.push("kind IN ('business','home')");
     if (category) {
       where.push("LOWER(COALESCE(category,'')) LIKE ?");
       args.push(`%${category}%`);
@@ -132,8 +136,10 @@ export const directory = new Hono<AppEnv>()
     const viewer = await viewerProfileId(c);
     where.push(notBlockedSql("?", "profiles.id"));
     args.push(viewer ?? "", viewer ?? "");
-    const { results } = await c.env.DB.prepare(`SELECT * FROM profiles WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT 60`)
-      .bind(...args)
+    const { results } = await c.env.DB.prepare(
+      `SELECT * FROM profiles WHERE ${where.join(" AND ")} ORDER BY (username = ?) DESC, (username LIKE ?) DESC, created_at DESC LIMIT 60`,
+    )
+      .bind(...args, term, `${term}%`)
       .all<ProfileRow>();
     return c.json({ results: results.map((r) => toPublic(r, "none")) });
   })
@@ -195,6 +201,19 @@ export const directory = new Hono<AppEnv>()
       .all<ProfileRow>();
     if (!info && !results.length) return fail(404, "No event with that name");
     return c.json({ event: { ...info, name: eventName }, sellers: results.map((r) => toPublic(r, "none")) });
+  })
+  /** Who follows you and who you follow, newest first. Only you see your own lists. */
+  .get("/follows", requireUser, requireProfile, async (c) => {
+    const me = c.get("profile").id;
+    const list = async (sql: string) =>
+      (await c.env.DB.prepare(sql).bind(me).all<ProfileRow>()).results.map((r) => toMini(r));
+    const [followers, following] = await Promise.all([
+      list(`SELECT p.id, p.username, p.name, p.kind, p.logo_key FROM follows f JOIN profiles p ON p.id = f.follower_profile_id
+            WHERE f.followed_profile_id = ?1 AND ${notBlockedSql("?1", "p.id")} ORDER BY f.created_at DESC LIMIT 500`),
+      list(`SELECT p.id, p.username, p.name, p.kind, p.logo_key FROM follows f JOIN profiles p ON p.id = f.followed_profile_id
+            WHERE f.follower_profile_id = ?1 AND ${notBlockedSql("?1", "p.id")} ORDER BY f.created_at DESC LIMIT 500`),
+    ]);
+    return c.json({ followers, following });
   })
   .post("/follows/:username", requireUser, requireProfile, async (c) => {
     const row = await getProfileByUsername(c.env, c.req.param("username"));
