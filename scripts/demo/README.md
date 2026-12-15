@@ -4,6 +4,8 @@ Migration `apps/api/migrations/0005_demo_content.sql` adds made-up accounts, pos
 so the app doesn't look empty for the hackathon. All business names are invented.
 It is built by `scripts/demo/build_seed.py`; edit that file and run it again rather than editing the SQL by hand.
 
+Migration `0006_demo_menus.sql` adds their menus.
+
 Demo accounts: dunebrew, sidrastreetkitchen, loomandlantern, noorthreads, hennabymaya, ghaftreepantry, framesbyomar, sara.k, adil.m.
 Every demo profile and post has `is_demo = 1`. The flag never shows in the app.
 

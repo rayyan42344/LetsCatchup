@@ -221,3 +221,22 @@ DELETE FROM profiles WHERE is_demo = 1;
 """
 (ROOT / "scripts/demo/remove.sql").write_text(remove)
 print("wrote", len(out), "lines")
+
+# Menus for the demo businesses, added in a second migration after 0005 had shipped.
+MENUS = {
+    "dunebrew": [("Arabic coffee, cup", 8), ("Saffron karak", 10), ("Saffron milk", 14), ("Dates and coffee for two", 25)],
+    "sidrastreetkitchen": [("Lamb skewers, three", 35), ("Chicken skewers, three", 28), ("Mixed grill plate", 55), ("Fresh bread", 5)],
+    "loomandlantern": [("Small brass lantern", 120), ("Painted glass lantern", 240), ("Glazed bowl", 45), ("Cups, set of two", 70)],
+    "noorthreads": [("Light cotton scarf", 85), ("Patterned shawl", 160), ("Silk-blend scarf", 140)],
+    "hennabymaya": [("Simple hand design", 40), ("Both hands", 75), ("Bridal, from", 350)],
+    "ghaftreepantry": [("Khalas dates, 1kg", 45), ("Medjool dates, 500g", 55), ("Loomi, 100g", 12), ("House spice mix, 150g", 18)],
+    "framesbyomar": [("Product shoot, 10 photos", 400), ("Product shoot, 20 photos", 700), ("Stall photo set", 300)],
+}
+menu = ["-- Menus for the demo businesses. scripts/demo/remove.sql removes them with the demo accounts."]
+for biz, items in MENUS.items():
+    for i, (name, price) in enumerate(items):
+        menu.append(
+            "INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) "
+            f"VALUES ({q(f'demo-item-{biz.replace(chr(46), chr(45))}-{i}')}, {q(pid(biz))}, {q(name)}, {price}, 'AED', {i}, {at(20)});"
+        )
+(ROOT / "apps/api/migrations/0006_demo_menus.sql").write_text("\n".join(menu) + "\n")
