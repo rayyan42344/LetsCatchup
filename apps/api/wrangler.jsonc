@@ -28,6 +28,8 @@
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "letscatchup-media" }],
+  // Workers AI reads photos of paper business cards (POST /api/cards/read).
+  "ai": { "binding": "AI" },
   "vars": {
     "APP_NAME": "LetsCatchup",
     "EMAIL_FROM": "LetsCatchup <hello@theloopboard.com>",

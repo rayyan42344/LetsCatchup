@@ -235,7 +235,18 @@ export interface WalletEntry {
   place?: string;
   /** Linked app profile, or null for a contact saved from a paper card. */
   profile: PublicProfile | null;
-  paper?: { name: string; business?: string; phone?: string; email?: string };
+  paper?: {
+    name: string;
+    business?: string;
+    phone?: string;
+    email?: string;
+    title?: string;
+    whatsapp?: string;
+    website?: string;
+    instagram?: string;
+    address?: string;
+    other?: string;
+  };
   momentCount: number;
   lastMoment?: Moment;
 }

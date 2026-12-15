@@ -183,7 +183,18 @@ export const connections = new Hono<AppEnv>()
       if (dup) return c.json({ entry: (await toEntries(c.env, [dup]))[0] });
     }
     const id = newId();
-    const paper = { name: input.name, business: input.business, phone: input.phone, email: input.email };
+    const paper = {
+      name: input.name,
+      business: input.business,
+      phone: input.phone,
+      email: input.email,
+      title: input.title,
+      whatsapp: input.whatsapp,
+      website: input.website,
+      instagram: input.instagram,
+      address: input.address,
+      other: input.other,
+    };
     await c.env.DB.prepare(
       `INSERT INTO connections (id, owner_profile_id, contact_profile_id, status, via, met_at, place, paper, client_id, created_at)
        VALUES (?,?,NULL,'accepted','paper',?,?,?,?,?)`,

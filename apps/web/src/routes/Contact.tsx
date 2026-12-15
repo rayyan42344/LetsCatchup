@@ -1,12 +1,21 @@
 import { displayName, type ContactDetail, type Moment, type MomentVisibility } from "@lcu/shared/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { MetBadge, metInPerson, MomentCard, ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
-import { dayLabel, telLink, timeLabel, whatsappLink } from "../lib/format";
+import { dayLabel, telLink, timeLabel, whatsappLink, withScheme } from "../lib/format";
+
+function PaperLine({ icon, text, children }: { icon: IconName; text?: string; children?: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2 break-words">
+      <Icon name={icon} size={16} className="mt-0.5 shrink-0 text-muted" />
+      <span className="min-w-0">{children ?? text}</span>
+    </li>
+  );
+}
 
 function Action({ href, icon, label }: { href: string; icon: IconName; label: string }) {
   return (
@@ -65,7 +74,7 @@ export default function Contact() {
   const p = c.profile;
   const name = displayName(c);
   const phone = p?.contact.phone ?? c.paper?.phone;
-  const wa = p?.contact.whatsapp;
+  const wa = p?.contact.whatsapp ?? c.paper?.whatsapp;
   const email = p?.contact.email ?? c.paper?.email;
 
   return (
@@ -85,6 +94,7 @@ export default function Contact() {
           {name}
           {p?.verified && <Icon name="verified" size={20} className="text-brand" label="Verified" />}
         </h1>
+        {c.paper?.title && <p className="text-sm text-muted">{c.paper.title}</p>}
         {(p?.category ?? c.paper?.business) && <p className="text-sm text-muted">{p?.category ?? c.paper?.business}</p>}
         <div className="flex flex-wrap justify-center gap-1.5">
           {metInPerson(c) && <MetBadge />}
@@ -108,6 +118,21 @@ export default function Contact() {
           </Link>
         )}
       </div>
+
+      {c.paper && (c.paper.website || c.paper.instagram || c.paper.address || c.paper.other) && (
+        <ul className="mx-4 mt-4 flex flex-col gap-2 rounded-xl bg-wash p-3 text-sm">
+          {c.paper.website && (
+            <PaperLine icon="globe">
+              <a className="text-brand underline-offset-2 hover:underline" href={withScheme(c.paper.website)} target="_blank" rel="noopener noreferrer">
+                {c.paper.website}
+              </a>
+            </PaperLine>
+          )}
+          {c.paper.instagram && <PaperLine icon="image" text={c.paper.instagram} />}
+          {c.paper.address && <PaperLine icon="pin" text={c.paper.address} />}
+          {c.paper.other && <PaperLine icon="note" text={c.paper.other} />}
+        </ul>
+      )}
 
       {c.status === "pending" && (
         <p className="mx-4 mt-4 rounded-xl bg-wash p-3 text-sm text-muted">

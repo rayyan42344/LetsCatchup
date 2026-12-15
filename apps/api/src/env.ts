@@ -11,6 +11,8 @@ export interface Env {
   ADMIN_EMAILS?: string;
   /** Writes allowed per user per minute (default 60). */
   WRITE_LIMIT_PER_MINUTE?: string;
+  /** Workers AI, used to read photos of paper business cards. */
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 }
 
 export interface SessionUser {

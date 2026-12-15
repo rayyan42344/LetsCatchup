@@ -92,6 +92,12 @@ export const paperContactSchema = z.object({
   business: optionalText(80),
   phone: optionalText(30),
   email: optionalText(120),
+  title: optionalText(80),
+  whatsapp: optionalText(30),
+  website: optionalText(200),
+  instagram: optionalText(60),
+  address: optionalText(200),
+  other: optionalText(300),
   place: optionalText(120),
   clientId: z.string().max(64).optional(),
 });

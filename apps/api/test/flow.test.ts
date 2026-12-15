@@ -104,6 +104,45 @@ run("core flow", () => {
     expect(r.json.entry.paper.business).toBe("Indigo Threads");
   });
 
+  it("keeps every detail read off a paper card", async () => {
+    const r = await visitor.call("POST", "/api/connections/paper", {
+      name: "",
+      business: "Najma Tailoring Est.",
+      title: "Owner",
+      whatsapp: "+971 52 118 6644",
+      website: "https://najmatailoring.ae",
+      instagram: "@najma.tailoring",
+      address: "Karama, Dubai",
+      other: "خياطة النجمة",
+    });
+    // The app sends the business as the name when the card has no person's name.
+    expect(r.status).toBe(400);
+    const ok = await visitor.call("POST", "/api/connections/paper", {
+      name: "Najma Tailoring Est.",
+      business: "Najma Tailoring Est.",
+      title: "Owner",
+      whatsapp: "+971 52 118 6644",
+      website: "https://najmatailoring.ae",
+      instagram: "@najma.tailoring",
+      address: "Karama, Dubai",
+      other: "خياطة النجمة",
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.json.entry.paper).toMatchObject({ whatsapp: "+971 52 118 6644", instagram: "@najma.tailoring", other: "خياطة النجمة" });
+  });
+
+  it("reads card photos only for signed-in people and only as images", async () => {
+    const anon = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: new Uint8Array(10) });
+    expect(anon.status).toBe(401);
+    const wrong = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "text/plain", Cookie: visitor.cookie }, body: "hi" });
+    expect(wrong.status).toBe(415);
+    const empty = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg", Cookie: visitor.cookie }, body: new Uint8Array(0) });
+    expect(empty.status).toBe(400);
+    // Locally there is no AI model, so the app is told to fall back to reading on the phone.
+    const r = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg", Cookie: visitor.cookie }, body: new Uint8Array(100).fill(7) });
+    expect([200, 503]).toContain(r.status);
+  });
+
   it("serves a public web card that hides approval-only fields", async () => {
     const html = await fetch(`${BASE}/u/friend_${uniq}`).then((r) => r.text());
     expect(html).toContain("Kenji Sato");
