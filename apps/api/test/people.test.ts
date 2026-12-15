@@ -78,3 +78,16 @@ describe("finding people and public posts", () => {
     expect(act3.json.items.filter((x: any) => x.kind === "card_shared").length).toBe(1);
   });
 });
+
+describe("events", () => {
+  test("lists the checked events, on now first and ended last", async () => {
+    const r = await new Client().call("GET", "/api/events");
+    expect(r.status).toBe(200);
+    const names = r.json.events.map((e: any) => e.name);
+    for (const n of ["GITEX Global", "Dubai Shopping Festival", "Madinat Jumeirah Festive Market", "Winter City", "Winter District"]) expect(names).toContain(n);
+    const ranks = r.json.events.map((e: any) => (e.live ? 0 : e.ended ? 2 : 1));
+    expect([...ranks].sort()).toEqual(ranks);
+    const g = await new Client().call("GET", "/api/events/gitex");
+    expect(g.json.event.place).toContain("Expo City");
+  });
+});

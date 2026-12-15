@@ -19,6 +19,7 @@ export interface EventInfo {
   about?: string;
   sellers: number;
   live?: boolean;
+  ended?: boolean;
 }
 export { BusinessRow };
 export const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
@@ -76,7 +77,7 @@ export default function Explore() {
                   <Icon name="calendar" />
                   <b className="mt-1 text-base text-ink">{e.name}</b>
                   {(e.dates || e.place) && <span className="text-sm">{[e.dates, e.place].filter(Boolean).join(" · ")}</span>}
-                  <span className="text-xs font-semibold">{e.live ? "On now · " : ""}{e.sellers ? `${e.sellers} on LetsCatchup` : "Businesses joining"}</span>
+                  <span className="text-xs font-semibold">{[e.live ? "On now" : e.ended ? "Ended" : "", e.sellers ? `${e.sellers} on LetsCatchup` : e.ended ? "" : "Businesses joining"].filter(Boolean).join(" · ")}</span>
                 </Link>
               </li>
             ))}

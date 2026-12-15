@@ -21,6 +21,52 @@ export const EVENTS: { slug: string; name: string; dates?: string; place?: strin
     place: "Liwa, Al Dhafra, Abu Dhabi",
     about: "Local makers, food and crafts at the Liwa date and heritage festival.",
   },
+  // Dates and places below were checked on 15 Dec 2026 against the organiser's site or a news listing.
+  {
+    slug: "dsf",
+    name: "Dubai Shopping Festival",
+    dates: "4 December 2026 to 17 January 2027",
+    place: "Malls, markets and venues across Dubai",
+    about: "The 32nd Dubai Shopping Festival: deals, markets, shows and drone displays across the city.",
+    start: "2026-12-04",
+    end: "2027-01-17",
+  },
+  {
+    slug: "madinat-festive-market",
+    name: "Madinat Jumeirah Festive Market",
+    dates: "4 to 27 December 2026",
+    place: "Fort Island, Madinat Jumeirah, Dubai",
+    about: "A Christmas market with food stalls, gifts and a giant festive tree.",
+    start: "2026-12-04",
+    end: "2026-12-27",
+  },
+  {
+    slug: "winter-city",
+    name: "Winter City",
+    dates: "11 to 31 December 2026",
+    place: "Al Wasl Plaza, Expo City Dubai",
+    about: "Expo City's winter festival, this year with Disney themed experiences.",
+    start: "2026-12-11",
+    end: "2026-12-31",
+  },
+  {
+    slug: "winter-district",
+    name: "Winter District",
+    dates: "12 to 27 December 2026",
+    place: "Jumeirah Emirates Towers, next to the Museum of the Future, Dubai",
+    about: "A festive market in the city centre.",
+    start: "2026-12-12",
+    end: "2026-12-27",
+  },
+  {
+    slug: "gitex",
+    name: "GITEX Global",
+    dates: "8 to 11 December 2026",
+    place: "Dubai Exhibition Centre, Expo City Dubai",
+    about: "The world's big tech and startup show, held at Expo City Dubai for the first time this year.",
+    start: "2026-12-08",
+    end: "2026-12-11",
+  },
 ];
 
 interface CatalogRow {
@@ -40,11 +86,16 @@ const toItem = (r: CatalogRow) => ({
 });
 
 /** An event is on when today falls between its start and end dates (YYYY-MM-DD, inclusive). */
+const gulfDay = (at: number) => new Date(at + 4 * 3600_000).toISOString().slice(0, 10); // Gulf time, where the first events are
+
 export function eventLive(e: { start?: string; end?: string }, at = Date.now()) {
   if (!e.start || !e.end) return false;
-  const day = new Date(at + 4 * 3600_000).toISOString().slice(0, 10); // Gulf time, where the first events are
+  const day = gulfDay(at);
   return e.start <= day && day <= e.end;
 }
+
+/** An event whose last day has passed. It stays listed so its sellers can still be found. */
+export const eventEnded = (e: { end?: string }, at = Date.now()) => !!e.end && e.end < gulfDay(at);
 
 /** The viewer's acting profile, when signed in and the header names one of theirs. */
 async function viewerProfileId(c: Context<AppEnv>) {
@@ -188,7 +239,11 @@ export const directory = new Hono<AppEnv>()
     const known = new Map(EVENTS.map((e) => [e.name.toLowerCase(), e]));
     const out = results.map((r) => ({ ...known.get(r.name.toLowerCase()), name: r.name, sellers: r.sellers }));
     for (const e of EVENTS) if (!out.some((o) => o.name.toLowerCase() === e.name.toLowerCase())) out.push({ ...e, sellers: 0 });
-    return c.json({ events: out.map((e) => ({ ...e, live: eventLive(e) })) });
+    // On now first, then coming up, then ended.
+    const rank = (e: { start?: string; end?: string }) => (eventLive(e) ? 0 : eventEnded(e) ? 2 : 1);
+    const events = out.map((e) => ({ ...e, live: eventLive(e), ended: eventEnded(e) }));
+    events.sort((a, b) => rank(a) - rank(b));
+    return c.json({ events });
   })
   .get("/events/:name", async (c) => {
     const name = decodeURIComponent(c.req.param("name")).trim();
