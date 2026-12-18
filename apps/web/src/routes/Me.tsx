@@ -125,7 +125,7 @@ export default function Me() {
         {isBiz && <Row to="/me/shared" icon="note" label="Shared with you" hint="Visitor moments waiting for your yes" />}
         <Row to="/me/privacy" icon="lock" label="Privacy" hint="Who sees your phone, email and more" />
         {isBiz && <Row to="/me/menu" icon="tag" label="Menu and products" hint="Shown on your page" />}
-        <Row to="/me/card" state={{ from: "me" }} icon="edit" label="Card design" hint={isBiz ? "Logo, cover photo and colours" : undefined} />
+        <Row to="/me/card" state={{ from: "me" }} icon="edit" label="Card design" hint={isBiz ? "Logo, cover photo, colours or your own design" : undefined} />
         <Row to="/me/print" icon="doc" label="Print my card" hint="Ready to print, QR on the back" />
         <Row to="/me/settings" icon="settings" label="Account" hint="Blocked people, your data, delete account" />
       </nav>
