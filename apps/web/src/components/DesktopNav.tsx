@@ -79,9 +79,14 @@ function SideMenu() {
           {profile.kind === "personal" ? "Share an experience" : "New post"}
         </Link>
       ) : (
-        <Link to={`/signin?next=${encodeURIComponent(loc.pathname)}`} className="btn-primary mt-4 w-full">
-          Sign in
-        </Link>
+        <div className="mt-4 flex flex-col gap-2">
+          <Link to={`/signin?next=${encodeURIComponent(loc.pathname)}`} className="btn-primary w-full">
+            Sign in
+          </Link>
+          <Link to={`/signin?new=1&next=${encodeURIComponent(loc.pathname)}`} className="btn-secondary w-full">
+            Create account
+          </Link>
+        </div>
       )}
 
       <div className="mt-auto flex flex-col gap-3">

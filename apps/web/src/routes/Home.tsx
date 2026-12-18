@@ -37,9 +37,14 @@ function VisitorHome() {
         wideHidden
         title={<Logo />}
         right={
-          <Link to="/signin?next=/home" className="px-3 text-sm font-semibold text-brand">
-            Sign in
-          </Link>
+          <span className="flex items-center">
+            <Link to="/signin?next=/home" className="px-3 text-sm font-semibold text-brand">
+              Sign in
+            </Link>
+            <Link to="/signin?new=1&next=/home" className="btn-primary me-2 h-9 px-3.5 text-sm">
+              Create account
+            </Link>
+          </span>
         }
       />
       <WideHeading title="Welcome to LetsCatchup" sub="Meet anyone. Catch up anytime." />

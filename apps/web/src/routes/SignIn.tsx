@@ -7,8 +7,31 @@ import { api } from "../lib/api";
 import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
 
-/** Email, then the 6-digit code. Used by the sign-in page and by the sign-in sheet. */
-export function SignInForm({ title, sub, onDone, onBackToStart }: { title: ReactNode; sub?: ReactNode; onDone: () => void | Promise<void>; onBackToStart?: () => void }) {
+/**
+ * Email, then the 6-digit code. Used by the sign-in page and by the sign-in sheet.
+ * The same email and code create an account for a new address, so "Create an account"
+ * only changes the wording; whoever is new sets up their profile right after the code.
+ */
+export function SignInForm({
+  title,
+  sub,
+  newTitle,
+  newSub,
+  startNew = false,
+  onDone,
+  onBackToStart,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  /** With these, the form offers "New to LetsCatchup? Create an account" and back. */
+  newTitle?: ReactNode;
+  newSub?: ReactNode;
+  startNew?: boolean;
+  onDone: () => void | Promise<void>;
+  onBackToStart?: () => void;
+}) {
+  const { t, dir } = useLang();
+  const [isNew, setIsNew] = useState(startNew && !!newTitle);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -59,8 +82,8 @@ export function SignInForm({ title, sub, onDone, onBackToStart }: { title: React
     <form onSubmit={submit} className="flex flex-col gap-4">
       {step === "email" ? (
         <>
-          <h1 className="text-[26px] font-bold leading-8">{title}</h1>
-          {sub && <p className="-mt-2 text-sm text-muted">{sub}</p>}
+          <h1 className="text-[26px] font-bold leading-8">{isNew ? newTitle : title}</h1>
+          {(isNew ? newSub : sub) && <p className="-mt-2 text-sm text-muted">{isNew ? newSub : sub}</p>}
           <label>
             <span className="label">Email</span>
             <input className="field" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -69,6 +92,21 @@ export function SignInForm({ title, sub, onDone, onBackToStart }: { title: React
           <button className="btn-primary w-full" disabled={busy || !email}>
             {request.isPending ? "Sending…" : "Send code"}
           </button>
+          {newTitle && (
+            <p dir={dir} className="text-center text-sm text-muted">
+              {isNew ? t("signin.haveAsk") : t("signin.newAsk")}{" "}
+              <button
+                type="button"
+                className="font-semibold text-brand underline-offset-2 hover:underline"
+                onClick={() => {
+                  request.reset();
+                  setIsNew(!isNew);
+                }}
+              >
+                {isNew ? t("signin.haveLink") : t("signin.newLink")}
+              </button>
+            </p>
+          )}
           {onBackToStart && (
             <button type="button" className="btn text-muted" onClick={onBackToStart}>
               Not now
@@ -131,6 +169,7 @@ export default function SignIn() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const next = params.get("next") ?? "/home";
+  const startNew = params.get("new") === "1";
   const { t, dir } = useLang();
   return (
     <div className={`mx-auto min-h-full max-w-[480px] ${INTRO_COLUMN}`}>
@@ -139,6 +178,9 @@ export default function SignIn() {
         <SignInForm
           title={<span dir={dir}>{t("signin.title")}</span>}
           sub={<span dir={dir}>{t("signin.sub")}</span>}
+          newTitle={<span dir={dir}>{t("signin.newTitle")}</span>}
+          newSub={<span dir={dir}>{t("signin.newSub")}</span>}
+          startNew={startNew}
           onDone={() => nav(/^\/(?!\/)/.test(next) ? next : "/home", { replace: true })}
         />
       </div>

@@ -78,7 +78,7 @@ function SignInSheet({ label, needProfile, onClose, onDone }: { label: string; n
         {needName ? (
           <NameStep onDone={onDone} />
         ) : (
-          <SignInForm title={`Sign in to ${label}`} sub={t("signin.sub")} onDone={afterSignIn} />
+          <SignInForm title={`Sign in to ${label}`} sub={t("signin.sub")} newTitle={`Create an account to ${label}`} newSub={t("signin.newSub")} onDone={afterSignIn} />
         )}
       </div>
     </Sheet>
