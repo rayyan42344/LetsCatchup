@@ -8,7 +8,9 @@ import { PostGrid } from "../components/PostGrid";
 import { ScrollRow } from "../components/ScrollRow";
 import { Avatar, Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
+import { eventDay, eventShortDates, eventStatus, pickEvents, type EventStatus } from "../lib/events";
 import { useSession } from "../lib/session";
+import { useWide } from "../lib/wide";
 
 const TOPICS = ["Food", "Crafts", "Fashion", "Beauty", "Services", "Retail"];
 
@@ -21,6 +23,8 @@ export interface EventInfo {
   sellers: number;
   live?: boolean;
   ended?: boolean;
+  start?: string;
+  end?: string;
 }
 export { BusinessRow };
 export const eventPath = (e: Pick<EventInfo, "slug" | "name">) => `/events/${encodeURIComponent(e.slug ?? e.name)}`;
@@ -31,6 +35,8 @@ export default function Explore() {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const [allNew, setAllNew] = useState(false);
+  const [allEvents, setAllEvents] = useState(false);
+  const wide = useWide();
   const query = useDeferredValue(q.trim());
   const res = useQuery({
     queryKey: ["search", query, category],
@@ -81,7 +87,11 @@ export default function Explore() {
         </ScrollRow>
       </div>
 
-      {browsing && (events.data?.events.length ?? 0) > 0 && (
+      {browsing && wide && (events.data?.events.length ?? 0) > 0 && (
+        <EventsWide all={events.data!.events} expanded={allEvents} onToggle={() => setAllEvents((v) => !v)} />
+      )}
+
+      {browsing && !wide && (events.data?.events.length ?? 0) > 0 && (
         <section aria-labelledby="ev-h" className="pt-2">
           <h2 id="ev-h" className="px-4 pb-2 text-sm font-semibold text-muted">
             Events
@@ -104,7 +114,7 @@ export default function Explore() {
       {browsing ? (
         <>
           <div className="flex items-center justify-between px-4 pb-1 pt-4">
-            <h2 className="text-sm font-semibold text-muted">New on LetsCatchup</h2>
+            <h2 className={`text-sm font-semibold text-muted ${LAPTOP_HEADING}`}>New on LetsCatchup</h2>
             {results.length > 0 && (
               <button className="flex items-center gap-0.5 text-sm font-semibold text-brand" aria-expanded={allNew} onClick={() => setAllNew((v) => !v)}>
                 {allNew ? "Show less" : "See all"}
@@ -173,10 +183,82 @@ export default function Explore() {
   );
 }
 
+/** Section titles read as headings on a laptop; phones keep the small grey label. */
+const LAPTOP_HEADING = "lg:text-[17px] lg:font-bold lg:text-ink";
+
+const BADGE: Record<EventStatus, { label: string; cls: string }> = {
+  live: { label: "On now", cls: "bg-moment-tint text-moment-ink" },
+  soon: { label: "Upcoming", cls: "bg-brand-tint text-brand-ink" },
+  ended: { label: "Ended", cls: "bg-fill text-muted" },
+};
+
+/** Laptop events: a few compact cards, on now and coming up first, the rest under See all. */
+function EventsWide({ all, expanded, onToggle }: { all: EventInfo[]; expanded: boolean; onToggle: () => void }) {
+  const shown = pickEvents(all, expanded);
+  const more = expanded || shown.length < all.length;
+  return (
+    <section aria-labelledby="ev-h" className="pt-3">
+      <div className="flex items-center justify-between px-4 pb-2">
+        <h2 id="ev-h" className={`text-sm font-semibold text-muted ${LAPTOP_HEADING}`}>
+          Events
+        </h2>
+        {more && (
+          <button className="flex items-center gap-0.5 text-sm font-semibold text-brand" aria-expanded={expanded} onClick={onToggle}>
+            {expanded ? "Show less" : `See all ${all.length}`}
+            <Icon name={expanded ? "down" : "right"} size={16} />
+          </button>
+        )}
+      </div>
+      <ul className="grid grid-cols-2 gap-3 px-4">
+        {shown.map((e) => (
+          <li key={e.name}>
+            <EventCard e={e} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function EventCard({ e }: { e: EventInfo }) {
+  const d = eventDay(e);
+  const status = eventStatus(e);
+  const where = [eventShortDates(e), e.place].filter(Boolean).join(" · ");
+  const sellers = e.sellers ? `${e.sellers} on LetsCatchup` : e.ended ? "" : "Businesses joining";
+  return (
+    <Link
+      to={eventPath(e)}
+      className={`flex h-full items-center gap-3 rounded-2xl border border-line bg-white p-3 transition-colors hover:border-muted/50 hover:bg-wash ${e.ended ? "opacity-60" : ""}`}
+    >
+      <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-moment-tint text-moment-ink" aria-hidden>
+        {d.month ? (
+          <>
+            <span className="text-[11px] font-semibold uppercase leading-none tracking-wide">{d.month}</span>
+            {d.day && <span className="mt-1 text-xl font-bold leading-none">{d.day}</span>}
+          </>
+        ) : (
+          <Icon name="calendar" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <b className="block truncate text-[15px] text-ink">{e.name}</b>
+        {where && <span className="block truncate text-[13px] text-muted">{where}</span>}
+        {(status || sellers) && (
+          <span className="mt-1 flex items-center gap-2 text-xs text-muted">
+            {status && <span className={`rounded-full px-2 py-0.5 font-semibold ${BADGE[status].cls}`}>{BADGE[status].label}</span>}
+            {sellers && <span className="truncate">{sellers}</span>}
+          </span>
+        )}
+      </span>
+      <Icon name="right" size={18} className="shrink-0 text-muted" />
+    </Link>
+  );
+}
+
 function ResultSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="pt-4">
-      <h2 className="px-4 pb-1 text-sm font-semibold text-muted">{title}</h2>
+      <h2 className={`px-4 pb-1 text-sm font-semibold text-muted ${LAPTOP_HEADING}`}>{title}</h2>
       {children}
     </section>
   );
@@ -187,7 +269,7 @@ function ProfileStrip({ list, onMore }: { list: PublicProfile[]; onMore: () => v
   return (
     <ScrollRow as="ul" className="scroll-row flex gap-3 px-4 pb-1 pt-1 lg:gap-5" aria-label="New on LetsCatchup">
       {list.map((p) => (
-        <li key={p.id} className="w-[76px] shrink-0">
+        <li key={p.id} className="w-[76px] shrink-0 lg:w-[92px]">
           <Link to={`/p/${p.username}`} className="flex flex-col items-center gap-1.5 text-center">
             <span className="rounded-full bg-gradient-to-tr from-brand to-moment p-[2.5px]">
               <span className="block rounded-full bg-white p-[2px]">
@@ -202,7 +284,7 @@ function ProfileStrip({ list, onMore }: { list: PublicProfile[]; onMore: () => v
           </Link>
         </li>
       ))}
-      <li className="w-[76px] shrink-0">
+      <li className="w-[76px] shrink-0 lg:w-[92px]">
         <button onClick={onMore} className="flex w-full flex-col items-center gap-1.5 text-center">
           <span className="grid size-[71px] place-items-center rounded-full bg-fill text-brand">
             <Icon name="right" size={26} />
@@ -231,7 +313,7 @@ function PublicPosts() {
   const q = useQuery({ queryKey: ["posts", "public"], queryFn: () => api<{ posts: Post[] }>("/posts/public") });
   return (
     <section aria-labelledby="pp-h" className="pt-4">
-      <h2 id="pp-h" className="px-4 pb-1 text-sm font-semibold text-muted">
+      <h2 id="pp-h" className={`px-4 pb-1 text-sm font-semibold text-muted ${LAPTOP_HEADING} lg:pb-2`}>
         Latest posts
       </h2>
       {q.isPending ? (

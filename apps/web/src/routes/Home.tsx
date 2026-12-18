@@ -32,7 +32,7 @@ export default function Home() {
 /** Looking around before signing up: what the app is for, and things to open straight away. */
 function VisitorHome() {
   return (
-    <div className="pb-6 lg:mx-auto lg:max-w-[600px] lg:pt-6">
+    <div className="pb-6 lg:mx-auto lg:max-w-[880px] lg:pt-6">
       <TopBar
         wideHidden
         title={<Logo />}
@@ -44,9 +44,11 @@ function VisitorHome() {
       />
       <WideHeading title="Welcome to LetsCatchup" sub="Meet anyone. Catch up anytime." />
       <StarterStrip />
-      <LiveEvent />
-      <MetSomeone />
-      <Loved />
+      <div className="lg:mx-4 lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-3">
+        <LiveEvent paired />
+        <MetSomeone />
+      </div>
+      <Loved twoColumns />
     </div>
   );
 }
@@ -82,13 +84,13 @@ function StarterStrip() {
   );
 }
 
-/** Shown only while an event is on. */
-function LiveEvent() {
+/** Shown only while an event is on. paired: shares a row with the scan banner on a laptop, so it drops its own margins there. */
+function LiveEvent({ paired = false }: { paired?: boolean }) {
   const events = useQuery({ queryKey: ["events"], queryFn: () => api<{ events: EventInfo[] }>("/events"), staleTime: 300_000 });
   const e = events.data?.events.find((x) => x.live);
   if (!e) return null;
   return (
-    <Link to={eventPath(e)} className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-moment-tint p-4 text-moment-ink">
+    <Link to={eventPath(e)} className={`mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-moment-tint p-4 text-moment-ink ${paired ? "lg:m-0" : ""}`}>
       <Icon name="calendar" size={26} />
       <span className="flex-1">
         <b className="block">{e.name} is on now</b>
@@ -101,7 +103,7 @@ function LiveEvent() {
 
 function MetSomeone() {
   return (
-    <Link to="/scan" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white">
+    <Link to="/scan" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl bg-brand p-4 text-white lg:m-0">
       <Icon name="scan" size={28} />
       <span className="flex-1">
         <b className="block">Met someone? Scan them</b>
@@ -113,7 +115,8 @@ function MetSomeone() {
 }
 
 /** Ranked by good feelings from people who visited in person; newest pages until anyone has rated. */
-function Loved() {
+/** twoColumns: on a laptop the list fills two columns, for the wide visitor page. */
+function Loved({ twoColumns = false }: { twoColumns?: boolean }) {
   const { profile } = useSession();
   const loved = useQuery({ queryKey: ["loved"], queryFn: () => api<{ results: PublicProfile[]; ranked: boolean }>("/loved"), staleTime: 120_000 });
   const list = (loved.data?.results ?? []).filter((p) => p.id !== profile?.id).slice(0, 6);
@@ -128,7 +131,7 @@ function Loved() {
           Explore
         </Link>
       </div>
-      <ul className="mt-1">
+      <ul className={`mt-1 ${twoColumns ? "lg:grid lg:grid-cols-2 lg:gap-x-4" : ""}`}>
         {list.map((p) => (
           <li key={p.id}>
             <BusinessRow p={p} />
