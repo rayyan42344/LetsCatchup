@@ -1,6 +1,8 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
-import { AppShell } from "./components/AppShell";
+import { AppShell, useLaptopWidth } from "./components/AppShell";
+import { DesktopNav } from "./components/DesktopNav";
+import { WideIntro } from "./components/WideIntro";
 import { RouteError } from "./components/RouteError";
 import { Spinner } from "./components/ui";
 import { useSession } from "./lib/session";
@@ -65,10 +67,15 @@ function Start() {
   return <Navigate to={profile ? "/home" : "/onboarding"} replace />;
 }
 
+/** A screen of its own without the phone's bottom tabs. On a laptop it keeps the side menu. */
 function Page() {
+  const width = useLaptopWidth();
   return (
-    <div className="mx-auto min-h-dvh max-w-[480px] bg-white">
-      <Outlet />
+    <div className="mx-auto min-h-dvh max-w-[480px] bg-white lg:max-w-none lg:ps-[244px]">
+      <DesktopNav />
+      <div className={`lg:mx-auto lg:px-4 ${width}`}>
+        <Outlet />
+      </div>
     </div>
   );
 }
@@ -79,26 +86,26 @@ function Open({ children }: { children?: ReactNode }) {
 }
 
 const routes = [
-  { path: "/", element: <Start /> },
-  { path: "/signin", element: <SignIn /> },
+  { path: "/", element: <><WideIntro /><Start /></> },
+  { path: "/signin", element: <><WideIntro /><SignIn /></> },
   { path: "/legal/privacy", element: <Open><PrivacyPolicy /></Open> },
   { path: "/legal/terms", element: <Open><Terms /></Open> },
   // A new business can fill in its page first and sign in at the end to save it.
-  { path: "/onboarding", element: <Open><Onboarding /></Open> },
+  { path: "/onboarding", element: <><WideIntro /><Open><Onboarding /></Open></> },
   { path: "/scan", element: <Open><Scan /></Open> },
   {
     element: <AppShell />,
     children: [
-      { path: "/home", element: <Home /> },
-      { path: "/explore", element: <Explore /> },
+      { path: "/home", element: <Home />, handle: { width: "wide" } },
+      { path: "/explore", element: <Explore />, handle: { width: "wide" } },
       { path: "/events/:name", element: <EventPage /> },
-      { path: "/p/:username", element: <PublicProfile /> },
+      { path: "/p/:username", element: <PublicProfile />, handle: { width: "profile" } },
       {
         element: <Guard />,
         children: [
           { path: "/wallet", element: <Wallet /> },
           { path: "/wallet/:id", element: <Contact /> },
-          { path: "/me", element: <Me /> },
+          { path: "/me", element: <Me />, handle: { width: "profile" } },
           { path: "/requests", element: <Requests /> },
           { path: "/activity", element: <Activity /> },
           { path: "/orders", element: <Orders /> },
@@ -114,10 +121,10 @@ const routes = [
     element: <Guard />,
     children: [
       { path: "/me/qr", element: <MyQR /> },
-      { path: "/me/follows", element: <Follows /> },
       {
         element: <Page />,
         children: [
+          { path: "/me/follows", element: <Follows /> },
           { path: "/saved/:id", element: <Saved /> },
           { path: "/moment/:id", element: <MomentNew /> },
           { path: "/paper", element: <Paper /> },

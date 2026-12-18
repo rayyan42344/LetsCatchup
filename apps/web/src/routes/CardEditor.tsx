@@ -2,11 +2,12 @@ import { CARD_COLORS as COLOR_KEYS, type CardColor, type OwnProfile } from "@lcu
 import type { ProfileUpdate } from "@lcu/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { PagePhotos } from "../components/PhotoPicker";
 import { BusinessCard, CARD_COLORS, ErrorNote, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
 import { withScheme } from "../lib/format";
+import { cardEditorExit } from "../lib/layout";
 import { useSession } from "../lib/session";
 
 type Field = { key: keyof ProfileUpdate & keyof OwnProfile; label: string; ph: string; type?: string; ac?: string; mode?: "url"; biz?: boolean; area?: boolean };
@@ -31,7 +32,9 @@ const FIELDS: Field[] = [
 export default function CardEditor() {
   const { profile, refresh } = useSession();
   const nav = useNavigate();
+  const loc = useLocation();
   const qc = useQueryClient();
+  const leave = () => (cardEditorExit(loc.state) === "back" ? nav(-1) : nav("/me", { replace: true }));
   const isBiz = profile?.kind !== "personal";
   const [form, setForm] = useState<Record<string, string>>(() =>
     Object.fromEntries(FIELDS.map((f) => [f.key, String((profile as unknown as Record<string, unknown>)?.[f.key] ?? "")])),
@@ -47,7 +50,7 @@ export default function CardEditor() {
       await refresh();
       qc.invalidateQueries({ queryKey: ["page"] });
       toast("Card updated");
-      nav(-1);
+      leave();
     },
   });
   if (!profile) return null;
@@ -58,10 +61,7 @@ export default function CardEditor() {
 
   return (
     <form onSubmit={submit} className="flex min-h-full flex-col">
-      <TopBar
-        title="Edit card"
-        back
-      />
+      <TopBar title="Edit card" back onBack={leave} />
       <div className="px-4 pb-3 pt-1">
         <BusinessCard
           profile={{

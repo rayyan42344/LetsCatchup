@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { Icon, type IconName } from "../components/Icon";
 import { useLang, type Lang, type TKey } from "../lib/i18n";
 import { prefs, usePrefs } from "../lib/prefs";
+import { INTRO_COLUMN } from "../components/WideIntro";
 
 type Stage = "lang" | "welcome" | "intro" | "role";
 
@@ -17,7 +18,7 @@ export default function Welcome() {
   const nav = useNavigate();
 
   return (
-    <div dir={dir} lang={lang} className="safe-top safe-bottom mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white px-6 pb-8 pt-3">
+    <div dir={dir} lang={lang} className={`safe-top safe-bottom mx-auto flex min-h-dvh max-w-[480px] flex-col bg-white px-6 pb-8 pt-3 ${INTRO_COLUMN}`}>
       {stage === "lang" && <LanguageStep onDone={() => setStage("welcome")} />}
       {stage === "welcome" && <WelcomeStep onStart={() => setStage(p.introSeen ? "role" : "intro")} onHave={() => nav("/signin?next=/home")} />}
       {stage === "intro" && (

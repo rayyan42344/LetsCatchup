@@ -1,4 +1,5 @@
 import type { OwnProfile, ProfileKind } from "@lcu/shared";
+import { INTRO_COLUMN } from "../components/WideIntro";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
@@ -110,7 +111,7 @@ export default function Onboarding() {
 
   if (step === 3 && created) {
     return (
-      <div className="mx-auto flex min-h-full max-w-[480px] flex-col">
+      <div className={`mx-auto flex min-h-full max-w-[480px] flex-col ${INTRO_COLUMN}`}>
         <div className="safe-top flex h-14 items-center px-2">
           <span className="size-11" />
           <Progress step={3} />
@@ -164,7 +165,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-[480px] flex-col">
+    <div className={`mx-auto flex min-h-full max-w-[480px] flex-col ${INTRO_COLUMN}`}>
       <div className="safe-top flex h-14 items-center gap-2 px-2">
         {step === 2 && !presetOk ? (
           <button className="icon-btn" aria-label="Back" onClick={() => setStep(1)}>

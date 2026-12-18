@@ -18,7 +18,7 @@ export function PostGrid({ posts, showAudience, param = "post" }: { posts: Post[
   const index = open ? posts.findIndex((p) => p.id === open) : -1;
   return (
     <>
-      <ul className="grid grid-cols-3 gap-0.5" aria-label="Posts">
+      <ul className="grid grid-cols-3 gap-0.5 lg:gap-1" aria-label="Posts">
         {posts.map((p) => {
           const photo = p.photoKey ?? p.item?.photoKey;
           return (
@@ -66,7 +66,8 @@ function PostViewer({ posts, start }: { posts: Post[]; start: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div ref={box} role="dialog" aria-modal="true" aria-label="Posts" className="fixed inset-0 z-40 mx-auto max-w-[480px] overflow-y-auto overscroll-contain bg-white pb-[calc(16px+env(safe-area-inset-bottom))]">
+    <div role="dialog" aria-modal="true" aria-label="Posts" className="fixed inset-0 z-40 lg:bg-black/60 lg:px-6 lg:py-6" onClick={(e) => e.target === e.currentTarget && nav(-1)}>
+    <div ref={box} className="relative mx-auto h-full max-w-[480px] overflow-y-auto overscroll-contain bg-white pb-[calc(16px+env(safe-area-inset-bottom))] lg:max-w-[560px] lg:rounded-2xl">
       <header className="safe-top sticky top-0 z-10 border-b-[0.5px] border-line bg-white">
         <div className="flex h-14 items-center gap-1 px-2">
           <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}>
@@ -80,6 +81,7 @@ function PostViewer({ posts, start }: { posts: Post[]; start: number }) {
           <PostCard post={p} />
         </div>
       ))}
+    </div>
     </div>
   );
 }

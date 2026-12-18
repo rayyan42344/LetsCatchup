@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { WalletRow } from "../components/contact";
+import { ScrollRow } from "../components/ScrollRow";
 import { Icon } from "../components/Icon";
 import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
@@ -59,7 +60,7 @@ export default function Wallet() {
             className="h-10 flex-1 bg-transparent focus:outline-none"
           />
         </label>
-        <div role="tablist" aria-label="Filter" className="-mx-4 flex gap-2 scroll-row px-4">
+        <ScrollRow role="tablist" aria-label="Filter" className="-mx-4 flex gap-2 scroll-row px-4 lg:mx-0 lg:flex-wrap lg:px-0">
           {FILTERS.map(([key, label]) => (
             <button
               key={key}
@@ -71,7 +72,7 @@ export default function Wallet() {
               {label}
             </button>
           ))}
-        </div>
+        </ScrollRow>
       </div>
 
       {pending > 0 && (

@@ -142,7 +142,7 @@ export default function Scan() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-black text-white" key={scanKey}>
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-black text-white lg:max-w-none lg:px-[calc(50%-240px)]" key={scanKey}>
       <div className="relative flex-1 overflow-hidden">
         {mode === "qr" ? (
           <video ref={videoRef} className="absolute inset-0 size-full object-cover" playsInline muted aria-label="Camera view" />

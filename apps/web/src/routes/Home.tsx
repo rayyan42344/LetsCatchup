@@ -5,12 +5,14 @@ import { momentSummary, ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
 import { PostCard } from "../components/PostCard";
 import { QrImage } from "../components/QrImage";
+import { ScrollRow } from "../components/ScrollRow";
 import { Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { timeAgo } from "../lib/format";
 import { prefs, usePrefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 import { useUnread } from "../lib/unread";
+import { useWide } from "../lib/wide";
 import { BusinessRow, eventPath, type EventInfo } from "./Explore";
 
 function Logo() {
@@ -30,8 +32,9 @@ export default function Home() {
 /** Looking around before signing up: what the app is for, and things to open straight away. */
 function VisitorHome() {
   return (
-    <div className="pb-6">
+    <div className="pb-6 lg:mx-auto lg:max-w-[600px] lg:pt-6">
       <TopBar
+        wideHidden
         title={<Logo />}
         right={
           <Link to="/signin?next=/home" className="px-3 text-sm font-semibold text-brand">
@@ -39,6 +42,7 @@ function VisitorHome() {
           </Link>
         }
       />
+      <WideHeading title="Welcome to LetsCatchup" sub="Meet anyone. Catch up anytime." />
       <StarterStrip />
       <LiveEvent />
       <MetSomeone />
@@ -226,6 +230,7 @@ function MemberHome() {
   return (
     <div className="pb-6">
       <TopBar
+        wideHidden
         title={<Logo />}
         right={
           <>
@@ -242,6 +247,12 @@ function MemberHome() {
         }
       />
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,560px)_300px] lg:justify-center lg:gap-12 lg:pt-6">
+      <div className="min-w-0">
+      <WideHeading
+        title={profile?.kind === "personal" ? `Hi, ${profile.name.split(" ")[0]}` : (profile?.name ?? "Home")}
+        sub={profile?.kind === "personal" ? "Here's what's new with people and places you know." : "Your page, your QR and what's new with people you know."}
+      />
       {profile?.kind === "personal" ? (
         <>
           <StarterStrip />
@@ -271,6 +282,7 @@ function MemberHome() {
         </>
       )}
 
+      <div className="lg:hidden">
       {follow.length > 0 && (
         <section className="mt-6" aria-labelledby="fu-h">
           <div className="flex items-center justify-between px-4">
@@ -281,7 +293,7 @@ function MemberHome() {
               See all
             </Link>
           </div>
-          <ul className="scroll-row mt-2 flex gap-3 px-4 pb-1">
+          <ScrollRow as="ul" className="scroll-row mt-2 flex gap-3 px-4 pb-1">
             {follow.slice(0, 8).map((e) => (
               <li key={e.id} className="w-60 shrink-0">
                 <Link to={`/wallet/${e.id}`} className="flex h-full flex-col gap-2 rounded-2xl border border-line p-3">
@@ -293,7 +305,7 @@ function MemberHome() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </ScrollRow>
         </section>
       )}
 
@@ -311,7 +323,7 @@ function MemberHome() {
         {entries.length === 0 ? (
           <p className="px-4 pt-1 text-sm text-muted">People and businesses you save show up here, with your moments.</p>
         ) : (
-          <ul className="scroll-row mt-2 flex gap-4 px-4 pb-1">
+          <ScrollRow as="ul" className="scroll-row mt-2 flex gap-4 px-4 pb-1">
             {entries.slice(0, 12).map((e) => (
               <li key={e.id} className="w-[72px] shrink-0">
                 <Link to={`/wallet/${e.id}`} className="flex flex-col items-center gap-1 text-center">
@@ -321,9 +333,10 @@ function MemberHome() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </ScrollRow>
         )}
       </section>
+      </div>
 
       <section className="mt-6" aria-labelledby="feed-h">
         <h2 id="feed-h" className="px-4 text-lg font-bold">
@@ -347,8 +360,90 @@ function MemberHome() {
         )}
       </section>
 
-      <Loved />
+      <div className="lg:hidden">
+        <Loved />
+      </div>
+      </div>
+      <Rail follow={follow} entries={entries} />
+      </div>
     </div>
+  );
+}
+
+/** A page heading on a laptop, where the top bar gives way to the side menu. */
+function WideHeading({ title, sub }: { title: string; sub: string }) {
+  const wide = useWide();
+  if (!wide) return null;
+  return (
+    <div className="px-4 pb-3">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      <p className="text-sm text-muted">{sub}</p>
+    </div>
+  );
+}
+
+/** The right-hand column on a laptop: who to follow up, who you saved lately, and pages people love. */
+function Rail({ follow, entries }: { follow: WalletEntry[]; entries: WalletEntry[] }) {
+  const wide = useWide();
+  if (!wide) return null;
+  return (
+    <aside aria-label="Your network" className="flex flex-col gap-7 pt-1">
+      <section aria-labelledby="rail-recent-h">
+        <div className="flex items-center justify-between px-1">
+          <h2 id="rail-recent-h" className="font-bold">
+            Recently saved
+          </h2>
+          {entries.length > 0 && (
+            <Link to="/wallet" className="text-sm font-semibold text-brand">
+              See all
+            </Link>
+          )}
+        </div>
+        {entries.length === 0 ? (
+          <p className="px-1 pt-1 text-sm text-muted">People and businesses you save show up here, with your moments.</p>
+        ) : (
+          <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-4">
+            {entries.slice(0, 8).map((e) => (
+              <li key={e.id}>
+                <Link to={`/wallet/${e.id}`} className="flex flex-col items-center gap-1 rounded-xl text-center hover:bg-wash">
+                  <ProfileAvatar profile={e.profile} name={displayName(e)} size={56} />
+                  <span className="w-full truncate text-xs">{displayName(e)}</span>
+                  <span className="text-[11px] text-muted">{timeAgo(e.metAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {follow.length > 0 && (
+        <section aria-labelledby="rail-fu-h">
+          <div className="flex items-center justify-between px-1">
+            <h2 id="rail-fu-h" className="font-bold">
+              To follow up
+            </h2>
+            <Link to="/wallet?filter=followup" className="text-sm font-semibold text-brand">
+              See all
+            </Link>
+          </div>
+          <ul className="mt-2 flex flex-col gap-2">
+            {follow.slice(0, 4).map((e) => (
+              <li key={e.id}>
+                <Link to={`/wallet/${e.id}`} className="flex flex-col gap-2 rounded-2xl border border-line p-3 hover:bg-wash">
+                  <div className="flex items-center gap-2.5">
+                    <ProfileAvatar profile={e.profile} name={displayName(e)} size={36} />
+                    <span className="truncate font-semibold">{displayName(e)}</span>
+                  </div>
+                  {e.lastMoment && <p className="line-clamp-2 rounded-lg bg-moment-tint px-2.5 py-1.5 text-[13px] text-moment-ink">{momentSummary(e.lastMoment)}</p>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className="-mx-4 -mt-6">
+        <Loved />
+      </div>
+    </aside>
   );
 }
 

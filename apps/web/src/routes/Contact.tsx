@@ -168,8 +168,8 @@ export default function Contact() {
       </section>
 
       {visFor && (
-        <div role="dialog" aria-modal="true" aria-labelledby="vis-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setVisFor(null)}>
-          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="vis-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setVisFor(null)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
             <h2 id="vis-h" className="pb-2 text-center font-bold">
               Who can see this moment
@@ -198,8 +198,8 @@ export default function Contact() {
         </div>
       )}
       {menu && (
-        <div role="dialog" aria-modal="true" aria-label="More options" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setMenu(false)}>
-          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label="More options" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setMenu(false)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
             {p && p.kind !== "personal" && (
               <Link to={`/p/${p.username}`} className="flex min-h-[52px] items-center gap-3.5 text-base">
@@ -224,8 +224,8 @@ export default function Contact() {
         </div>
       )}
       {confirm && (
-        <div role="dialog" aria-modal="true" aria-labelledby="rm-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setConfirm(false)}>
-          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white p-5" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="rm-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setConfirm(false)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white p-5 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <h2 id="rm-h" className="text-lg font-bold">
               Remove {name}?
             </h2>

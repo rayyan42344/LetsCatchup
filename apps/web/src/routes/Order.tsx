@@ -210,7 +210,7 @@ export function OrderNew() {
         <p className="text-xs text-muted">Nothing is paid here. {p.name} replies with the total, any delivery fee and how to pay.</p>
         <ErrorNote error={send.error} />
       </div>
-      <div className="safe-bottom fixed inset-x-0 bottom-0 mx-auto max-w-[480px] border-t border-line bg-white p-3">
+      <div className="safe-bottom fixed inset-x-0 bottom-0 mx-auto max-w-[480px] border-t border-line bg-white p-3 lg:start-[244px] lg:max-w-[648px]">
         <button className="btn-primary h-12 w-full" disabled={!ready}>
           {send.isPending ? "Sending…" : `Send order${chosen?.price !== undefined ? ` · ${money(chosen.price * quantity, chosen.currency)}` : ""}`}
         </button>

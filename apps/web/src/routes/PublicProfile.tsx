@@ -117,18 +117,24 @@ export default function PublicProfile() {
         }
       />
 
+      {isBiz && (
+        <div className="relative lg:mx-4">
+          {p.coverKey ? (
+            <img src={mediaUrl(p.coverKey)} alt="" className="aspect-[16/7] w-full bg-fill object-cover lg:aspect-[16/5] lg:rounded-2xl" />
+          ) : (
+            <div className="aspect-[16/7] w-full lg:aspect-[16/5] lg:rounded-2xl" style={{ background: color.bg }} aria-hidden />
+          )}
+          <div className="absolute -bottom-9 left-4 rounded-[24px] border-4 border-white bg-white lg:left-6">
+            <ProfileAvatar profile={p} name={p.name} size={76} />
+          </div>
+        </div>
+      )}
+
+      {/* On a laptop: the page's details on the left, its card, posts and tabs on the right. */}
+      <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="min-w-0">
       {isBiz ? (
         <>
-          <div className="relative">
-            {p.coverKey ? (
-              <img src={mediaUrl(p.coverKey)} alt="" className="aspect-[16/7] w-full bg-fill object-cover" />
-            ) : (
-              <div className="aspect-[16/7] w-full" style={{ background: color.bg }} aria-hidden />
-            )}
-            <div className="absolute -bottom-9 left-4 rounded-[24px] border-4 border-white bg-white">
-              <ProfileAvatar profile={p} name={p.name} size={76} />
-            </div>
-          </div>
           <div className="flex flex-col gap-1 px-4 pt-11">
             <h1 className="flex items-center gap-1.5 text-xl font-bold">
               {p.name}
@@ -285,10 +291,15 @@ export default function PublicProfile() {
           <FeelingSlider name={p.name} value={myFeeling} onSave={(v) => feel.mutate(v)} saving={feel.isPending} />
         </div>
       )}
+      </div>
+
+      <div className="min-w-0 lg:pt-2">
 
       {!isBiz && (
         <div className="mt-5 px-4">
-          <BusinessCard profile={{ ...p, ...p.contact }} />
+          <div className="lg:max-w-[440px]">
+            <BusinessCard profile={{ ...p, ...p.contact }} />
+          </div>
           {p.hiddenFields.length > 0 && !self && (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
               <Icon name="lock" size={14} />
@@ -341,7 +352,7 @@ export default function PublicProfile() {
                 {catalog.length === 0 ? (
                   <p className="pt-1 text-sm text-muted">{self ? "Add what you sell so visitors can see prices and order." : "Nothing listed yet. You can still send an order with what you'd like."}</p>
                 ) : (
-                  <ul className="grid grid-cols-2 gap-3">
+                  <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                     {catalog.map((i) => (
                       <li key={i.id} className="flex flex-col overflow-hidden rounded-xl border border-line">
                         {i.photoKey ? (
@@ -406,6 +417,8 @@ export default function PublicProfile() {
           </div>
         </>
       )}
+      </div>
+      </div>
 
       {sheet === "more" && (
         <Sheet onClose={() => setSheet(null)}>

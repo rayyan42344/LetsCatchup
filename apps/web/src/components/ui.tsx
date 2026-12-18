@@ -33,14 +33,30 @@ export function Avatar({ name, size = 48, square, color }: { name: string; size?
   );
 }
 
-export function TopBar({ title, back, right, large }: { title?: ReactNode; back?: string | true; right?: ReactNode; large?: boolean }) {
+export function TopBar({
+  title,
+  back,
+  right,
+  large,
+  onBack,
+  wideHidden,
+}: {
+  title?: ReactNode;
+  back?: string | true;
+  right?: ReactNode;
+  large?: boolean;
+  /** Runs instead of going back one page, for screens that must land somewhere set. */
+  onBack?: () => void;
+  /** Hide on a laptop, where the side menu already has the logo and these buttons. */
+  wideHidden?: boolean;
+}) {
   const nav = useNavigate();
   return (
-    <header className="safe-top sticky top-0 z-20 bg-white">
+    <header className={`safe-top sticky top-0 z-20 bg-white${wideHidden ? " lg:hidden" : ""}`}>
       <div className="flex h-14 items-center gap-1 px-2">
         {back &&
           (back === true ? (
-            <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}>
+            <button className="icon-btn" aria-label="Back" onClick={() => (onBack ? onBack() : nav(-1))}>
               <Icon name="left" />
             </button>
           ) : (

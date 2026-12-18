@@ -76,7 +76,7 @@ export function InstallBanner() {
           aria-label={t("install.banner")}
           dir={dir}
           lang={lang}
-          className="fixed inset-x-3 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[456px] items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-lg"
+          className="fixed inset-x-3 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-[456px] items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-lg lg:bottom-6 lg:start-[244px]"
         >
           <img src="/icon-192.png" alt="" className="size-10 rounded-xl" />
           <span className="min-w-0 flex-1">

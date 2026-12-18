@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { INTRO_COLUMN } from "../components/WideIntro";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ErrorNote, TopBar } from "../components/ui";
@@ -99,7 +100,7 @@ export default function SignIn() {
   const next = params.get("next") ?? "/home";
   const { t, dir } = useLang();
   return (
-    <div className="mx-auto min-h-full max-w-[480px]">
+    <div className={`mx-auto min-h-full max-w-[480px] ${INTRO_COLUMN}`}>
       <TopBar back={true} title="" />
       <div className="px-5 pt-2">
         <SignInForm

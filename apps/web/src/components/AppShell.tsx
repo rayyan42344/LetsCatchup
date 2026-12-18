@@ -1,8 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useState } from "react";
-import { NavLink, Outlet, ScrollRestoration } from "react-router";
+import { NavLink, Outlet, ScrollRestoration, useMatches } from "react-router";
+import { pickLaptopWidth } from "../lib/layout";
 import { pendingCount, syncOutbox } from "../lib/offline";
 import { useSession } from "../lib/session";
+import { DesktopNav } from "./DesktopNav";
 import { Icon, type IconName } from "./Icon";
 import { InstallBanner } from "./Install";
 import { Spinner, toast } from "./ui";
@@ -56,10 +58,16 @@ function useOutboxSync() {
   return { online, pending };
 }
 
+export function useLaptopWidth(): string {
+  return pickLaptopWidth(useMatches().map((m) => m.handle));
+}
+
 export function AppShell() {
   const { online, pending } = useOutboxSync();
+  const width = useLaptopWidth();
   return (
-    <div className="mx-auto flex min-h-full max-w-[480px] flex-col bg-white">
+    <div className="mx-auto flex min-h-full max-w-[480px] flex-col bg-white lg:max-w-none lg:ps-[244px]">
+      <DesktopNav />
       {(!online || pending > 0) && (
         <div role="status" className="safe-top flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-xs font-semibold text-white">
           <span className={`size-2 rounded-full ${online ? "bg-brand" : "bg-white/60"}`} />
@@ -67,13 +75,15 @@ export function AppShell() {
         </div>
       )}
       <ScrollRestoration />
-      <main className="flex-1 pb-[calc(50px+env(safe-area-inset-bottom))]">
-        <Suspense fallback={<Spinner />}>
-          <Outlet />
-        </Suspense>
+      <main className="flex-1 pb-[calc(50px+env(safe-area-inset-bottom))] lg:pb-12">
+        <div className={`lg:mx-auto lg:w-full lg:px-4 ${width}`}>
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
       <InstallBanner />
-      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t-[0.5px] border-line bg-white">
+      <nav aria-label="Main" className="safe-bottom fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t-[0.5px] border-line bg-white lg:hidden">
         <ul className="grid h-[49px] grid-cols-5">
           {TABS.map((t) => (
             <li key={t.to}>

@@ -59,7 +59,7 @@ export default function MyQR() {
 
   return (
     <div
-      className="brand-gradient fixed inset-0 z-30 mx-auto flex max-w-[480px] flex-col overflow-y-auto px-5 text-white"
+      className="brand-gradient fixed inset-0 z-30 mx-auto flex max-w-[480px] flex-col overflow-y-auto px-5 text-white lg:max-w-none lg:px-[calc(50%-220px)]"
       style={{ paddingTop: "max(env(safe-area-inset-top), 8px)", paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
     >
       <div className="flex h-12 shrink-0 items-center">
