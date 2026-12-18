@@ -34,7 +34,7 @@ export function Posts({ username, self, personal, hideNew }: { username: string;
       />
     );
   return (
-    <div className="-mx-4 flex flex-col">
+    <div className="-mx-4 flex flex-col lg:mx-0">
       {self && !hideNew && (
         <Link to="/post/new" className="btn-primary mx-4 mb-2">
           {personal ? "Share an experience" : "New post"}

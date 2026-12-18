@@ -1,4 +1,5 @@
 import { useLang, type TKey } from "../lib/i18n";
+import { useSession } from "../lib/session";
 import { useWide } from "../lib/wide";
 import { Icon, type IconName } from "./Icon";
 import { QrImage } from "./QrImage";
@@ -20,7 +21,9 @@ export const INTRO_COLUMN = "lg:ml-auto lg:mr-10";
 export function WideIntro() {
   const wide = useWide();
   const { t, dir, lang } = useLang();
-  if (!wide) return null;
+  const { loading } = useSession();
+  // Wait for the account check, so someone already signed in goes straight on without the panel flashing.
+  if (!wide || loading) return null;
   return (
     <aside dir={dir} lang={lang} aria-label="About LetsCatchup" className="fixed inset-y-0 left-0 right-[560px] flex flex-col overflow-y-auto bg-brand-tint px-12 py-10 xl:px-20">
       <img src="/brand/lockup-light.svg" alt="LetsCatchup" className="block h-9 w-auto self-start" />

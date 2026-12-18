@@ -41,6 +41,8 @@ export interface ProfileRow {
   card_layout: string;
   logo_key: string | null;
   cover_key: string | null;
+  /** A business's own card design, shown in place of the built-in card. */
+  card_image_key: string | null;
   visibility: string;
   auto_accept: number;
   verified: number;

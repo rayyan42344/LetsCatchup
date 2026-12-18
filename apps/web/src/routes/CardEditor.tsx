@@ -3,7 +3,7 @@ import type { ProfileUpdate } from "@lcu/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { PagePhotos } from "../components/PhotoPicker";
+import { CardImagePicker, PagePhotos } from "../components/PhotoPicker";
 import { BusinessCard, CARD_COLORS, ErrorNote, TopBar, toast } from "../components/ui";
 import { api } from "../lib/api";
 import { withScheme } from "../lib/format";
@@ -74,6 +74,7 @@ export default function CardEditor() {
             stall: (isBiz && form.stall) || undefined,
             cardColor: color,
             logoKey: profile.logoKey,
+            cardImageKey: profile.cardImageKey,
             phone: form.phone || undefined,
             whatsapp: form.whatsapp || undefined,
             email: form.email || undefined,
@@ -86,9 +87,15 @@ export default function CardEditor() {
       </div>
 
       {isBiz && <PagePhotos profile={profile} />}
+      {isBiz && (
+        <div className="mt-6">
+          <CardImagePicker profile={profile} />
+        </div>
+      )}
 
       <fieldset className="mt-4 px-4">
         <legend className="label">Card colour</legend>
+        {isBiz && profile.cardImageKey && <p className="-mt-1 mb-2 text-[13px] text-muted">Your own design shows in place of this colour.</p>}
         <div className="flex flex-wrap gap-3">
           {COLOR_KEYS.map((k) => (
             <button

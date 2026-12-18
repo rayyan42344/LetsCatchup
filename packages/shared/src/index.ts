@@ -63,6 +63,8 @@ export const profileUpdateSchema = profileInputSchema
     /** An uploaded photo key, or null to remove it. */
     logoKey: z.string().max(200).nullable().optional(),
     coverKey: z.string().max(200).nullable().optional(),
+    /** Business only: an uploaded image of their own card design, or null to go back to the built-in card. */
+    cardImageKey: z.string().max(200).nullable().optional(),
   });
 export type ProfileUpdate = z.input<typeof profileUpdateSchema>;
 

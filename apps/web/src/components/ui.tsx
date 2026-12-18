@@ -89,9 +89,16 @@ export function BusinessCard({
   profile,
   compact,
 }: {
-  profile: Pick<PublicProfile, "name" | "category" | "cardColor" | "username" | "eventName" | "stall" | "kind"> & CardDetails & { bio?: string; logoKey?: string };
+  profile: Pick<PublicProfile, "name" | "category" | "cardColor" | "username" | "eventName" | "stall" | "kind"> & CardDetails & { bio?: string; logoKey?: string; cardImageKey?: string };
   compact?: boolean;
 }) {
+  // A business that uploaded its own card design shows that image as its card.
+  if (profile.cardImageKey && profile.kind !== "personal")
+    return (
+      <div className="overflow-hidden rounded-[18px] bg-fill shadow-[0_10px_24px_rgba(0,0,0,.14)]">
+        <img src={mediaUrl(profile.cardImageKey)} alt={`${profile.name} business card`} className="block h-auto max-h-[70vh] w-full object-contain" />
+      </div>
+    );
   const c = CARD_COLORS[profile.cardColor] ?? CARD_COLORS.ocean;
   const where = [profile.stall, profile.eventName].filter(Boolean).join(" · ");
   const site = profile.website?.replace(/^https?:\/\//i, "").replace(/\/$/, "");

@@ -85,7 +85,8 @@ export const profiles = new Hono<AppEnv>()
       sets.push("visibility = ?");
       values.push(JSON.stringify({ ...visibilityOf(current), ...input.visibility }));
     }
-    for (const [key, col] of [["logoKey", "logo_key"], ["coverKey", "cover_key"]] as const) {
+    if (input.cardImageKey && current.kind === "personal") fail(400, "Only business pages can use their own card design");
+    for (const [key, col] of [["logoKey", "logo_key"], ["coverKey", "cover_key"], ["cardImageKey", "card_image_key"]] as const) {
       const v = input[key];
       if (v === undefined) continue;
       if (v !== null) {

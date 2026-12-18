@@ -39,7 +39,7 @@ function UnreadCount() {
 }
 
 function SideMenu() {
-  const { user, profile } = useSession();
+  const { user, profile, loading } = useSession();
   const loc = useLocation();
   const member = !!user && !!profile;
   const here = `${location.origin}${loc.pathname}`;
@@ -71,7 +71,9 @@ function SideMenu() {
           ))}
         </ul>
       </nav>
-      {member ? (
+      {loading ? (
+        <div className="mt-4 h-11" aria-hidden />
+      ) : member ? (
         <Link to="/post/new" className="btn-primary mt-4 w-full">
           <Icon name="plus" size={20} />
           {profile.kind === "personal" ? "Share an experience" : "New post"}

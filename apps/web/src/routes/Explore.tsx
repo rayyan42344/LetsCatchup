@@ -159,7 +159,9 @@ export default function Explore() {
           )}
           {foundPosts.length > 0 && (
             <ResultSection title="Posts">
-              <PostGrid posts={foundPosts} />
+              <div className="lg:px-4">
+                <PostGrid posts={foundPosts} wide />
+              </div>
             </ResultSection>
           )}
           {businesses.length > 0 && <ResultSection title="Businesses"><ProfileList list={businesses} /></ResultSection>}
@@ -241,7 +243,9 @@ function PublicPosts() {
       ) : q.data.posts.length === 0 ? (
         <p className="px-4 text-sm text-muted">Posts shared with everyone show here.</p>
       ) : (
-        <PostGrid posts={q.data.posts} />
+        <div className="lg:px-4">
+          <PostGrid posts={q.data.posts} wide />
+        </div>
       )}
     </section>
   );

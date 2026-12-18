@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { MetBadge, metInPerson, MomentCard, ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
-import { api } from "../lib/api";
+import { api, mediaUrl } from "../lib/api";
 import { dayLabel, telLink, timeLabel, whatsappLink, withScheme } from "../lib/format";
 
 function PaperLine({ icon, text, children }: { icon: IconName; text?: string; children?: ReactNode }) {
@@ -118,6 +118,12 @@ export default function Contact() {
           </Link>
         )}
       </div>
+
+      {p?.cardImageKey && p.kind !== "personal" && (
+        <div className="mx-4 mt-4 overflow-hidden rounded-2xl border border-line bg-fill">
+          <img src={mediaUrl(p.cardImageKey)} alt={`${name} business card`} className="block h-auto max-h-[60vh] w-full object-contain" />
+        </div>
+      )}
 
       {c.paper && (c.paper.website || c.paper.instagram || c.paper.address || c.paper.other) && (
         <ul className="mx-4 mt-4 flex flex-col gap-2 rounded-xl bg-wash p-3 text-sm">

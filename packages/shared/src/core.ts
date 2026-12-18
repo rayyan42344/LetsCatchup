@@ -96,6 +96,8 @@ export interface PublicProfile {
   cardLayout: CardLayout;
   logoKey?: string;
   coverKey?: string;
+  /** A business's own card design (a photo or image of its printed card), shown in place of the built-in card. */
+  cardImageKey?: string;
   verified: boolean;
   /** Only the fields this viewer may see. */
   contact: Partial<Record<ShareableField, string>>;

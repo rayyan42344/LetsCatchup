@@ -291,6 +291,13 @@ export default function PublicProfile() {
           <FeelingSlider name={p.name} value={myFeeling} onSave={(v) => feel.mutate(v)} saving={feel.isPending} />
         </div>
       )}
+
+      {/* A business's own card design, shown up front so visitors see the card they know. */}
+      {isBiz && p.cardImageKey && (
+        <div className="mt-5 px-4">
+          <BusinessCard profile={{ ...p, ...p.contact }} />
+        </div>
+      )}
       </div>
 
       <div className="min-w-0 lg:pt-2">
@@ -322,7 +329,7 @@ export default function PublicProfile() {
 
       {isBiz && (
         <>
-          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 mt-5 grid grid-cols-5 border-b border-line bg-white">
+          <div role="tablist" aria-label={`${p.name} sections`} className="sticky top-[calc(56px+env(safe-area-inset-top))] z-10 mt-5 grid grid-cols-5 border-b border-line bg-white lg:mx-4">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -387,7 +394,7 @@ export default function PublicProfile() {
               <div className="flex flex-col gap-4">
                 {p.bio && <p className="whitespace-pre-wrap text-sm">{p.bio}</p>}
                 {p.verified && <VerifiedBadge />}
-                <BusinessCard profile={{ ...p, ...p.contact }} />
+                {!p.cardImageKey && <BusinessCard profile={{ ...p, ...p.contact }} />}
                 <dl className="flex flex-col gap-2 text-sm">
                   {p.contact.phone && <Detail label="Phone" value={<a href={telLink(p.contact.phone)} className="text-brand">{p.contact.phone}</a>} />}
                   {p.contact.email && <Detail label="Email" value={<a href={`mailto:${p.contact.email}`} className="text-brand">{p.contact.email}</a>} />}
@@ -525,7 +532,7 @@ function Reviews({ username, name, canShare, onShare }: { username: string; name
   return (
     <div className="flex flex-col gap-3">
       {share}
-      <div className="-mx-4 flex flex-col">
+      <div className="-mx-4 flex flex-col lg:mx-0">
         {q.data.posts.map((p) => (
           <PostCard key={p.id} post={p} />
         ))}

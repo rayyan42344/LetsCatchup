@@ -12,13 +12,13 @@ const AUDIENCE_LABEL = { private: "Only you", followers: "Followers", met: "Peop
  * Posts as a 3-column grid of square tiles, like a photo profile. Tapping one opens them all
  * full size from that post on; the open post is kept in the address, so Back closes it.
  */
-export function PostGrid({ posts, showAudience, param = "post" }: { posts: Post[]; showAudience?: boolean; param?: string }) {
+export function PostGrid({ posts, showAudience, param = "post", wide }: { posts: Post[]; showAudience?: boolean; param?: string; /** Five columns on a laptop, for a full-width page. */ wide?: boolean }) {
   const [params, setParams] = useSearchParams();
   const open = params.get(param);
   const index = open ? posts.findIndex((p) => p.id === open) : -1;
   return (
     <>
-      <ul className="grid grid-cols-3 gap-0.5 lg:gap-1" aria-label="Posts">
+      <ul className={`grid grid-cols-3 gap-0.5 lg:gap-1 ${wide ? "lg:grid-cols-5" : ""}`} aria-label="Posts">
         {posts.map((p) => {
           const photo = p.photoKey ?? p.item?.photoKey;
           return (

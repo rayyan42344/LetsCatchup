@@ -39,6 +39,8 @@ function page(origin: string, p: PublicProfile, saveCode: string, fromQr: boolea
   const desc = [p.category, where].filter(Boolean).join(" · ") || `${p.name} on LetsCatchup`;
   const money = (n?: number, cur?: string) =>
     n === undefined ? "" : new Intl.NumberFormat("en", { style: "currency", currency: cur ?? "AED", maximumFractionDigits: 2 }).format(n);
+  // A business's own card design, if it uploaded one (only plain uploaded photos, served from this site).
+  const ownCard = p.kind !== "personal" && p.cardImageKey?.startsWith("p/") ? p.cardImageKey : undefined;
   const hidden = p.hiddenFields.length
     ? `<p class="note">More contact details are shared once ${esc(p.name)} accepts you in the app.</p>`
     : "";
@@ -62,12 +64,18 @@ main{max-width:440px;margin:0 auto;padding:16px 20px 40px;display:flex;flex-dire
 h2{font-size:16px;margin:8px 0 4px}.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EFEFEF}
 .note{font-size:14px;color:#737373;margin:0}.foot{font-size:12px;color:#737373;text-align:center}
 .bio{margin:0;font-size:15px}
+.cardimg{display:block;width:100%;height:auto;border-radius:18px;background:#EFEFEF;box-shadow:0 10px 24px rgba(0,0,0,.14)}.muted{color:#737373;opacity:1}
 </style></head><body><main>
 <div class="app"><span class="mark" aria-hidden="true">${APP_ICON_SVG}</span><span style="flex:1">Save this card with your own photo and notes in <b>LetsCatchup</b></span><a class="btn pri" style="min-height:36px;font-size:13px" href="${esc(`/save?code=${encodeURIComponent(saveCode)}&u=${encodeURIComponent(p.username)}${fromQr ? "&via=qr" : ""}`)}">Save in app</a></div>
-<section class="card" aria-label="Business card">
+${
+  ownCard
+    ? `<img class="cardimg" src="/api/media/${esc(ownCard)}" alt="${esc(p.name)} business card">
+<div><h1>${esc(p.name)}</h1>${p.category ? `<div class="sub muted">${esc(p.category)}</div>` : ""}</div>`
+    : `<section class="card" aria-label="Business card">
 <div class="row"><span class="logo" aria-hidden="true">${esc(initials(p.name))}</span><div><h1>${esc(p.name)}</h1>${p.category ? `<div class="sub">${esc(p.category)}</div>` : ""}</div></div>
 ${where || p.hours ? `<div class="sub">${esc(where)}${where && p.hours ? "<br>" : ""}${esc(p.hours)}</div>` : ""}
-</section>
+</section>`
+}
 ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
 <a class="btn pri" href="/u/${esc(p.username)}/contact.vcf">Save contact</a>
 <div class="btns">${wa ? `<a class="btn sec" href="${esc(wa)}" rel="noopener">WhatsApp</a>` : ""}${tel ? `<a class="btn sec" href="${esc(tel)}">Call</a>` : ""}${p.contact.instagram ? `<a class="btn sec" href="https://instagram.com/${esc(p.contact.instagram.replace(/^@/, ""))}" rel="noopener">Instagram</a>` : ""}</div>
