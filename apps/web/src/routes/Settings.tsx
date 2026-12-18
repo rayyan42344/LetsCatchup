@@ -11,6 +11,7 @@ import { useLang } from "../lib/i18n";
 import { useSession } from "../lib/session";
 import { BUILD_TIME, checkForUpdate } from "../lib/updates";
 import { InstallSteps } from "../components/Install";
+import { SignOutButton } from "../components/SignOut";
 
 type Mini = { id: string; username: string; name: string; kind: "personal" | "business" | "home"; logoKey?: string };
 
@@ -107,6 +108,7 @@ export default function Settings() {
           </button>
         )}
         <p className="mt-1 text-center text-xs text-muted">Signed in as {user?.email}</p>
+        <SignOutButton className="mt-2 w-full" />
       </div>
 
       {confirm && (

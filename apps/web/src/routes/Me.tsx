@@ -1,7 +1,7 @@
 import type { IncomingRequest } from "@lcu/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
 import { Avatar, BusinessCard, TopBar } from "../components/ui";
@@ -9,6 +9,7 @@ import { api } from "../lib/api";
 import { useSession } from "../lib/session";
 import { useWide } from "../lib/wide";
 import { Posts } from "../components/PostsList";
+import { SignOutButton } from "../components/SignOut";
 import { useFollows } from "./Follows";
 
 function Row({ to, icon, label, hint, dot, state }: { to: string; icon: IconName; label: string; hint?: string; dot?: boolean; state?: unknown }) {
@@ -26,8 +27,7 @@ function Row({ to, icon, label, hint, dot, state }: { to: string; icon: IconName
 }
 
 export default function Me() {
-  const { profile, profiles, user, switchProfile, signOut } = useSession();
-  const nav = useNavigate();
+  const { profile, profiles, user, switchProfile } = useSession();
   const [switcher, setSwitcher] = useState(false);
   const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
   const follows = useFollows();
@@ -132,15 +132,7 @@ export default function Me() {
 
       <div className="mt-6 flex flex-col gap-2 px-4">
         <p className="text-center text-xs text-muted">Signed in as {user?.email}</p>
-        <button
-          className="btn text-error"
-          onClick={async () => {
-            await signOut();
-            nav("/", { replace: true });
-          }}
-        >
-          Sign out
-        </button>
+        <SignOutButton />
       </div>
       </div>
 

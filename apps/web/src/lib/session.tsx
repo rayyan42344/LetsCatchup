@@ -1,5 +1,5 @@
 import type { OwnProfile } from "@lcu/shared";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { activeProfile, api } from "./api";
 
@@ -42,11 +42,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ["me"] }), [qc]);
   const signOut = useCallback(async () => {
-    await api("/auth/logout", { method: "POST" });
-    activeProfile.set(null);
+    await signOutNow(qc);
     setActiveId(null);
-    qc.clear();
-    await qc.invalidateQueries({ queryKey: ["me"] });
   }, [qc]);
 
   const value = useMemo<SessionValue>(
@@ -54,6 +51,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [me.isPending, me.data, profiles, profile, switchProfile, refresh, signOut],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/**
+ * Signs out for good. Requests already on their way are stopped first, so a /auth/me that
+ * started just before (for example on window focus) can't bring the old account back.
+ * The app then shows nobody signed in straight away and reloads from the start, so no
+ * screen keeps the account's data. If the server can't be reached the error is thrown
+ * and nothing changes, so the button can say so.
+ */
+export async function signOutNow(qc: QueryClient, go: (path: string) => void = (path) => location.replace(path)) {
+  await qc.cancelQueries();
+  await api("/auth/logout", { method: "POST" });
+  activeProfile.set(null);
+  qc.clear();
+  qc.setQueryData<Me>(["me"], { user: null, profiles: [] });
+  go("/");
 }
 
 /** The profile to act as: the chosen one if it is still on the account, otherwise the first. */
