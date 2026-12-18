@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { INTRO_COLUMN } from "../components/WideIntro";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -16,12 +16,31 @@ export function SignInForm({ title, sub, onDone, onBackToStart }: { title: React
   const { refresh } = useSession();
 
   const request = useMutation({
-    mutationFn: () => api<{ ok: true; devCode?: string }>("/auth/request-code", { body: { email } }),
+    mutationFn: async () => {
+      const r = await api<{ ok: true; devCode?: string; signedIn?: boolean }>("/auth/request-code", { body: { email } });
+      // A demo address signs straight in, with no code.
+      if (r.signedIn) await refresh();
+      return r;
+    },
     onSuccess: (r) => {
+      if (r.signedIn) return void onDone();
       setDevCode(r.devCode ?? null);
       setStep("code");
     },
   });
+  const demo = useQuery({
+    queryKey: ["demo-accounts"],
+    queryFn: () => api<{ enabled: boolean; accounts: { kind: "personal" | "business"; email: string }[] }>("/auth/demo"),
+    staleTime: 5 * 60_000,
+  });
+  const tryDemo = useMutation({
+    mutationFn: async (kind: "personal" | "business") => {
+      await api("/auth/demo", { body: { kind } });
+      await refresh();
+    },
+    onSuccess: () => onDone(),
+  });
+  const busy = request.isPending || tryDemo.isPending;
   const verify = useMutation({
     mutationFn: async () => {
       await api("/auth/verify", { body: { email, code } });
@@ -47,13 +66,27 @@ export function SignInForm({ title, sub, onDone, onBackToStart }: { title: React
             <input className="field" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </label>
           <ErrorNote error={request.error} />
-          <button className="btn-primary w-full" disabled={request.isPending || !email}>
+          <button className="btn-primary w-full" disabled={busy || !email}>
             {request.isPending ? "Sending…" : "Send code"}
           </button>
           {onBackToStart && (
             <button type="button" className="btn text-muted" onClick={onBackToStart}>
               Not now
             </button>
+          )}
+          {demo.data?.enabled && demo.data.accounts.length > 0 && (
+            <div className="mt-2 border-t border-line pt-4">
+              <p className="text-sm font-semibold">Just trying it out?</p>
+              <p className="text-sm text-muted">Use a ready-made demo account. No email needed.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {demo.data.accounts.map((a) => (
+                  <button key={a.kind} type="button" className="btn-secondary h-11 w-full justify-center text-[15px]" disabled={busy} onClick={() => tryDemo.mutate(a.kind)}>
+                    {tryDemo.isPending && tryDemo.variables === a.kind ? "Signing in…" : a.kind === "personal" ? "Personal" : "Business"}
+                  </button>
+                ))}
+              </div>
+              <ErrorNote error={tryDemo.error} />
+            </div>
           )}
         </>
       ) : (

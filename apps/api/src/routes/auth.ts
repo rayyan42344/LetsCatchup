@@ -8,6 +8,10 @@ import { profileStats, toOwn } from "../lib/profiles";
 import { sendEmail } from "../lib/email";
 import { endSession, readSession, startSession } from "../lib/session";
 import type { ProfileRow } from "../env";
+import type { Context } from "hono";
+import { DEMO_ACCOUNTS, DEMO_SESSION_DAYS, demoLoginOn, isDemoEmail, type DemoKind } from "../lib/demo";
+import { z } from "zod";
+import { limit } from "../lib/ratelimit";
 
 const CODE_TTL_MS = 10 * 60_000;
 const MAX_CODES_PER_HOUR = 5;
@@ -23,9 +27,38 @@ const sendCode = (env: Env, email: string, code: string) =>
     `Your sign-in code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`,
   );
 
+/** Signs in to a demo account with no code. Never sends email. */
+async function demoSignIn(c: Context<AppEnv>, email: string) {
+  if (!demoLoginOn(c.env)) fail(403, "The demo accounts are switched off. Sign in with your own email.");
+  // Generous, since a whole venue can share one internet address, but enough to stop a script.
+  const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
+  await limit(c.env, `demosignin:${ip}`, 200, 3600_000, "Lots of demo sign-ins from here. Try again in a little while.");
+  const account = Object.values(DEMO_ACCOUNTS).find((a) => a.email === email)!;
+  // The accounts are made by a migration; this only covers a database that hasn't got them yet.
+  await c.env.DB.prepare("INSERT OR IGNORE INTO users (id, email, created_at) VALUES (?, ?, ?)").bind(account.userId, account.email, now()).run();
+  const user = await c.env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>();
+  await startSession(c, user!.id, DEMO_SESSION_DAYS);
+  return c.json({ ok: true, signedIn: true });
+}
+
+const demoKindSchema = z.object({ kind: z.enum(["personal", "business"]) });
+
 export const auth = new Hono<AppEnv>()
+  /** Whether the demo accounts are open, so the sign-in screen can offer them. */
+  .get("/demo", (c) => {
+    const on = demoLoginOn(c.env);
+    return c.json({
+      enabled: on,
+      accounts: on ? (Object.keys(DEMO_ACCOUNTS) as DemoKind[]).map((kind) => ({ kind, email: DEMO_ACCOUNTS[kind].email })) : [],
+    });
+  })
+  .post("/demo", async (c) => {
+    const { kind } = await body(c, demoKindSchema);
+    return demoSignIn(c, DEMO_ACCOUNTS[kind].email);
+  })
   .post("/request-code", async (c) => {
     const { email } = await body(c, requestCodeSchema);
+    if (isDemoEmail(email)) return demoSignIn(c, email);
     const since = now() - 3600_000;
     const recent = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM login_codes WHERE email = ? AND created_at > ?")
       .bind(email, since)
@@ -45,6 +78,8 @@ export const auth = new Hono<AppEnv>()
   })
   .post("/verify", async (c) => {
     const { email, code } = await body(c, verifyCodeSchema);
+    // Demo addresses never get a code, so there is nothing to check.
+    if (isDemoEmail(email)) return fail(400, "That code is not right");
     const row = await c.env.DB.prepare(
       "SELECT rowid, code_hash, expires_at, attempts FROM login_codes WHERE email = ? ORDER BY created_at DESC LIMIT 1",
     )
@@ -78,5 +113,5 @@ export const auth = new Hono<AppEnv>()
       .bind(user.id)
       .all<ProfileRow>();
     const profiles = await Promise.all(results.map(async (r) => toOwn(r, await profileStats(c.env, r.id))));
-    return c.json({ user: { ...user, admin: isAdmin(c.env, user.email) }, profiles });
+    return c.json({ user: { id: user.id, email: user.email, admin: isAdmin(c.env, user.email), demo: !!user.demo }, profiles });
   });

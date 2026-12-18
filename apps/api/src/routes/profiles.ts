@@ -6,6 +6,7 @@ import { body, fail, now } from "../lib/http";
 import { getProfileByUsername, profileStats, toOwn, visibilityOf } from "../lib/profiles";
 import { personalToken } from "../lib/qr";
 import { requireProfile, requireUser } from "../lib/session";
+import { DEMO_PROFILE_IDS } from "../lib/demo";
 
 const MAX_PROFILES_PER_USER = 5;
 
@@ -114,6 +115,8 @@ export const profiles = new Hono<AppEnv>()
     return c.json({ url: `${origin}/u/${p.username}?t=${encodeURIComponent(token)}`, expiresAt });
   })
   .delete("/me", requireUser, requireProfile, async (c) => {
+    // Every demo visitor starts on these, so they stay. Profiles a visitor adds can still be deleted.
+    if (DEMO_PROFILE_IDS.includes(c.get("profile").id)) fail(403, "This is the demo account's own profile, so it can't be deleted.");
     await c.env.DB.prepare("DELETE FROM profiles WHERE id = ?").bind(c.get("profile").id).run();
     return c.json({ ok: true });
   })

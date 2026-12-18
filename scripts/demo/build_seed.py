@@ -218,6 +218,8 @@ DELETE FROM activity WHERE profile_id IN (SELECT id FROM profiles WHERE is_demo 
 DELETE FROM blocks WHERE blocker_profile_id IN (SELECT id FROM profiles WHERE is_demo = 1) OR blocked_profile_id IN (SELECT id FROM profiles WHERE is_demo = 1);
 DELETE FROM catalog_items WHERE profile_id IN (SELECT id FROM profiles WHERE is_demo = 1);
 DELETE FROM profiles WHERE is_demo = 1;
+-- The two shared demo accounts (migration 0008). Their sessions, uploads and any profile a visitor added go with them.
+DELETE FROM users WHERE email IN ('personal@trial.com', 'business@trial.com');
 """
 (ROOT / "scripts/demo/remove.sql").write_text(remove)
 print("wrote", len(out), "lines")

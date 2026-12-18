@@ -14,6 +14,7 @@ The app runs as one Cloudflare Worker, `letscatchup`, on **letscatchup.theloopbo
 | `ADMIN_EMAILS` | Variable | your email, so you can review reports (comma separated for more) |
 | `EMAIL_FROM` | Variable, in the config | `LetsCatchup <hello@theloopboard.com>` |
 | `DEV_SHOW_CODES` | Variable, in the config | `false`. Never `true` live |
+| `DEMO_LOGIN` | Variable, optional | leave unset to keep the two demo accounts open; `off` closes them (see below) |
 
 ## Steps
 
@@ -52,6 +53,26 @@ npx wrangler secret put RESEND_API_KEY
 cd ../..
 pnpm run deploy
 ```
+
+## Demo accounts
+
+Two shared accounts sign in with no code, for testers, judges and event visitors:
+
+- `personal@trial.com` opens **Layla H.**, a personal profile with saved people, notes and posts.
+- `business@trial.com` opens **Majlis Tea House**, a business with a menu in AED, a card, posts, ratings and an order waiting.
+
+Type either address on the sign-in screen, or tap **Personal** or **Business** under "Just trying it out?".
+No code is made and no email is ever sent to them (trial.com belongs to someone else).
+Everything works in them as in any account, except deleting the account or its ready-made profile.
+Anyone can sign in to them, so anyone sees what is posted or saved there. A demo sign-in lasts one day.
+
+**Turning them off:** Workers & Pages › `letscatchup` › Settings › Variables and Secrets › Add › Text,
+name `DEMO_LOGIN`, value `off`, Deploy. Takes effect straight away: the buttons disappear, the two addresses are refused
+and everyone already signed in to them is signed out. Delete the variable (or set it to `on`) to open them again.
+The config keeps dashboard variables on each deploy (`keep_vars`), so a push doesn't undo it.
+
+**Removing them completely:** `scripts/demo/remove.sql` deletes them along with the rest of the sample content
+(see `scripts/demo/README.md`). The accounts are made by migration `0008_demo_accounts.sql`, built by `scripts/demo/build_trial.py`.
 
 ## Keeping it healthy
 

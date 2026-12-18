@@ -1,8 +1,11 @@
 import type { Env } from "../env";
+import { isDemoEmail } from "./demo";
 
 /** Sends a plain-text email through Resend. Returns false when email is not set up or the send failed. */
 export async function sendEmail(env: Env, to: string, subject: string, text: string) {
   if (!env.RESEND_API_KEY) return false;
+  // The demo accounts' addresses are on a domain nobody here owns: never mail them.
+  if (isDemoEmail(to)) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { AppEnv, Env } from "../env";
 import { fail } from "../lib/http";
 import { limit } from "../lib/ratelimit";
+import { limitKey } from "../lib/demo";
 import { requireUser } from "../lib/session";
 
 /** What the app fills in from a photo of a paper business card. Every value is a plain string, empty when not on the card. */
@@ -123,7 +124,7 @@ export const cards = new Hono<AppEnv>()
     const bytes = new Uint8Array(await c.req.arrayBuffer());
     if (bytes.length === 0) fail(400, "The photo was empty.");
     if (bytes.length > MAX_BYTES) fail(413, "That photo is too big. Try a smaller one.");
-    await limit(c.env, `cardread:${c.get("user").id}`, 30, 3600_000, "You've read a lot of cards this hour. Type this one in, or try again later.");
+    await limit(c.env, limitKey(c.get("user"), `cardread:${c.get("user").id}`), 30, 3600_000, "You've read a lot of cards this hour. Type this one in, or try again later.");
     await limit(c.env, "cardread:all", 1000, 864e5, "Card reading is busy right now. Type it in, or try again later.");
     const fields = await readCardImage(c.env, bytes, type);
     if (!fields) fail(503, "Couldn't read cards right now.");

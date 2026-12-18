@@ -96,10 +96,16 @@ export default function Settings() {
       </nav>
 
       <div className="mt-8 px-4">
-        <button className="btn w-full text-error" onClick={() => setConfirm(true)}>
-          <Icon name="trash" size={18} />
-          Delete my account
-        </button>
+        {user?.demo ? (
+          <p className="rounded-xl bg-fill px-3 py-2.5 text-sm text-ink">
+            This is a shared demo account. Anyone who tries the app can sign in to it, so they see what you post and save here. It can't be deleted.
+          </p>
+        ) : (
+          <button className="btn w-full text-error" onClick={() => setConfirm(true)}>
+            <Icon name="trash" size={18} />
+            Delete my account
+          </button>
+        )}
         <p className="mt-1 text-center text-xs text-muted">Signed in as {user?.email}</p>
       </div>
 

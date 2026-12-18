@@ -7,6 +7,7 @@ import { body, fail, now } from "../lib/http";
 import { minis, toMini } from "../lib/mini";
 import { getProfileByUsername } from "../lib/profiles";
 import { endSession, requireProfile, requireUser } from "../lib/session";
+import { DEMO_PROFILE_IDS } from "../lib/demo";
 
 interface ActivityRow {
   id: string;
@@ -144,6 +145,7 @@ export const account = new Hono<AppEnv>()
   })
   .delete("/account", requireUser, async (c) => {
     const user = c.get("user");
+    if (user.demo) fail(403, "This is a shared demo account, so it can't be deleted.");
     const { results } = await c.env.DB.prepare("SELECT key FROM uploads WHERE user_id = ?").bind(user.id).all<{ key: string }>();
     await deleteFiles(c.env, results.map((r) => r.key));
     // Profiles, contacts, moments, posts, orders and sessions go with the user through ON DELETE CASCADE.

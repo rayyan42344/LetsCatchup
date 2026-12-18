@@ -15,6 +15,7 @@ import { requests } from "./routes/requests";
 import { social } from "./routes/social";
 import { limit } from "./lib/ratelimit";
 import { readSession } from "./lib/session";
+import { limitKey } from "./lib/demo";
 
 const api = new Hono<AppEnv>()
   .route("/auth", auth)
@@ -57,7 +58,7 @@ app.use("/api/*", async (c, next) => {
     const user = await readSession(c);
     if (user) {
       const max = Number(c.env.WRITE_LIMIT_PER_MINUTE ?? 60) || 60;
-      await limit(c.env, `writes:${user.id}`, max, 60_000, "You're doing that too fast. Wait a minute and try again.");
+      await limit(c.env, limitKey(user, `writes:${user.id}`), max, 60_000, "You're doing that too fast. Wait a minute and try again.");
     }
   }
   await next();

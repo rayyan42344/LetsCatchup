@@ -11,6 +11,8 @@ export interface Env {
   ADMIN_EMAILS?: string;
   /** Writes allowed per user per minute (default 60). */
   WRITE_LIMIT_PER_MINUTE?: string;
+  /** "off" closes the two demo accounts (personal@trial.com, business@trial.com). On when unset. */
+  DEMO_LOGIN?: string;
   /** Workers AI, used to read photos of paper business cards. */
   AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 }
@@ -18,6 +20,10 @@ export interface Env {
 export interface SessionUser {
   id: string;
   email: string;
+  /** One of the shared demo accounts. */
+  demo?: boolean;
+  /** A short id for this sign-in, used to count demo visitors' limits one by one. */
+  sid?: string;
 }
 
 export interface ProfileRow {

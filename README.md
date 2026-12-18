@@ -20,6 +20,8 @@ Clickable prototype of the first design: [letscatchup1.theloopboard.com](https:/
 2. Tap **Explore**. Swipe through the events on now in Dubai and the new accounts, then scroll the latest posts.
 3. Open [Dunebrew Coffee Cart](https://letscatchup.theloopboard.com/p/dunebrew), a business page with its menu in AED, reviews and posts.
 4. Tap **Follow** or **Order**. You are asked to sign in with a code sent to your email, then the action carries on.
+   To skip the code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`.
+   These are shared demo accounts with a ready-made profile: Layla H. and Majlis Tea House.
 5. Go to **Profile** and open **My QR**. That is the code someone scans to save you as Met in person.
 6. Tap **Scan**, choose **Paper card**, and take or upload a photo of any business card.
 

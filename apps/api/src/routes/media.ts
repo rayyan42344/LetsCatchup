@@ -4,6 +4,7 @@ import type { AppEnv } from "../env";
 import { newId } from "../lib/crypto";
 import { fail, now } from "../lib/http";
 import { limit } from "../lib/ratelimit";
+import { limitKey } from "../lib/demo";
 import { requireUser } from "../lib/session";
 
 type Kind = keyof typeof UPLOAD_LIMITS;
@@ -52,7 +53,7 @@ export const media = new Hono<AppEnv>()
     const tooBig = `${KIND_NAME[t.kind]} is too large (up to ${Math.round(max / 1024 / 1024)} MB)`;
     const len = Number(c.req.header("Content-Length") ?? 0);
     if (len > max) fail(413, tooBig);
-    await limit(c.env, `upload:${c.get("user").id}`, 30, 600_000, "Too many uploads. Try again in a few minutes.");
+    await limit(c.env, limitKey(c.get("user"), `upload:${c.get("user").id}`), 30, 600_000, "Too many uploads. Try again in a few minutes.");
     const buf = await c.req.arrayBuffer();
     if (buf.byteLength === 0) fail(400, "Empty upload");
     if (buf.byteLength > max) fail(413, tooBig);

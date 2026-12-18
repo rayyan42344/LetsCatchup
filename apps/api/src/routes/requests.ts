@@ -16,6 +16,7 @@ import { body, fail, now } from "../lib/http";
 import { minis } from "../lib/mini";
 import { getProfileByUsername } from "../lib/profiles";
 import { limit } from "../lib/ratelimit";
+import { limitKey } from "../lib/demo";
 import { metInPerson, refuseIfBlocked } from "../lib/relations";
 import { requireProfile, requireUser } from "../lib/session";
 
@@ -157,7 +158,7 @@ export const requests = new Hono<AppEnv>()
       const dup = await c.env.DB.prepare("SELECT * FROM requests WHERE from_profile_id = ? AND client_id = ?").bind(me.id, input.clientId).first<RequestRow>();
       if (dup) return c.json({ request: (await toRequests(c.env, [dup], me.id))[0] });
     }
-    await limit(c.env, `requests:${me.id}`, REQUESTS_PER_HOUR, 3600_000, "You've sent a lot of requests this hour. Try again later.");
+    await limit(c.env, limitKey(c.get("user"), `requests:${me.id}`), REQUESTS_PER_HOUR, 3600_000, "You've sent a lot of requests this hour. Try again later.");
 
     const id = newId();
     const t = now();
@@ -242,7 +243,7 @@ export const requests = new Hono<AppEnv>()
     const role = row.to_profile_id === me.id ? "seller" : "buyer";
     if ((input.deliveryFee !== undefined || input.paymentLink) && role !== "seller") fail(403, "Only the seller can add a fee or payment link");
     await refuseIfBlocked(c.env, row.from_profile_id, row.to_profile_id);
-    await limit(c.env, `messages:${me.id}`, 60, 60_000, "You're sending messages too fast. Wait a moment.");
+    await limit(c.env, limitKey(c.get("user"), `messages:${me.id}`), 60, 60_000, "You're sending messages too fast. Wait a moment.");
     const id = newId();
     const t = now();
     await c.env.DB.prepare(

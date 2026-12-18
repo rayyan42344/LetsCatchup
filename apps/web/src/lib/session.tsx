@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { activeProfile, api } from "./api";
 
 interface Me {
-  user: { id: string; email: string; admin?: boolean } | null;
+  /** demo: one of the shared demo accounts (personal@trial.com, business@trial.com). */
+  user: { id: string; email: string; admin?: boolean; demo?: boolean } | null;
   profiles: OwnProfile[];
 }
 
