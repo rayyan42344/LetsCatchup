@@ -41,9 +41,9 @@ A small local seller doesn't have one problem, they have many. This is how the l
 
 | The seller's problem | How LetsCatchup solves it |
 |---|---|
-| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. The seller sees them under **Saved your card**, with only what their profile shows everyone, and can open a **private chat**. If the customer leaves **Send my card back** on, the seller gets their card too, with only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
+| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. The seller sees them under **Saved your card**, with only what their profile shows everyone, and can open a **private chat** with them. If the customer leaves **Send my card back** on, the seller gets their card too, with only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
 | **The crowd goes home and is gone.** | Everyone who scanned is saved on both sides, marked **Met in person** with the date and the stall or event. |
-| **No way to reach customers again.** | The seller messages anyone who scanned their QR in a private chat, and the customer can reply or start one from the seller's page. Posts to **People I met**, **Followers** or **Everyone** show in those customers' home feed. No number is ever needed. |
+| **No way to reach customers again.** | The seller messages anyone who scanned their QR in a private chat, and the customer can reply. Any signed-in customer can also message the shop from its page, with **Message** beside **Order**. Posts to **People I met**, **Followers** or **Everyone** show in those customers' home feed. No number is ever needed. |
 | **Telling customers about a sale, a special offer, a new item or upcoming wholesale stock.** | The seller writes a post with a photo, and can attach a menu item with its price and an **Order** button, so "Fresh Khalas dates this week" turns straight into orders. Other businesses that met the seller see these posts too, and can answer a wholesale offer with a partner request. |
 | **Taking orders without losing a cut.** | Customers send an order from the seller's page. The seller accepts, adds a delivery fee or a payment link, and both sides message each other inside that order. Nothing is paid in the app, so there is no commission. |
 | **No shop, no address, no website.** | A free business page with photos, opening hours, a menu in AED and the stall number at the event, plus a print-ready card with the QR on the back. |
@@ -60,7 +60,7 @@ Every feature here also brings customers back to local sellers.
 - **Keep paper cards too.** Take a photo of a business card in English, Arabic or a mix. The app reads it, Arabic digits included, and fills in the details for you to check.
 - **Remember the moment.** Add what you bought, the price, a note, a photo or a voice note, keep it private, and set a reminder to catch up.
 - **Find them again.** Search everyone you met by name, place, product or note, and see their news in your home feed.
-- **Contact a seller without thinking twice.** Scan their QR, message them from their page, and share your own card back only if you want to, with only the details you choose.
+- **Contact a seller without thinking twice.** Scan their QR, or tap **Message** on any shop or home business page. Share your own card back only if you want to, with only the details you choose.
 - **Order and message directly.** Send an order with a note and chat with the seller in the same thread. Nothing is paid in the app, and there is no commission.
 - **Trust real reviews.** Posts that tag a business show **Met in person** or **Ordered** only when that really happened, and you choose who sees each post.
 
@@ -112,7 +112,8 @@ Every feature here also brings customers back to local sellers.
 - **Business pages** with photos, opening hours, a menu with AED prices and **order requests** with no commission. The seller adds a delivery fee or a payment link in the order thread
 - **Explore and search** for people, businesses, menu items, posts and current Dubai events
 - **English and Arabic**, with the whole app switching to right-to-left
-- **Seller chat:** a business sees who scanned its QR in person and can start a private chat, and the customer can reply. No phone number or handle changes hands, and blocking closes the chat
+- **Private messages:** anyone signed in can message any shop or home business. A business sees who scanned its QR in person and can message them. People can message a person once that person follows them, saved or asked for their card, accepted theirs, or met them in person, so following alone isn't enough and strangers can't write in. No phone number or handle changes hands. Blocking closes a chat, the one who writes first can send 3 messages until a reply, and there are hourly limits
+- **Message from anywhere:** shop and people pages, Network contacts, followers and following lists, the met in person list, and a new-chat button with search in Messages
 - Messages and activity, block and report, download or delete your data
 
 ## About the sample content
@@ -131,7 +132,7 @@ flowchart LR
 
 - Every person and business has a QR code. Scanning it creates a two-way connection marked **Met in person**, with the time and the event.
 - A photo of a paper card goes to Workers AI, which returns the name, business, phone, email and more for the user to check before saving.
-- A seller can open a private chat with anyone who scanned their QR in person, and sees only what that person's profile shows everyone.
+- Private chats need a real tie: anyone can write to a shop, and a person can be written to only once they follow you, saved or asked for your card, accepted yours, or met you in person. A seller sees only what a customer's profile shows everyone.
 - Orders and their messages live in one thread between customer and seller. Nothing is paid inside the app, so there is no commission.
 - A post can carry a **Met in person** or **Ordered** badge only when the database shows that meeting or order.
 
