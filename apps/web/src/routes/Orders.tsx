@@ -127,7 +127,10 @@ export function OrderThread() {
   const [link, setLink] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const count = q.data?.request.messages?.length ?? 0;
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [count]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [count]);
 
   const status = useMutation({
     mutationFn: (s: RequestStatus) => api<{ request: TradeRequest }>(`/requests/${id}/status`, { body: { status: s } }),

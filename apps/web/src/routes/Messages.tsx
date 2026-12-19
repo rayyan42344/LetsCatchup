@@ -192,7 +192,10 @@ export function ChatThread() {
   const [askBlock, setAskBlock] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const count = q.data?.chat.messages?.length ?? 0;
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [count]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [count]);
   useEffect(() => {
     if (q.isSuccess) {
       qc.invalidateQueries({ queryKey: ["chats-unread"] });
