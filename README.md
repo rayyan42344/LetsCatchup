@@ -68,9 +68,9 @@ Every feature here also brings customers back to local sellers.
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| ![Make your card](docs/screenshots/01-make-your-card.png) | ![Show your QR](docs/screenshots/02-show-your-qr.png) | ![Met in person](docs/screenshots/03-met-in-person.png) | ![Paper card in Arabic](docs/screenshots/04-paper-card-arabic.png) |
+| <img src="docs/screenshots/01-make-your-card.png" alt="Make your card" width="190"> | <img src="docs/screenshots/02-show-your-qr.png" alt="Show your QR" width="190"> | <img src="docs/screenshots/03-met-in-person.png" alt="Met in person" width="190"> | <img src="docs/screenshots/04-paper-card-arabic.png" alt="Paper card in Arabic" width="190"> |
 | **Make your card.** A seller sets up a free card and page in a minute. | **Show your QR.** Visitors scan it at the stall to save the seller. | **Everyone you met.** The green badge means you met in person. | **Paper cards, even in Arabic.** Read from a photo, ready to check. |
-| ![Remember the moment](docs/screenshots/05-remember-the-moment.png) | ![Festival sellers](docs/screenshots/06-festival-sellers.png) | ![Order and message](docs/screenshots/07-order-and-message.png) | ![Real reviews](docs/screenshots/08-real-reviews.png) |
+| <img src="docs/screenshots/05-remember-the-moment.png" alt="Remember the moment" width="190"> | <img src="docs/screenshots/06-festival-sellers.png" alt="Festival sellers" width="190"> | <img src="docs/screenshots/07-order-and-message.png" alt="Order and message" width="190"> | <img src="docs/screenshots/08-real-reviews.png" alt="Real reviews" width="190"> |
 | **Remember the moment.** What you had, the price, a note and a reminder. | **Every seller at the festival.** Liwa Festival, stall by stall. | **Order and message.** The seller accepts and replies in the same thread. | **Reviews from real visits.** Ratings and posts from people who were there. |
 
 ## Try it in 2 minutes, no setup
