@@ -12,6 +12,8 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 
 **Who it's for:** visitors who meet small sellers at festivals and markets, and the sellers, food trucks, farmers, guides, drivers and home kitchens, who want those customers back.
 
+> **The idea in one line:** a customer can save a stall with one scan, without handing over a phone number, Instagram or LinkedIn, and the seller can still reach them afterwards inside the app. Each side shares only what they choose.
+
 ## Live
 
 **Working app: [letscatchup.theloopboard.com](https://letscatchup.theloopboard.com)**
@@ -39,25 +41,32 @@ The apps we already use don't solve this:
 | Delivery apps | Take a large cut, often 25 to 35% per order ([Khaleej Times](https://www.khaleejtimes.com/business/local/commission-rates-by-delivery-apps-proving-costly-to-uae-restaurants)) |
 | Digital card apps | Made for offices, with paid plans for more |
 
-## What LetsCatchup does
+## How LetsCatchup solves sellers' problems
 
-### For people
+A small seller at a festival doesn't have one problem, they have many. This is how the live app handles each one.
+
+| The seller's problem | How LetsCatchup solves it |
+|---|---|
+| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. If they leave **Send my card back** on, the seller gets their card too, showing only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
+| **The crowd goes home and is gone.** | Everyone who scanned is saved on both sides, marked **Met in person** with the date and the stall or event. |
+| **No way to reach customers again.** | The seller posts to **People I met**, **Followers** or **Everyone**, and the post shows in those customers' home feed, without the seller ever needing their number. |
+| **Telling customers about a sale or a new item.** | A post can show a menu item with its price and an **Order** button, so "Fresh Khalas dates this week" turns straight into orders. |
+| **Taking orders without losing a cut.** | Customers send an order from the seller's page. The seller accepts, adds a delivery fee or a payment link, and both sides message each other inside that order. Nothing is paid in the app, so there is no commission. |
+| **No shop, no address, no website.** | A free business page with photos, opening hours, a menu in AED and the stall number at the event, plus a print-ready card with the QR on the back. |
+| **Hard to find at a big event.** | Every seller at a festival is listed on the event page in Explore, stall by stall. |
+| **Reviews anyone can fake.** | A post that tags a business shows **Met in person** or **Ordered** only when that really happened, and visitors rate how the visit felt. A visitor's moment with a photo or video shows on the seller's page only after the seller approves it. |
+| **Finding stock and partners.** | Businesses send each other partner requests for stock, wholesale, collaboration or event work, with their own message thread. |
+
+## What LetsCatchup does for people
+
 
 - **Save anyone in one scan.** Scan their QR code and you're both saved, marked Met in person, with the date and the event.
 - **Keep paper cards too.** Take a photo of a business card in English, Arabic or a mix. The app reads it, Arabic digits included, and fills in the details for you to check.
 - **Remember the moment.** Add what you bought, the price, a note, a photo or a voice note, keep it private, and set a reminder to catch up.
 - **Find them again.** Search everyone you met by name, place, product or note, and see their news in your home feed.
+- **Contact a seller without thinking twice.** Scan their QR, and share your own card back only if you want to, with only the details you choose.
 - **Order and message directly.** Send an order with a note and chat with the seller in the same thread. Nothing is paid in the app, and there is no commission.
 - **Trust real reviews.** Posts that tag a business show **Met in person** or **Ordered** only when that really happened, and you choose who sees each post.
-
-### For sellers
-
-- **A free business card and page** with a menu in AED, photos, opening hours and the stall number at the event, with no shop or website needed.
-- **A printable card with a QR code** for the counter, so every walk-in becomes a follower you can reach again.
-- **Orders with no commission.** Accept, add a delivery fee or a payment link, and reply to the customer in the order thread.
-- **Partner requests** to other businesses for stock, wholesale, collaboration or event work.
-- **Feedback from real visitors**, shown as how the visit felt, from people who actually came.
-- **Show up at events.** Every seller at a festival is listed on the event page in Explore, stall by stall.
 
 ## Screens from the live app
 
@@ -141,6 +150,7 @@ We tested it with three real users, and their feedback shaped every fix since.
 
 ## What's next
 
+- Let a seller start a private chat with someone who scanned their stall. Today the seller reaches them through posts, and the two message each other inside an order or request.
 - Bring it to sellers at Al Dhafra events, starting with Liwa Festival and Al Dhafra Festival in Madinat Zayed.
 - Printed QR cards for stalls that sellers can pick up at the event.
 - Event organisers adding every seller and stall number in one go, so visitors find them on day one.
