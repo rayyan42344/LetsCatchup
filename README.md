@@ -20,7 +20,7 @@ The app opens on any phone or computer with no install, and you can look around 
 
 Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens face to face at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. Liwa Festival alone draws more than 700,000 visitors in about three weeks ([Khaleej Times](https://www.khaleejtimes.com/travel/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app)). The local sellers who serve them are often family businesses and home kitchens with no shop, no address and little presence online.
 
-![A visitor meets four sellers, saves only numbers, and can't tell them apart a week later. The sellers lose the crowd too.](docs/screenshots/00-the-problem.png)
+![The problem: Al Dhafra is 71% of the Emirate of Abu Dhabi and Liwa Festival draws 700,000+ visitors. At the stall, customers won't share a number. When the season ends the crowd goes home and the seller can't reach them. Weeks later the seller has new stock and no one to tell. A seller needs to keep customers without their number, reach them in a private chat, and tell them about offers.](docs/screenshots/00-the-problem.png)
 
 - **For local sellers:** when the festival ends, the crowd goes home. A stall with no shop or website has almost no way to reach those customers again, and customers rarely hand over their number.
 - **For their customers:** a week later the phone says "Ahmed", "Ahmed 2" and "Desert guy". There is no record of who was who, where they met or what they bought, so they can't come back even when they want to.
@@ -41,9 +41,9 @@ A small local seller doesn't have one problem, they have many. This is how the l
 
 | The seller's problem | How LetsCatchup solves it |
 |---|---|
-| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. If they leave **Send my card back** on, the seller gets their card too, showing only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
+| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. The seller sees them under **Saved your card**, with only what their profile shows everyone, and can open a **private chat**. If the customer leaves **Send my card back** on, the seller gets their card too, with only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
 | **The crowd goes home and is gone.** | Everyone who scanned is saved on both sides, marked **Met in person** with the date and the stall or event. |
-| **No way to reach customers again.** | The seller posts to **People I met**, **Followers** or **Everyone**, and the post shows in those customers' home feed, without the seller ever needing their number. |
+| **No way to reach customers again.** | The seller messages anyone who scanned their QR in a private chat, and the customer can reply or start one from the seller's page. Posts to **People I met**, **Followers** or **Everyone** show in those customers' home feed. No number is ever needed. |
 | **Telling customers about a sale, a special offer, a new item or upcoming wholesale stock.** | The seller writes a post with a photo, and can attach a menu item with its price and an **Order** button, so "Fresh Khalas dates this week" turns straight into orders. Other businesses that met the seller see these posts too, and can answer a wholesale offer with a partner request. |
 | **Taking orders without losing a cut.** | Customers send an order from the seller's page. The seller accepts, adds a delivery fee or a payment link, and both sides message each other inside that order. Nothing is paid in the app, so there is no commission. |
 | **No shop, no address, no website.** | A free business page with photos, opening hours, a menu in AED and the stall number at the event, plus a print-ready card with the QR on the back. |
@@ -60,24 +60,36 @@ Every feature here also brings customers back to local sellers.
 - **Keep paper cards too.** Take a photo of a business card in English, Arabic or a mix. The app reads it, Arabic digits included, and fills in the details for you to check.
 - **Remember the moment.** Add what you bought, the price, a note, a photo or a voice note, keep it private, and set a reminder to catch up.
 - **Find them again.** Search everyone you met by name, place, product or note, and see their news in your home feed.
-- **Contact a seller without thinking twice.** Scan their QR, and share your own card back only if you want to, with only the details you choose.
+- **Contact a seller without thinking twice.** Scan their QR, message them from their page, and share your own card back only if you want to, with only the details you choose.
 - **Order and message directly.** Send an order with a note and chat with the seller in the same thread. Nothing is paid in the app, and there is no commission.
 - **Trust real reviews.** Posts that tag a business show **Met in person** or **Ordered** only when that really happened, and you choose who sees each post.
 
 ## Screens from the live app
 
+**For local sellers**
+
 <table>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/01-make-your-card.png" alt="Make your card" width="180"><br><sub><b>Make your card.</b> A seller sets up a free card and page in a minute.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/02-show-your-qr.png" alt="Show your QR" width="180"><br><sub><b>Show your QR.</b> Visitors scan it at the stall to save the seller.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/03-met-in-person.png" alt="Met in person" width="180"><br><sub><b>Everyone you met.</b> The green badge means you met in person.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/04-paper-card-arabic.png" alt="Paper card in Arabic" width="180"><br><sub><b>Paper cards, even in Arabic.</b> Read from a photo, ready to check.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/02-show-your-qr.png" alt="Show your QR" width="180"><br><sub><b>Show your QR.</b> Customers scan it at the stall. No number needed.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/09-who-saved-your-card.png" alt="Who saved your card" width="180"><br><sub><b>Who saved your card.</b> Everyone who scanned, with only what they show everyone.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/10-seller-chat.png" alt="Private chat" width="180"><br><sub><b>Private chat.</b> The seller writes first, the customer replies.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/11-post-an-offer.png" alt="Post an offer" width="180"><br><sub><b>Tell them what is new.</b> A post with the item and its price.</sub></td>
 </tr>
 <tr>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/07-order-and-message.png" alt="Order and message" width="180"><br><sub><b>Orders, no commission.</b> Accept and reply in the same thread.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/01-make-your-card.png" alt="Make your card" width="180"><br><sub><b>Free card and page.</b> Set up in a minute, with the stall number.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/06-festival-sellers.png" alt="Festival sellers" width="180"><br><sub><b>Found at the festival.</b> Liwa Festival, stall by stall.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/08-real-reviews.png" alt="Real reviews" width="180"><br><sub><b>Reviews from real visits.</b> Met in person counts on the seller page.</sub></td>
+</tr>
+</table>
+
+**For their customers**
+
+<table>
+<tr>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/03-met-in-person.png" alt="Met in person" width="180"><br><sub><b>Everyone you met.</b> The green badge means you met in person.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/04-paper-card-arabic.png" alt="Paper card in Arabic" width="180"><br><sub><b>Paper cards, even in Arabic.</b> Read from a photo, ready to check.</sub></td>
 <td width="25%" align="center" valign="top"><img src="docs/screenshots/05-remember-the-moment.png" alt="Remember the moment" width="180"><br><sub><b>Remember the moment.</b> What you had, the price, a note and a reminder.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/06-festival-sellers.png" alt="Festival sellers" width="180"><br><sub><b>Every seller at the festival.</b> Liwa Festival, stall by stall.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/07-order-and-message.png" alt="Order and message" width="180"><br><sub><b>Order and message.</b> The seller accepts and replies in the same thread.</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/screenshots/08-real-reviews.png" alt="Real reviews" width="180"><br><sub><b>Reviews from real visits.</b> Ratings and posts from people who were there.</sub></td>
 </tr>
 </table>
 
@@ -100,6 +112,7 @@ Every feature here also brings customers back to local sellers.
 - **Business pages** with photos, opening hours, a menu with AED prices and **order requests** with no commission. The seller adds a delivery fee or a payment link in the order thread
 - **Explore and search** for people, businesses, menu items, posts and current Dubai events
 - **English and Arabic**, with the whole app switching to right-to-left
+- **Seller chat:** a business sees who scanned its QR in person and can start a private chat, and the customer can reply. No phone number or handle changes hands, and blocking closes the chat
 - Messages and activity, block and report, download or delete your data
 
 ## About the sample content
@@ -118,7 +131,8 @@ flowchart LR
 
 - Every person and business has a QR code. Scanning it creates a two-way connection marked **Met in person**, with the time and the event.
 - A photo of a paper card goes to Workers AI, which returns the name, business, phone, email and more for the user to check before saving.
-- Orders and messages live in one thread between customer and seller. Nothing is paid inside the app, so there is no commission.
+- A seller can open a private chat with anyone who scanned their QR in person, and sees only what that person's profile shows everyone.
+- Orders and their messages live in one thread between customer and seller. Nothing is paid inside the app, so there is no commission.
 - A post can carry a **Met in person** or **Ordered** badge only when the database shows that meeting or order.
 
 ## Tech and running locally
@@ -154,7 +168,6 @@ We tested it with three real users, and their feedback shaped every fix since.
 
 ## What's next
 
-- Let a seller start a private chat with someone who scanned their stall. Today the seller reaches them through posts, and the two message each other inside an order or request.
 - Bring it to sellers at Al Dhafra events, starting with Liwa Festival and Al Dhafra Festival in Madinat Zayed.
 - Printed QR cards for stalls that sellers can pick up at the event.
 - Event organisers adding every seller and stall number in one go, so visitors find them on day one.
