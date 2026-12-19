@@ -163,6 +163,8 @@ We tested it with three real users, and their feedback shaped every fix since.
 
 Team The One, Tatweer Hackathon, Track 2: Community.
 
+- **Rayyan Burondkar**, team leader: idea, design and build
+
 ## Licence
 
 Copyright (C) 2026 the LetsCatchup team (github.com/rayyan42344). Open source under the [GNU AGPL v3.0](LICENSE). The LetsCatchup name and logo are not covered, see [TRADEMARKS.md](TRADEMARKS.md). Sample photos are from Unsplash.
