@@ -10,17 +10,11 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 
 **[▶ Watch the 3-minute demo](https://letscatchup.theloopboard.com/demo/letscatchup-demo.mp4)** · **[Open the live app](https://letscatchup.theloopboard.com)** · **[Try it with a demo account](#try-it-in-2-minutes-no-setup)** · [Download the video](docs/demo/letscatchup-demo.mp4)
 
+The app opens on any phone or computer with no install, and you can look around without an account. A clickable prototype of the first design is at [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com).
+
 **Who it's for:** visitors who meet small sellers at festivals and markets, and the sellers, food trucks, farmers, guides, drivers and home kitchens, who want those customers back.
 
 > **The idea in one line:** a customer can save a stall with one scan, without handing over a phone number, Instagram or LinkedIn, and the seller can still reach them afterwards inside the app. Each side shares only what they choose.
-
-## Live
-
-**Working app: [letscatchup.theloopboard.com](https://letscatchup.theloopboard.com)**
-
-It opens on any phone or computer with no install, and you can look around without an account. It can also be added to the Home Screen like an app.
-
-Clickable prototype of the first design: [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com)
 
 ## The problem
 
@@ -77,20 +71,18 @@ A small seller at a festival doesn't have one problem, they have many. This is h
 | ![Remember the moment](docs/screenshots/05-remember-the-moment.png) | ![Festival sellers](docs/screenshots/06-festival-sellers.png) | ![Order and message](docs/screenshots/07-order-and-message.png) | ![Real reviews](docs/screenshots/08-real-reviews.png) |
 | **Remember the moment.** What you had, the price, a note and a reminder. | **Every seller at the festival.** Liwa Festival, stall by stall. | **Order and message.** The seller accepts and replies in the same thread. | **Reviews from real visits.** Ratings and posts from people who were there. |
 
-## Why it fits Al Dhafra
-
-Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. The sellers there are often family businesses and home kitchens that only meet their customers face to face. LetsCatchup starts from that face-to-face meeting, works without a shop or address, reads Arabic and English, and lets the seller keep every customer after the event ends.
-
 ## Try it in 2 minutes, no setup
 
 1. Open [letscatchup.theloopboard.com](https://letscatchup.theloopboard.com) on your phone.
-2. Tap **Explore**. Swipe through the events on now in Dubai and the new accounts, then scroll the latest posts.
+2. Tap **Explore** and open **Liwa Festival** to see its sellers, stall by stall.
 3. Open [Dunebrew Coffee Cart](https://letscatchup.theloopboard.com/p/dunebrew), a business page with its menu in AED, reviews and posts.
-4. Tap **Follow** or **Order**. You are asked to sign in with a code sent to your email, then the action carries on.
-   To skip the code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`.
-   These are shared demo accounts with a ready-made profile: Sara H. and Majlis Tea House.
+4. Tap **Follow** or **Order**. To skip the email code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`. These shared demo accounts are Sara H. and Majlis Tea House.
 5. Go to **Profile** and open **My QR**. That is the code someone scans to save you as Met in person.
 6. Tap **Scan**, choose **Paper card**, and take or upload a photo of any business card.
+
+## Why it fits Al Dhafra
+
+Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. The sellers there are often family businesses and home kitchens that only meet their customers face to face. LetsCatchup starts from that face-to-face meeting, works without a shop or address, reads Arabic and English, and lets the seller keep every customer after the event ends.
 
 ## What works today
 
@@ -125,6 +117,11 @@ flowchart LR
 
 ## Tech and running locally
 
+React web app and a Hono API on Cloudflare Workers, with D1, R2 and Workers AI.
+
+<details>
+<summary>Folders and how to run it locally</summary>
+
 | Folder | What it is |
 |---|---|
 | `apps/web` | The web app: React, Vite, Tailwind, installable as a PWA |
@@ -143,6 +140,8 @@ pnpm dev
 ```
 
 The app runs on http://localhost:5173. To put it live, see [DEPLOY.md](DEPLOY.md).
+
+</details>
 
 ## Tested with real people
 
