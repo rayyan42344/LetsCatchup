@@ -10,7 +10,7 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 
 **[▶ Watch the 3-minute demo](https://letscatchup.theloopboard.com/demo/letscatchup-demo.mp4)** · **[Open the live app](https://letscatchup.theloopboard.com)** · **[Try it with a demo account](#try-it-in-2-minutes-no-setup)** · [Download the video](docs/demo/letscatchup-demo.mp4)
 
-The app opens on any phone or computer with no install, and you can look around without an account. A clickable prototype of the first design is at [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com).
+The app opens on any phone or computer with no install, and you can look around without an account.
 
 **Who it's for:** first, the local sellers and residents of Al Dhafra and places like it, food trucks, date farmers, guides, drivers, craft stalls and home kitchens. Then the visitors and neighbours who buy from them and want to find them again.
 
@@ -133,7 +133,6 @@ React web app and a Hono API on Cloudflare Workers, with D1, R2 and Workers AI.
 | `apps/web` | The web app: React, Vite, Tailwind, installable as a PWA |
 | `apps/api` | The API: Hono on a Cloudflare Worker, D1 database, R2 for photos, Workers AI for reading cards |
 | `packages/shared` | Types and checks used by both |
-| `prototype` | The clickable prototype |
 | `brand` | Logo files and brand guidelines |
 
 You need Node 20+ and pnpm.
