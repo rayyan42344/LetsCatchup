@@ -205,7 +205,7 @@ export function OrderNew() {
           <label className="label" htmlFor="note">
             {mode === "custom" ? "What should they change?" : "Note (optional)"}
           </label>
-          <textarea id="note" className="field min-h-24" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Size, colour, when you need it, delivery area…" />
+          <textarea id="note" className="field h-auto min-h-24 py-2.5 leading-5" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Size, colour, when you need it, delivery area…" />
         </div>
         <p className="text-xs text-muted">Nothing is paid here. {p.name} replies with the total, any delivery fee and how to pay.</p>
         <ErrorNote error={send.error} />
@@ -264,7 +264,7 @@ export function PartnerNew() {
           </label>
           <textarea
             id="pnote"
-            className="field min-h-32"
+            className="field h-auto min-h-32 py-2.5 leading-5"
             maxLength={1000}
             required
             value={note}

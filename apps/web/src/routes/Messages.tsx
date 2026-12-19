@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { MetBadge, ProfileAvatar } from "../components/contact";
+import { ComposeBox } from "../components/ComposeBox";
 import { Icon } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
@@ -272,16 +273,7 @@ export function ChatThread() {
             <label htmlFor="chat-msg" className="sr-only">
               {t("chat.placeholder")}
             </label>
-            <textarea
-              id="chat-msg"
-              rows={1}
-              className="field max-h-32 min-h-11 flex-1 resize-none"
-              maxLength={2000}
-              placeholder={t("chat.placeholder")}
-              value={text}
-              disabled={closed}
-              onChange={(e) => setText(e.target.value)}
-            />
+            <ComposeBox id="chat-msg" placeholder={t("chat.placeholder")} value={text} disabled={closed} onChange={setText} />
             <button className="btn-primary h-11 px-4" disabled={!canSend}>
               {send.isPending ? "…" : t("chat.send")}
             </button>

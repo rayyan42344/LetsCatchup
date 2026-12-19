@@ -33,7 +33,7 @@ export function ReportSheet({ targetType, targetId, name, onClose }: { targetTyp
       <label className="label mt-2" htmlFor="report-detail">
         Anything else? (optional)
       </label>
-      <textarea id="report-detail" className="field min-h-20" maxLength={400} value={detail} onChange={(e) => setDetail(e.target.value)} />
+      <textarea id="report-detail" className="field h-auto min-h-20 py-2.5 leading-5" maxLength={400} value={detail} onChange={(e) => setDetail(e.target.value)} />
       <ErrorNote error={send.error} />
       <button className="btn-primary mt-3 w-full" disabled={!reason || send.isPending} onClick={() => send.mutate()}>
         {send.isPending ? "Sending…" : "Send report"}

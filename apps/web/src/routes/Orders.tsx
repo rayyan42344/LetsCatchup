@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { MetBadge, ProfileAvatar } from "../components/contact";
+import { ComposeBox } from "../components/ComposeBox";
 import { Icon } from "../components/Icon";
 import { Tip } from "../components/Tip";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
@@ -303,7 +304,7 @@ export function OrderThread() {
             <label htmlFor="msg" className="sr-only">
               Message
             </label>
-            <textarea id="msg" rows={1} className="field max-h-32 min-h-11 flex-1 resize-none" maxLength={2000} placeholder="Message" value={text} onChange={(e) => setText(e.target.value)} />
+            <ComposeBox id="msg" placeholder="Message" value={text} onChange={setText} />
             <button className="btn-primary h-11 px-4" disabled={!canSend}>
               {send.isPending ? "…" : "Send"}
             </button>
