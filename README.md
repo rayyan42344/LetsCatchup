@@ -66,12 +66,20 @@ Every feature here also brings customers back to local sellers.
 
 ## Screens from the live app
 
-| | | | |
-|:-:|:-:|:-:|:-:|
-| <img src="docs/screenshots/01-make-your-card.png" alt="Make your card" width="190"> | <img src="docs/screenshots/02-show-your-qr.png" alt="Show your QR" width="190"> | <img src="docs/screenshots/03-met-in-person.png" alt="Met in person" width="190"> | <img src="docs/screenshots/04-paper-card-arabic.png" alt="Paper card in Arabic" width="190"> |
-| **Make your card.** A seller sets up a free card and page in a minute. | **Show your QR.** Visitors scan it at the stall to save the seller. | **Everyone you met.** The green badge means you met in person. | **Paper cards, even in Arabic.** Read from a photo, ready to check. |
-| <img src="docs/screenshots/05-remember-the-moment.png" alt="Remember the moment" width="190"> | <img src="docs/screenshots/06-festival-sellers.png" alt="Festival sellers" width="190"> | <img src="docs/screenshots/07-order-and-message.png" alt="Order and message" width="190"> | <img src="docs/screenshots/08-real-reviews.png" alt="Real reviews" width="190"> |
-| **Remember the moment.** What you had, the price, a note and a reminder. | **Every seller at the festival.** Liwa Festival, stall by stall. | **Order and message.** The seller accepts and replies in the same thread. | **Reviews from real visits.** Ratings and posts from people who were there. |
+<table>
+<tr>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/01-make-your-card.png" alt="Make your card" width="180"><br><sub><b>Make your card.</b> A seller sets up a free card and page in a minute.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/02-show-your-qr.png" alt="Show your QR" width="180"><br><sub><b>Show your QR.</b> Visitors scan it at the stall to save the seller.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/03-met-in-person.png" alt="Met in person" width="180"><br><sub><b>Everyone you met.</b> The green badge means you met in person.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/04-paper-card-arabic.png" alt="Paper card in Arabic" width="180"><br><sub><b>Paper cards, even in Arabic.</b> Read from a photo, ready to check.</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/05-remember-the-moment.png" alt="Remember the moment" width="180"><br><sub><b>Remember the moment.</b> What you had, the price, a note and a reminder.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/06-festival-sellers.png" alt="Festival sellers" width="180"><br><sub><b>Every seller at the festival.</b> Liwa Festival, stall by stall.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/07-order-and-message.png" alt="Order and message" width="180"><br><sub><b>Order and message.</b> The seller accepts and replies in the same thread.</sub></td>
+<td width="25%" align="center" valign="top"><img src="docs/screenshots/08-real-reviews.png" alt="Real reviews" width="180"><br><sub><b>Reviews from real visits.</b> Ratings and posts from people who were there.</sub></td>
+</tr>
+</table>
 
 ## Try it in 2 minutes, no setup
 
