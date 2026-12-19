@@ -205,6 +205,39 @@ export interface TradeRequest {
   messages?: RequestMessage[];
 }
 
+/** A private chat between a seller and someone they met in person (one of them scanned the other's QR). */
+export interface ChatMessage {
+  id: string;
+  fromMe: boolean;
+  text: string;
+  createdAt: number;
+}
+
+export interface Chat {
+  id: string;
+  other: Pick<PublicProfile, "id" | "username" | "name" | "kind" | "logoKey">;
+  lastText?: string;
+  lastFromMe: boolean;
+  unread: boolean;
+  /** Where and when they met in person, from the scan. */
+  place?: string;
+  metAt?: number;
+  /** Either side has blocked the other: the chat stays readable but closed. */
+  blocked?: boolean;
+  /** The one who started can send this many more messages before the other side replies (absent when there is no limit). */
+  sendsLeft?: number;
+  updatedAt: number;
+  messages?: ChatMessage[];
+}
+
+/** Someone who saved this business by scanning its QR in person, with their public profile. */
+export interface Saver {
+  profile: PublicProfile;
+  metAt: number;
+  place?: string;
+  chatId?: string;
+}
+
 export type ActivityKind =
   | "order"
   | "partner"
@@ -217,7 +250,8 @@ export type ActivityKind =
   | "contact_request"
   | "contact_accepted"
   | "card_shared"
-  | "tagged";
+  | "tagged"
+  | "chat_message";
 
 export interface ActivityItem {
   id: string;

@@ -21,6 +21,7 @@ const ICON: Record<ActivityKind, IconName> = {
   contact_accepted: "bookmark",
   card_shared: "bookmark",
   tagged: "tag",
+  chat_message: "chat",
 };
 
 /** Where tapping an item goes. */
@@ -36,6 +37,8 @@ function target(a: ActivityItem): string | undefined {
       return "/me/shared";
     case "contact_request":
       return "/requests";
+    case "chat_message":
+      return a.refId ? `/messages/${a.refId}` : "/messages";
     default:
       return a.actor ? `/p/${a.actor.username}` : undefined;
   }

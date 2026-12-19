@@ -39,6 +39,8 @@ const OrderNew = lazy(() => import("./routes/Order").then((m) => ({ default: m.O
 const PartnerNew = lazy(() => import("./routes/Order").then((m) => ({ default: m.PartnerNew })));
 const Orders = lazy(() => import("./routes/Orders").then((m) => ({ default: m.Orders })));
 const OrderThread = lazy(() => import("./routes/Orders").then((m) => ({ default: m.OrderThread })));
+const Messages = lazy(() => import("./routes/Messages").then((m) => ({ default: m.Messages })));
+const ChatThread = lazy(() => import("./routes/Messages").then((m) => ({ default: m.ChatThread })));
 const PrivacyPolicy = lazy(() => import("./routes/Legal").then((m) => ({ default: m.PrivacyPolicy })));
 const Terms = lazy(() => import("./routes/Legal").then((m) => ({ default: m.Terms })));
 
@@ -109,6 +111,7 @@ const routes = [
           { path: "/requests", element: <Requests /> },
           { path: "/activity", element: <Activity /> },
           { path: "/orders", element: <Orders /> },
+          { path: "/messages", element: <Messages /> },
         ],
       },
     ],
@@ -138,6 +141,7 @@ const routes = [
           { path: "/order/:username", element: <OrderNew /> },
           { path: "/partner/:username", element: <PartnerNew /> },
           { path: "/orders/:id", element: <OrderThread /> },
+          { path: "/messages/:id", element: <ChatThread /> },
           { path: "/post/new", element: <PostNew /> },
         ],
       },

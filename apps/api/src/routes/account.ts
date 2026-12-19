@@ -135,6 +135,10 @@ export const account = new Hono<AppEnv>()
       orderMessages: await per(
         "SELECT m.* FROM request_messages m JOIN requests r ON r.id = m.request_id WHERE r.from_profile_id IN ($IDS) OR r.to_profile_id IN ($IDS)",
       ),
+      chats: await per("SELECT * FROM chats WHERE a_profile_id IN ($IDS) OR b_profile_id IN ($IDS)"),
+      chatMessages: await per(
+        "SELECT m.* FROM chat_messages m JOIN chats ch ON ch.id = m.chat_id WHERE ch.a_profile_id IN ($IDS) OR ch.b_profile_id IN ($IDS)",
+      ),
       feelings: await per("SELECT * FROM feelings WHERE rater_profile_id IN ($IDS)"),
       reactions: await per("SELECT * FROM reactions WHERE profile_id IN ($IDS)"),
       blocks: await per("SELECT * FROM blocks WHERE blocker_profile_id IN ($IDS)"),

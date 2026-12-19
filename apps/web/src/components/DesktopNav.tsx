@@ -1,6 +1,7 @@
 import { NavLink, Link, useLocation } from "react-router";
 import { useSession } from "../lib/session";
 import { useUnread } from "../lib/unread";
+import { useChatUnread } from "../lib/chats";
 import { useWide } from "../lib/wide";
 import { Icon, type IconName } from "./Icon";
 import { QrImage } from "./QrImage";
@@ -13,6 +14,7 @@ const ITEMS: { to: string; label: string; icon: IconName; member?: boolean }[] =
   { to: "/explore", label: "Explore", icon: "explore" },
   { to: "/scan", label: "Scan", icon: "scan" },
   { to: "/wallet", label: "Network", icon: "people", member: true },
+  { to: "/messages", label: "Messages", icon: "chat", member: true },
   { to: "/activity", label: "Activity", icon: "bell", member: true },
   { to: "/me", label: "Profile", icon: "user", member: true },
 ];
@@ -26,9 +28,10 @@ export function DesktopNav() {
   return wide ? <SideMenu /> : null;
 }
 
-function UnreadCount() {
-  const unread = useUnread();
-  const n = unread.data ?? 0;
+function UnreadCount({ chats = false }: { chats?: boolean }) {
+  const activity = useUnread();
+  const chat = useChatUnread();
+  const n = (chats ? chat.data : activity.data) ?? 0;
   if (n <= 0) return null;
   return (
     <span className="min-w-5 rounded-full bg-love px-1.5 text-center text-xs font-bold leading-5 text-white">
@@ -64,6 +67,7 @@ function SideMenu() {
                     <Icon name={i.icon} size={26} filled={isActive} />
                     <span className="flex-1">{i.label}</span>
                     {i.to === "/activity" && <UnreadCount />}
+                    {i.to === "/messages" && <UnreadCount chats />}
                   </>
                 )}
               </NavLink>

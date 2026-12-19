@@ -196,6 +196,9 @@ export const requestMessageSchema = z
   })
   .refine((m) => m.text || m.deliveryFee !== undefined || m.paymentLink, "Write a message");
 
+export const chatStartSchema = z.object({ to: usernameSchema });
+export const chatMessageSchema = z.object({ text: z.string().trim().min(1, "Write a message").max(2000) });
+
 export const reportSchema = z.object({
   targetType: z.enum(REPORT_TARGETS),
   targetId: z.string().trim().min(1).max(64),

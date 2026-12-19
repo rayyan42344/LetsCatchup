@@ -12,6 +12,7 @@ import { Sheet, SheetButton } from "../components/Sheet";
 import { BusinessCard, CARD_COLORS, Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { money, telLink, whatsappLink, withScheme } from "../lib/format";
+import { MessageButton } from "./Messages";
 import { useGate } from "../lib/gate";
 import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
@@ -252,6 +253,7 @@ export default function PublicProfile() {
                 )
               )}
             </div>
+            {me && <MessageButton username={p.username} primary={!isBiz} />}
           </div>
         )
       )}

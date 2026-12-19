@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import type { AppEnv, Env } from "./env";
 import { auth } from "./routes/auth";
 import { cards } from "./routes/cards";
+import { chats } from "./routes/chats";
 import { connections } from "./routes/connections";
 import { directory } from "./routes/directory";
 import { media } from "./routes/media";
@@ -25,6 +26,7 @@ const api = new Hono<AppEnv>()
   .route("/media", media)
   .route("/requests", requests)
   .route("/cards", cards)
+  .route("/chats", chats)
   .get("/health", async (c) => {
     const ok = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>().catch(() => null);
     return c.json({ ok: !!ok, time: Date.now() }, ok ? 200 : 503);

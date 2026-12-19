@@ -1,4 +1,4 @@
-import { displayName, type Post, type PublicProfile, type WalletEntry } from "@lcu/shared/core";
+import { displayName, type Post, type PublicProfile, type Saver, type WalletEntry } from "@lcu/shared/core";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router";
 import { momentSummary, ProfileAvatar } from "../components/contact";
@@ -12,6 +12,8 @@ import { timeAgo } from "../lib/format";
 import { prefs, usePrefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
 import { useUnread } from "../lib/unread";
+import { useChatUnread } from "../lib/chats";
+import { useLang } from "../lib/i18n";
 import { useWide } from "../lib/wide";
 import { BusinessRow, eventPath, type EventInfo } from "./Explore";
 
@@ -205,6 +207,7 @@ function BusinessStart() {
           </Link>
         </div>
       </div>
+      <SaversCard />
       <p className="mx-4 mt-3 rounded-2xl bg-wash px-4 py-3 text-sm">
         {stats?.feeling?.goodShare != null ? (
           <>
@@ -218,11 +221,44 @@ function BusinessStart() {
   );
 }
 
+/** A business's way in to the people who scanned its QR: their faces, a count, and Message. */
+function SaversCard() {
+  const { t } = useLang();
+  const { profile } = useSession();
+  const q = useQuery({ queryKey: ["savers", profile?.id], queryFn: () => api<{ savers: Saver[] }>("/chats/savers") });
+  const savers = q.data?.savers ?? [];
+  return (
+    <Link to="/messages?tab=people" className="mx-4 mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-ink">
+        <Icon name="chat" size={22} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <b className="block">
+          {t("chat.homeTitle")}
+          {q.isSuccess ? ` (${savers.length})` : ""}
+        </b>
+        <span className="block text-sm text-muted">{t("chat.homeSub")}</span>
+      </span>
+      {savers.length > 0 && (
+        <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse" aria-hidden>
+          {savers.slice(0, 3).map((s) => (
+            <span key={s.profile.id} className="rounded-full ring-2 ring-white">
+              <ProfileAvatar profile={s.profile} name={s.profile.name} size={28} />
+            </span>
+          ))}
+        </span>
+      )}
+      <Icon name="right" size={18} className="shrink-0 text-muted" />
+    </Link>
+  );
+}
+
 function MemberHome() {
   const { profile } = useSession();
   const recent = useQuery({ queryKey: ["wallet", "all", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=all&q=") });
   const followup = useQuery({ queryKey: ["wallet", "followup", ""], queryFn: () => api<{ entries: WalletEntry[] }>("/connections?filter=followup&q=") });
   const unread = useUnread();
+  const chatUnread = useChatUnread();
   const feed = useInfiniteQuery({
     queryKey: ["feed", profile?.id],
     queryFn: ({ pageParam }) => api<{ posts: Post[]; next: string | null }>(`/feed${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ""}`),
@@ -246,6 +282,10 @@ function MemberHome() {
               <span className="grid size-8 place-items-center rounded-full bg-brand text-white">
                 <Icon name="plus" size={20} />
               </span>
+            </Link>
+            <Link to="/messages" className="icon-btn relative" aria-label={chatUnread.data ? `Messages, ${chatUnread.data} new` : "Messages"}>
+              <Icon name="chat" />
+              {!!chatUnread.data && <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full border-2 border-white bg-love" />}
             </Link>
             <Link to="/activity" className="icon-btn relative" aria-label={n ? `Activity, ${n} new` : "Activity"}>
               <Icon name="bell" />
