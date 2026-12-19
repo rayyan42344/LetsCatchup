@@ -25,6 +25,11 @@ export function RouteError() {
             ? "A new version is ready. Tap Reload to open it."
             : "This screen didn't load. Reloading usually fixes it."}
       </p>
+      {!stale && err != null && (
+        <p className="break-all text-[11px] text-muted" aria-label="Error details">
+          {err instanceof Error ? err.message : String((err as { statusText?: string })?.statusText ?? err)}
+        </p>
+      )}
       {!reloading && (
         <div className="mt-2 flex w-full flex-col gap-2">
           <button className="btn-primary" onClick={() => location.reload()}>
