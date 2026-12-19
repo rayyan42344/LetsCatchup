@@ -119,6 +119,8 @@ const en = {
   "met.emptyTitle": "No one yet",
   "met.empty": "When someone scans your QR in person, they show up here.",
   "met.showQr": "Show my QR",
+  "chat.rowHint": "Private chats with people and places you know",
+  "chat.unreadHint": "{n} new",
 };
 
 type Key = keyof typeof en;
@@ -238,6 +240,8 @@ const ar: Record<Key, string> = {
   "met.emptyTitle": "لا أحد بعد",
   "met.empty": "عندما يمسح أحد رمز QR الخاص بك وجهاً لوجه، يظهر هنا.",
   "met.showQr": "اعرض رمزي",
+  "chat.rowHint": "محادثات خاصة مع أشخاص وأماكن تعرفها",
+  "chat.unreadHint": "{n} جديدة",
 };
 
 export type Lang = "en" | "ar";

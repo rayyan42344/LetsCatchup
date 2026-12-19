@@ -52,7 +52,16 @@ export function Activity() {
   }, [q.isSuccess, qc]);
   return (
     <div className="pb-8">
-      <TopBar back title="Activity" right={<Link to="/orders" className="px-3 text-sm font-semibold text-brand">Orders</Link>} />
+      <TopBar back title="Activity" right={
+          <>
+            <Link to="/messages" className="px-2 text-sm font-semibold text-brand">
+              Messages
+            </Link>
+            <Link to="/orders" className="px-3 text-sm font-semibold text-brand">
+              Orders
+            </Link>
+          </>
+        } />
       {q.isPending ? (
         <Spinner />
       ) : q.error ? (

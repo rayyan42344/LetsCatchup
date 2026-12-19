@@ -8,6 +8,8 @@ import { Avatar, BusinessCard, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 import { useSession } from "../lib/session";
 import { useWide } from "../lib/wide";
+import { useChatUnread } from "../lib/chats";
+import { useLang } from "../lib/i18n";
 import { Posts } from "../components/PostsList";
 import { SignOutButton } from "../components/SignOut";
 import { useFollows } from "./Follows";
@@ -32,6 +34,8 @@ export default function Me() {
   const requests = useQuery({ queryKey: ["requests"], queryFn: () => api<{ requests: IncomingRequest[] }>("/connections/requests") });
   const follows = useFollows();
   const wide = useWide();
+  const chatUnread = useChatUnread();
+  const { t } = useLang();
   if (!profile) return null;
   const isBiz = profile.kind !== "personal";
   const n = requests.data?.requests.length ?? 0;
@@ -120,6 +124,13 @@ export default function Me() {
       <nav className="mt-5 divide-y divide-line border-y border-line" aria-label="Settings">
         <Row to="/me/qr" icon="qr" label="My QR code" hint={isBiz ? "Print it for your counter or packaging" : "Changes every minute"} />
         <Row to="/requests" icon="people" label="Card requests" hint={n ? `${n} waiting` : "People who want your details"} dot={n > 0} />
+        <Row
+          to="/messages"
+          icon="chat"
+          label={t("chat.title")}
+          hint={chatUnread.data ? t("chat.unreadHint").replace("{n}", String(chatUnread.data)) : t("chat.rowHint")}
+          dot={!!chatUnread.data}
+        />
         <Row to="/orders" icon="receipt" label="Orders" hint={isBiz ? "Orders and partner requests" : "Orders you've sent"} />
         <Row to="/activity" icon="bell" label="Activity" hint="Replies, follows and shared moments" />
         {isBiz && <Row to="/me/shared" icon="note" label="Shared with you" hint="Visitor moments waiting for your yes" />}
