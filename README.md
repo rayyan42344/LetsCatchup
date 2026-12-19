@@ -14,6 +14,12 @@ It opens on any phone or computer with no install, and you can look around witho
 
 Clickable prototype of the first design: [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com)
 
+## Demo video
+
+[![Watch the 3-minute LetsCatchup demo](docs/demo/demo-poster.jpg)](docs/demo/letscatchup-demo.mp4)
+
+A 3-minute story of one weekend at Liwa Festival, with voiceover: the people Sara meets, why their numbers get lost, and how LetsCatchup keeps them, from the QR scan and paper cards to orders, messages and reviews. Every app screen in it is the live app. [Watch or download the video](docs/demo/letscatchup-demo.mp4).
+
 ## Try it in 2 minutes
 
 1. Open [letscatchup.theloopboard.com](https://letscatchup.theloopboard.com) on your phone.
@@ -21,7 +27,7 @@ Clickable prototype of the first design: [letscatchup1.theloopboard.com](https:/
 3. Open [Dunebrew Coffee Cart](https://letscatchup.theloopboard.com/p/dunebrew), a business page with its menu in AED, reviews and posts.
 4. Tap **Follow** or **Order**. You are asked to sign in with a code sent to your email, then the action carries on.
    To skip the code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`.
-   These are shared demo accounts with a ready-made profile: Layla H. and Majlis Tea House.
+   These are shared demo accounts with a ready-made profile: Sara H. and Majlis Tea House.
 5. Go to **Profile** and open **My QR**. That is the code someone scans to save you as Met in person.
 6. Tap **Scan**, choose **Paper card**, and take or upload a photo of any business card.
 
