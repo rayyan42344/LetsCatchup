@@ -81,7 +81,6 @@ run("Chats", () => {
   it("lets the customer start the chat too, with a business they scanned", async () => {
     const shop = await Client.make("home", "Henna Home");
     const visitor = await Client.make("personal", "Visitor W");
-    expect((await visitor.call("GET", `/api/chats/with/${shop.username}`)).json.allowed).toBe(false);
     await scan(visitor, shop);
     const chatId = await startChat(visitor, shop);
     expect((await visitor.call("POST", `/api/chats/${chatId}/messages`, { text: "Are you free on Friday?" })).status).toBe(201);
@@ -112,20 +111,101 @@ run("Chats", () => {
     expect((await new Client().call("GET", "/api/chats")).status).toBe(401);
   });
 
-  it("refuses chats without an in-person scan, between two people, and from a personal profile's saver list", async () => {
-    const shop = await Client.make("business", "Search Shop");
+  it("lets anyone signed in message a business, but a person only once they follow you, saved you or met you", async () => {
+    const shop = await Client.make("business", "Open Shop");
     const online = await Client.make("personal", "Online Only");
-    const r = await online.call("POST", "/api/connections", { code: shop.username, via: "search" });
-    expect([200, 201]).toContain(r.status);
-    expect((await shop.call("GET", "/api/chats/savers")).json.savers).toEqual([]);
-    expect((await shop.call("POST", "/api/chats", { to: online.username })).status).toBe(403);
-    expect((await online.call("POST", "/api/chats", { to: shop.username })).status).toBe(403);
+    // A business is open to customers: no follow, save or scan needed.
+    expect((await online.call("GET", `/api/chats/with/${shop.username}`)).json.allowed).toBe(true);
+    const chatId = await startChat(online, shop);
+    expect((await online.call("POST", `/api/chats/${chatId}/messages`, { text: "Do you deliver?" })).status).toBe(201);
 
-    const a = await Client.make("personal", "Person A", { autoAccept: true });
+    // The business can't write first to a stranger, or to someone it only follows.
+    const person = await Client.make("personal", "Some Person");
+    expect((await shop.call("POST", "/api/chats", { to: person.username })).status).toBe(403);
+    await shop.call("POST", `/api/follows/${person.username}`);
+    const no = await shop.call("POST", "/api/chats", { to: person.username });
+    expect(no.status).toBe(403);
+    expect(no.json.error).toMatch(/once they follow you/);
+    // Once the person follows the business back, the business may message them.
+    expect((await person.call("POST", `/api/follows/${shop.username}`)).status).toBeLessThan(300);
+    expect((await shop.call("GET", `/api/chats/with/${person.username}`)).json.allowed).toBe(true);
+    await startChat(shop, person);
+  });
+
+  it("lets two people chat once one of them has shown they want contact", async () => {
+    const a = await Client.make("personal", "Person A");
     const b = await Client.make("personal", "Person B");
     expect((await b.call("POST", "/api/chats", { to: a.username })).status).toBe(403);
-    expect((await a.call("GET", "/api/chats/savers")).status).toBe(403);
+    // B following A on their own isn't enough for B to write to A...
+    await b.call("POST", `/api/follows/${a.username}`);
+    expect((await b.call("POST", "/api/chats", { to: a.username })).status).toBe(403);
+    // ...but it lets A write to B, because B chose to follow A.
+    expect((await a.call("GET", `/api/chats/with/${b.username}`)).json.allowed).toBe(true);
+    const chatId = await startChat(a, b);
+    expect((await b.call("POST", `/api/chats/${chatId}/messages`, { text: "Hi!" })).status).toBe(201);
+
+    // Saving someone's card: once they accept, either side can write.
+    const c = await Client.make("personal", "Person C");
+    const d = await Client.make("personal", "Person D");
+    await c.call("POST", "/api/connections", { code: d.username, via: "search", shareBack: false });
+    // C is waiting for D's yes, so C can't write yet; D can, because C asked for D's card.
+    expect((await c.call("POST", "/api/chats", { to: d.username })).status).toBe(403);
+    expect((await d.call("GET", `/api/chats/with/${c.username}`)).json.allowed).toBe(true);
+    const req = (await d.call("GET", "/api/connections/requests")).json.requests[0];
+    expect((await d.call("POST", `/api/connections/requests/${req.id}/accept`)).status).toBe(200);
+    expect((await c.call("GET", `/api/chats/with/${d.username}`)).json.allowed).toBe(true);
+
     expect((await a.call("POST", "/api/chats", { to: a.username })).status).toBe(403);
+  });
+
+  it("lists everyone you can message, with why, for the new-chat button", async () => {
+    const me = await Client.make("personal", "Picker");
+    const shop = await Client.make("business", "Followed Shop");
+    const fan = await Client.make("personal", "A Fan");
+    const idol = await Client.make("personal", "Someone I Follow");
+    const blockedShop = await Client.make("business", "Blocked Shop Two");
+    await me.call("POST", `/api/follows/${shop.username}`);
+    await fan.call("POST", `/api/follows/${me.username}`);
+    await me.call("POST", `/api/follows/${idol.username}`);
+    await me.call("POST", `/api/follows/${blockedShop.username}`);
+    await blockedShop.call("POST", `/api/blocks/${me.username}`);
+
+    const contacts = (await me.call("GET", "/api/chats/contacts")).json.contacts as any[];
+    const by = new Map(contacts.map((c) => [c.profile.username, c]));
+    expect(by.get(shop.username)?.reasons).toEqual(["following"]);
+    expect(by.get(fan.username)?.reasons).toEqual(["follower"]);
+    // Following a person on your own doesn't let you write to them, so they aren't offered.
+    expect(by.has(idol.username)).toBe(false);
+    expect(by.has(blockedShop.username)).toBe(false);
+    expect(by.has(me.username)).toBe(false);
+
+    const chatId = await startChat(me, shop);
+    const again = (await me.call("GET", "/api/chats/contacts")).json.contacts as any[];
+    expect(again.find((c) => c.profile.username === shop.username).chatId).toBe(chatId);
+  });
+
+  it("shows who met you in person, for any profile, and keeps the business list the same", async () => {
+    const shop = await Client.make("home", "Met Shop");
+    const visitor = await Client.make("personal", "Scanner");
+    await scan(visitor, shop);
+    const met = (await shop.call("GET", "/api/chats/met")).json.savers;
+    expect(met.map((s: any) => s.profile.username)).toEqual([visitor.username]);
+    expect((await shop.call("GET", "/api/chats/savers")).json.savers).toEqual(met);
+    // The list matches the "met in person" number on the profile.
+    expect((await shop.call("GET", `/api/profiles/${shop.username}`)).json.profile.stats.metInPerson).toBe(1);
+    // A personal profile gets the list too (empty until someone scans their QR).
+    const r = await visitor.call("GET", "/api/chats/met");
+    expect(r.status).toBe(200);
+    expect(r.json.savers).toEqual([]);
+  });
+
+  it("marks chats with sample pages, which nobody reads", async () => {
+    const visitor = await Client.make("personal", "Sample Visitor");
+    const r = await visitor.call("POST", "/api/chats", { to: "loomandlantern" });
+    if (r.status === 404) return; // the sample content isn't in this database
+    expect(r.status).toBe(201);
+    expect(r.json.chat.sample).toBe(true);
+    expect(r.json.chat.met).toBe(false);
   });
 
   it("stops the chat when either side blocks the other", async () => {
@@ -170,5 +250,10 @@ run("Chats", () => {
     expect(r.status).toBe(403);
     expect(r.json.error).toMatch(/demo/i);
     expect((await real.call("POST", "/api/chats", { to: demo.username })).status).toBe(201);
+    // The demo business also can't write first to a real person who follows it.
+    const follower = await Client.make("personal", "Real Follower");
+    await follower.call("POST", `/api/follows/${demo.username}`);
+    expect((await demo.call("POST", "/api/chats", { to: follower.username })).status).toBe(403);
+    expect((await demo.call("GET", "/api/chats/contacts")).json.contacts.map((c: any) => c.profile.username)).not.toContain(follower.username);
   });
 });

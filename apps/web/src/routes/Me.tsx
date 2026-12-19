@@ -59,10 +59,10 @@ export default function Me() {
       <div className="flex items-center gap-4 px-4 pt-2">
         <ProfileAvatar profile={profile} name={profile.name} size={80} />
         <div className="flex flex-1 justify-around text-center">
-          <div>
+          <Link to="/me/met" className="rounded-lg px-2 active:bg-wash">
             <div className="text-lg font-bold">{profile.stats.metInPerson}</div>
             <div className="text-[13px] text-muted">met in person</div>
-          </div>
+          </Link>
           <Link to="/me/follows" className="rounded-lg px-2 active:bg-wash">
             <div className="text-lg font-bold">{profile.stats.followers}</div>
             <div className="text-[13px] text-muted">followers</div>

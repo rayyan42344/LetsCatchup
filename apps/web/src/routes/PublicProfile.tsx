@@ -12,7 +12,8 @@ import { Sheet, SheetButton } from "../components/Sheet";
 import { BusinessCard, CARD_COLORS, Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { money, telLink, whatsappLink, withScheme } from "../lib/format";
-import { MessageButton } from "./Messages";
+import { MessageButton } from "../components/chat";
+import { useLang } from "../lib/i18n";
 import { useGate } from "../lib/gate";
 import { prefs } from "../lib/prefs";
 import { useSession } from "../lib/session";
@@ -51,6 +52,7 @@ export default function PublicProfile() {
   const q = useQuery({ queryKey: key, queryFn: () => api<Page>(`/profiles/${encodeURIComponent(username)}`) });
   const connect = useConnect();
   const gate = useGate();
+  const { t } = useLang();
   const refresh = () => qc.invalidateQueries({ queryKey: ["page", username] });
   const path = encodeURIComponent(username);
 
@@ -215,10 +217,20 @@ export default function PublicProfile() {
           <div className="mt-3 flex flex-col gap-2 px-4">
             {isBiz && (
               <>
-                <button className="btn-primary h-12 w-full text-base" onClick={() => gate(`order from ${p.name}`, () => nav(`/order/${p.username}`))}>
-                  <Icon name="receipt" size={20} />
-                  Order
-                </button>
+                <div className="flex gap-2">
+                  <button className="btn-primary h-12 flex-1 text-base" onClick={() => gate(`order from ${p.name}`, () => nav(`/order/${p.username}`))}>
+                    <Icon name="receipt" size={20} />
+                    Order
+                  </button>
+                  {me ? (
+                    <MessageButton username={p.username} className="h-12 flex-1 text-base" />
+                  ) : (
+                    <button className="btn-secondary h-12 flex-1 text-base" onClick={() => gate(`message ${p.name}`, () => undefined)}>
+                      <Icon name="chat" size={20} />
+                      {t("chat.message")}
+                    </button>
+                  )}
+                </div>
                 <Tip id="ordering" />
               </>
             )}
@@ -253,7 +265,7 @@ export default function PublicProfile() {
                 )
               )}
             </div>
-            {me && <MessageButton username={p.username} primary={!isBiz} />}
+            {me && !isBiz && <MessageButton username={p.username} primary />}
           </div>
         )
       )}

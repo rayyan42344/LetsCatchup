@@ -1,11 +1,11 @@
-import { chatMessageSchema, chatStartSchema, type Chat, type ChatMessage, type Saver } from "@lcu/shared";
+import { chatMessageSchema, chatStartSchema, type Chat, type ChatContact, type ChatMessage, type Saver } from "@lcu/shared";
 import { Hono, type Context } from "hono";
 import type { AppEnv, Env, ProfileRow } from "../env";
 import { addActivity } from "../lib/activity";
 import { newId } from "../lib/crypto";
 import { isDemoEmail, limitKey } from "../lib/demo";
 import { body, fail, now } from "../lib/http";
-import { minis } from "../lib/mini";
+import { minis, toMini } from "../lib/mini";
 import { getProfileById, getProfileByUsername, toPublic } from "../lib/profiles";
 import { limit } from "../lib/ratelimit";
 import { isBlocked, notBlockedSql } from "../lib/relations";
@@ -51,21 +51,58 @@ async function meeting(env: Env, me: string, other: string) {
     .first<{ met_at: number; place: string | null }>();
 }
 
+export type TieReason = "met" | "following" | "follower" | "saved" | "saved_you";
+
+/**
+ * Every profile `me` has a tie with, and what the ties are:
+ * met (one scanned the other's QR in person), following / follower, saved (in my network) or saved_you (I'm in theirs).
+ * With `only`, just that one profile.
+ */
+const TIES_SQL = `SELECT id, r FROM (
+       SELECT followed_profile_id AS id, 'following' AS r FROM follows WHERE follower_profile_id = ?1
+       UNION ALL SELECT follower_profile_id, 'follower' FROM follows WHERE followed_profile_id = ?1
+       UNION ALL SELECT contact_profile_id, 'saved' FROM connections WHERE owner_profile_id = ?1 AND contact_profile_id IS NOT NULL AND status = 'accepted'
+       UNION ALL SELECT owner_profile_id, 'saved_you' FROM connections WHERE contact_profile_id = ?1 AND status IN ('accepted','pending')
+       UNION ALL SELECT CASE WHEN owner_profile_id = ?1 THEN contact_profile_id ELSE owner_profile_id END, 'met' FROM connections
+         WHERE via IN ('qr','nfc') AND status = 'accepted' AND contact_profile_id IS NOT NULL AND (owner_profile_id = ?1 OR contact_profile_id = ?1)
+     ) WHERE id IS NOT NULL AND id != ?1 AND (?2 IS NULL OR id = ?2)`;
+
+async function ties(env: Env, me: string, only?: string) {
+  const { results } = await env.DB.prepare(TIES_SQL).bind(me, only ?? null).all<{ id: string; r: TieReason }>();
+  const out = new Map<string, Set<TieReason>>();
+  for (const row of results) {
+    const set = out.get(row.id) ?? new Set<TieReason>();
+    set.add(row.r);
+    out.set(row.id, set);
+  }
+  return out;
+}
+
+/**
+ * A business or home business is open to customers, so any signed-in profile can message it, like it can order from it.
+ * A person only once they have shown they want contact: they follow you, saved you, accepted your card or met you in person.
+ * Following a person on your own isn't enough.
+ */
+const tieAllows = (targetKind: ProfileRow["kind"], reasons: Set<TieReason> | undefined) =>
+  targetKind !== "personal" || (!!reasons && [...reasons].some((r) => r !== "following"));
+
+/** Demo sign-ins are shared by many visitors, so they may only start chats with the demo accounts and sample pages. */
+async function demoMayReach(env: Env, target: ProfileRow) {
+  if (!target.user_id) return true;
+  const owner = await env.DB.prepare("SELECT email FROM users WHERE id = ?").bind(target.user_id).first<{ email: string }>();
+  return !!owner && isDemoEmail(owner.email);
+}
+
 /**
  * Why `me` may not start a chat with `target`, or null when they may.
- * Chats are only for a business and someone it met in person, so no one has to hand over a phone number or handle.
+ * Chats need a real tie, so no one has to hand over a phone number or handle and strangers can't write in.
  */
 async function whyNot(c: Context<AppEnv>, me: ProfileRow, target: ProfileRow): Promise<string | null> {
   if (target.id === me.id) return "That is your own page";
-  if (me.kind === "personal" && target.kind === "personal") return "Chats are between a business and the people it meets";
-  if (!target.user_id) return "This sample page can't get messages";
   if (await isBlocked(c.env, me.id, target.id)) return "You can't message this profile";
-  if (!(await meeting(c.env, me.id, target.id))) return "You can message each other once one of you has scanned the other's QR in person";
-  // The demo accounts are shared by many visitors, so they can't start chats with real people.
-  if (c.get("user").demo) {
-    const owner = await c.env.DB.prepare("SELECT email FROM users WHERE id = ?").bind(target.user_id).first<{ email: string }>();
-    if (!owner || !isDemoEmail(owner.email)) return "Demo accounts can only start chats with the other demo account";
-  }
+  const reasons = (await ties(c.env, me.id, target.id)).get(target.id);
+  if (!tieAllows(target.kind, reasons)) return `You can message ${target.name} once they follow you, save your card or meet you in person`;
+  if (c.get("user").demo && !(await demoMayReach(c.env, target))) return "Demo accounts can only start chats with the other demo account and sample pages";
   return null;
 }
 
@@ -128,14 +165,51 @@ async function fullChat(env: Env, row: ChatRow, me: string): Promise<Chat> {
     sendsLeft(env, row, me),
   ]);
   if (!chat) return fail(404, "Chat not found");
+  const other = await getProfileById(env, otherId);
   return {
     ...chat,
+    met: !!met,
+    sample: other && !other.user_id ? true : undefined,
     place: met?.place ?? undefined,
     metAt: met?.met_at,
     blocked: blocked || undefined,
     sendsLeft: left,
     messages: results.map((m) => toMessage(m, me)),
   };
+}
+
+/** Your chats by the other profile's id. Reads all your chats rather than a list of ids: D1 takes at most 100 values per query. */
+async function chatsWith(env: Env, me: string) {
+  const out = new Map<string, string>();
+  const { results } = await env.DB.prepare("SELECT * FROM chats WHERE a_profile_id = ?1 OR b_profile_id = ?1").bind(me).all<ChatRow>();
+  for (const r of results) out.set(otherOf(r, me), r.id);
+  return out;
+}
+
+/** People who scanned this profile's QR in person, with only what their profile shows (or what they shared back). */
+async function scanners(c: Context<AppEnv>) {
+  const me = c.get("profile");
+  const { results } = await c.env.DB.prepare(
+    `SELECT p.*, x.met_at AS x_met_at, x.place AS x_place FROM connections x JOIN profiles p ON p.id = x.owner_profile_id
+     WHERE x.contact_profile_id = ?1 AND x.via IN ('qr','nfc') AND ${notBlockedSql("?1", "x.owner_profile_id")}
+     ORDER BY x.met_at DESC LIMIT 200`,
+  )
+    .bind(me.id)
+    .all<ProfileRow & { x_met_at: number; x_place: string | null }>();
+  const chatBy = await chatsWith(c.env, me.id);
+  const relations = await c.env.DB.prepare(
+    `SELECT contact_profile_id FROM connections WHERE owner_profile_id = ? AND status = 'accepted' AND contact_profile_id IS NOT NULL`,
+  )
+    .bind(me.id)
+    .all<{ contact_profile_id: string }>();
+  const sharedBack = new Set(relations.results.map((r) => r.contact_profile_id));
+  const savers: Saver[] = results.map((r) => ({
+    profile: toPublic(r, sharedBack.has(r.id) ? "accepted" : "none"),
+    metAt: r.x_met_at,
+    place: r.x_place ?? undefined,
+    chatId: chatBy.get(r.id),
+  }));
+  return c.json({ savers });
 }
 
 export const chats = new Hono<AppEnv>()
@@ -162,42 +236,35 @@ export const chats = new Hono<AppEnv>()
       .first<{ n: number }>();
     return c.json({ unread: r?.n ?? 0 });
   })
-  /** People who saved this business by scanning its QR in person, newest first, with what their public profile shows. */
-  .get("/savers", async (c) => {
+  /** People who scanned your QR in person (the "met in person" count on your profile), newest first, with their public profile. */
+  .get("/met", (c) => scanners(c))
+  /** The same list, shown to businesses as "Saved your card" in Messages. */
+  .get("/savers", (c) => scanners(c))
+  /** Everyone you can start a chat with: people and pages you follow, who follow you, you saved, who saved you or you met. */
+  .get("/contacts", async (c) => {
     const me = c.get("profile");
-    if (me.kind === "personal") fail(403, "Only business pages have this list");
     const { results } = await c.env.DB.prepare(
-      `SELECT p.*, x.met_at AS x_met_at, x.place AS x_place FROM connections x JOIN profiles p ON p.id = x.owner_profile_id
-       WHERE x.contact_profile_id = ?1 AND x.via IN ('qr','nfc') AND x.status = 'accepted' AND p.user_id IS NOT NULL AND ${notBlockedSql("?1", "x.owner_profile_id")}
-       ORDER BY x.met_at DESC LIMIT 200`,
+      `SELECT p.*, t.r AS tie_r FROM (${TIES_SQL}) t JOIN profiles p ON p.id = t.id WHERE ${notBlockedSql("?1", "p.id")} ORDER BY LOWER(p.name)`,
     )
-      .bind(me.id)
-      .all<ProfileRow & { x_met_at: number; x_place: string | null }>();
-    const ids = results.map((r) => r.id);
-    const chatBy = new Map<string, string>();
-    if (ids.length) {
-      const marks = ids.map(() => "?").join(",");
-      const { results: rows } = await c.env.DB.prepare(
-        `SELECT * FROM chats WHERE (a_profile_id = ? AND b_profile_id IN (${marks})) OR (b_profile_id = ? AND a_profile_id IN (${marks}))`,
-      )
-        .bind(me.id, ...ids, me.id, ...ids)
-        .all<ChatRow>();
-      for (const r of rows) chatBy.set(otherOf(r, me.id), r.id);
+      .bind(me.id, null)
+      .all<ProfileRow & { tie_r: TieReason }>();
+    const people = new Map<string, { p: ProfileRow; reasons: Set<TieReason> }>();
+    for (const row of results) {
+      const { tie_r, ...p } = row;
+      const e = people.get(p.id) ?? { p, reasons: new Set<TieReason>() };
+      e.reasons.add(tie_r);
+      people.set(p.id, e);
     }
-    // They chose to save this page; the page sees only what their profile shows everyone (or what they shared back).
-    const relations = await c.env.DB.prepare(
-      `SELECT contact_profile_id FROM connections WHERE owner_profile_id = ? AND status = 'accepted' AND contact_profile_id IS NOT NULL`,
-    )
-      .bind(me.id)
-      .all<{ contact_profile_id: string }>();
-    const sharedBack = new Set(relations.results.map((r) => r.contact_profile_id));
-    const savers: Saver[] = results.map((r) => ({
-      profile: toPublic(r, sharedBack.has(r.id) ? "accepted" : "none"),
-      metAt: r.x_met_at,
-      place: r.x_place ?? undefined,
-      chatId: chatBy.get(r.id),
-    }));
-    return c.json({ savers });
+    const demo = !!c.get("user").demo;
+    const chatBy = await chatsWith(c.env, me.id);
+    const contacts: ChatContact[] = [];
+    for (const { p, reasons } of people.values()) {
+      if (contacts.length >= 500) break;
+      if (!tieAllows(p.kind, reasons) && !chatBy.has(p.id)) continue;
+      if (demo && !chatBy.has(p.id) && !(await demoMayReach(c.env, p))) continue;
+      contacts.push({ profile: { ...toMini(p), category: p.category ?? undefined }, reasons: [...reasons], chatId: chatBy.get(p.id) });
+    }
+    return c.json({ contacts });
   })
   /** Whether the signed-in profile may message this one, and their chat if there is one. */
   .get("/with/:username", async (c) => {

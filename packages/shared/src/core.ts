@@ -219,6 +219,10 @@ export interface Chat {
   lastText?: string;
   lastFromMe: boolean;
   unread: boolean;
+  /** True when one of them scanned the other's QR in person. */
+  met?: boolean;
+  /** A sample page from the app's demo content: nobody reads its messages. */
+  sample?: boolean;
   /** Where and when they met in person, from the scan. */
   place?: string;
   metAt?: number;
@@ -228,6 +232,13 @@ export interface Chat {
   sendsLeft?: number;
   updatedAt: number;
   messages?: ChatMessage[];
+}
+
+/** Someone you can start a chat with, and why: met in person, following, follower, saved (in your network) or saved_you. */
+export interface ChatContact {
+  profile: Pick<PublicProfile, "id" | "username" | "name" | "kind" | "logoKey" | "category">;
+  reasons: ("met" | "following" | "follower" | "saved" | "saved_you")[];
+  chatId?: string;
 }
 
 /** Someone who saved this business by scanning its QR in person, with their public profile. */

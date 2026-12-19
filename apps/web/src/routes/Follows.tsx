@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { ProfileAvatar } from "../components/contact";
 import { Icon } from "../components/Icon";
+import { MessageIcon } from "../components/chat";
 import { Empty, ErrorNote, Spinner, TopBar } from "../components/ui";
 import { api } from "../lib/api";
 
@@ -50,8 +51,8 @@ export default function Follows() {
       ) : (
         <ul>
           {list.map((p) => (
-            <li key={p.id}>
-              <Link to={`/p/${p.username}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-wash">
+            <li key={p.id} className="flex items-center gap-2 pe-4">
+              <Link to={`/p/${p.username}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5 active:bg-wash">
                 <ProfileAvatar profile={p} name={p.name} size={48} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold">{p.name}</div>
@@ -59,6 +60,7 @@ export default function Follows() {
                 </div>
                 <Icon name="right" size={20} className="text-muted" />
               </Link>
+              <MessageIcon username={p.username} name={p.name} />
             </li>
           ))}
         </ul>

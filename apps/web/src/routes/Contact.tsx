@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { MetBadge, metInPerson, MomentCard, ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
+import { MessageTile } from "../components/chat";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
 import { api, mediaUrl } from "../lib/api";
 import { dayLabel, telLink, timeLabel, whatsappLink, withScheme } from "../lib/format";
@@ -111,6 +112,7 @@ export default function Contact() {
         {wa && <Action href={whatsappLink(wa)} icon="chat" label="WhatsApp" />}
         {phone && <Action href={telLink(phone)} icon="phone" label="Call" />}
         {email && <Action href={`mailto:${email}`} icon="link" label="Email" />}
+        {p && <MessageTile username={p.username} />}
         {p && (
           <Link to={`/p/${p.username}`} className="flex flex-1 flex-col items-center gap-1 rounded-xl bg-fill py-2.5 text-xs font-semibold">
             <Icon name={p.kind === "personal" ? "user" : "store"} size={22} />
