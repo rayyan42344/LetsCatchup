@@ -33,7 +33,8 @@ export default defineConfig({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         // The API and public cards always come from the network; the app shell works offline.
-        navigateFallbackDenylist: [/^\/api\//, /^\/u\//],
+        // /demo holds the demo video, which must load as a file, not as the app.
+        navigateFallbackDenylist: [/^\/api\//, /^\/u\//, /^\/demo\//],
         runtimeCaching: [
           {
             // Photos only: voice and video stream with range requests, which a cache-first copy would break on iPhone.
