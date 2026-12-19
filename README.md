@@ -1,37 +1,134 @@
 # LetsCatchup
 
-A social network for businesses of every size, where every connection starts with a real meeting.
+**Keep the people and small businesses you meet in real life.**
 
-A visitor scans a stall's QR code and both sides are connected, marked **Met in person**. The visitor keeps the moment their way (a selfie, a voice note, a photo with the price), says how the visit felt on a sad-to-happy slider, and can find the seller again weeks later to follow, message or order. Printed business cards can be scanned and saved too.
+LetsCatchup turns a meeting at a stall, a food truck or a market into a connection that lasts. Scan a QR code or snap a paper business card, and the person or shop is saved, marked **Met in person**, with a note of where you met and what you bought. Weeks later you can find them again, follow their news, message them and order from them, with no commission. Reviews carry proof that the writer really met or ordered from the business.
 
-Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportunity", Al Dhafra region, Abu Dhabi.
+Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportunity", with Al Dhafra in mind.
 
-## Live
+[![Watch the 3-minute LetsCatchup demo](docs/demo/demo-poster.jpg)](https://letscatchup.theloopboard.com/demo/letscatchup-demo.mp4)
 
-- **Clickable prototype:** [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com), the full design to tap through
-- **Working app:** letscatchup.theloopboard.com (coming soon)
+**[▶ Watch the 3-minute demo](https://letscatchup.theloopboard.com/demo/letscatchup-demo.mp4)** · **[Open the live app](https://letscatchup.theloopboard.com)** · **[Try it with a demo account](#try-it-in-2-minutes-no-setup)** · [Download the video](docs/demo/letscatchup-demo.mp4)
 
-## What's here
+The app opens on any phone or computer with no install, and you can look around without an account. A clickable prototype of the first design is at [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com).
+
+**Who it's for:** visitors who meet small sellers at festivals and markets, and the sellers, food trucks, farmers, guides, drivers and home kitchens, who want those customers back.
+
+> **The idea in one line:** a customer can save a stall with one scan, without handing over a phone number, Instagram or LinkedIn, and the seller can still reach them afterwards inside the app. Each side shares only what they choose.
+
+## The problem
+
+Every winter, Liwa Festival in Al Dhafra draws more than 700,000 visitors in about three weeks ([Khaleej Times](https://www.khaleejtimes.com/travel/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app)). Visitors meet food trucks, date farmers, desert guides, taxi drivers, craft stalls and home kitchens, many of them small businesses with no shop, no address and little presence online.
+
+![A visitor meets four sellers, saves only numbers, and can't tell them apart a week later. The sellers lose the crowd too.](docs/screenshots/00-the-problem.png)
+
+- **For visitors:** a week later the phone says "Ahmed", "Ahmed 2" and "Desert guy". There is no record of who was who, where you met or what you bought, and paper cards get lost.
+- **For sellers:** when the festival ends, the crowd goes home. A stall with no shop or website has almost no way to reach those customers again.
+
+The apps we already use don't solve this:
+
+| Today | Where it falls short |
+|---|---|
+| Phone contacts | A number with no story of how or where you met |
+| Social apps | Built to reach strangers online, small sellers get buried |
+| Maps and review sites | Need a fixed shop address, and anyone can write a review |
+| Delivery apps | Take a large cut, often 25 to 35% per order ([Khaleej Times](https://www.khaleejtimes.com/business/local/commission-rates-by-delivery-apps-proving-costly-to-uae-restaurants)) |
+| Digital card apps | Made for offices, with paid plans for more |
+
+## How LetsCatchup solves sellers' problems
+
+A small seller at a festival doesn't have one problem, they have many. This is how the live app handles each one.
+
+| The seller's problem | How LetsCatchup solves it |
+|---|---|
+| **Customers won't give out their number.** Many people don't want to hand a seller their phone number for privacy, and nobody hands a stall their Instagram or LinkedIn. | The customer just scans the stall's QR. No number is exchanged. If they leave **Send my card back** on, the seller gets their card too, showing only the details the customer allows: each one, like phone, WhatsApp, email or Instagram, is set to Everyone, Approved or Only me. |
+| **The crowd goes home and is gone.** | Everyone who scanned is saved on both sides, marked **Met in person** with the date and the stall or event. |
+| **No way to reach customers again.** | The seller posts to **People I met**, **Followers** or **Everyone**, and the post shows in those customers' home feed, without the seller ever needing their number. |
+| **Telling customers about a sale, a special offer, a new item or upcoming wholesale stock.** | The seller writes a post with a photo, and can attach a menu item with its price and an **Order** button, so "Fresh Khalas dates this week" turns straight into orders. Other businesses that met the seller see these posts too, and can answer a wholesale offer with a partner request. |
+| **Taking orders without losing a cut.** | Customers send an order from the seller's page. The seller accepts, adds a delivery fee or a payment link, and both sides message each other inside that order. Nothing is paid in the app, so there is no commission. |
+| **No shop, no address, no website.** | A free business page with photos, opening hours, a menu in AED and the stall number at the event, plus a print-ready card with the QR on the back. |
+| **Hard to find at a big event.** | Every seller at a festival is listed on the event page in Explore, stall by stall. |
+| **Reviews anyone can fake.** | A post that tags a business shows **Met in person** or **Ordered** only when that really happened, and visitors rate how the visit felt. A visitor's moment with a photo or video shows on the seller's page only after the seller approves it. |
+| **Finding stock and partners.** | Businesses send each other partner requests for stock, wholesale, collaboration or event work, with their own message thread. |
+
+## What LetsCatchup does for people
+
+
+- **Save anyone in one scan.** Scan their QR code and you're both saved, marked Met in person, with the date and the event.
+- **Keep paper cards too.** Take a photo of a business card in English, Arabic or a mix. The app reads it, Arabic digits included, and fills in the details for you to check.
+- **Remember the moment.** Add what you bought, the price, a note, a photo or a voice note, keep it private, and set a reminder to catch up.
+- **Find them again.** Search everyone you met by name, place, product or note, and see their news in your home feed.
+- **Contact a seller without thinking twice.** Scan their QR, and share your own card back only if you want to, with only the details you choose.
+- **Order and message directly.** Send an order with a note and chat with the seller in the same thread. Nothing is paid in the app, and there is no commission.
+- **Trust real reviews.** Posts that tag a business show **Met in person** or **Ordered** only when that really happened, and you choose who sees each post.
+
+## Screens from the live app
+
+| | | | |
+|:-:|:-:|:-:|:-:|
+| ![Make your card](docs/screenshots/01-make-your-card.png) | ![Show your QR](docs/screenshots/02-show-your-qr.png) | ![Met in person](docs/screenshots/03-met-in-person.png) | ![Paper card in Arabic](docs/screenshots/04-paper-card-arabic.png) |
+| **Make your card.** A seller sets up a free card and page in a minute. | **Show your QR.** Visitors scan it at the stall to save the seller. | **Everyone you met.** The green badge means you met in person. | **Paper cards, even in Arabic.** Read from a photo, ready to check. |
+| ![Remember the moment](docs/screenshots/05-remember-the-moment.png) | ![Festival sellers](docs/screenshots/06-festival-sellers.png) | ![Order and message](docs/screenshots/07-order-and-message.png) | ![Real reviews](docs/screenshots/08-real-reviews.png) |
+| **Remember the moment.** What you had, the price, a note and a reminder. | **Every seller at the festival.** Liwa Festival, stall by stall. | **Order and message.** The seller accepts and replies in the same thread. | **Reviews from real visits.** Ratings and posts from people who were there. |
+
+## Try it in 2 minutes, no setup
+
+1. Open [letscatchup.theloopboard.com](https://letscatchup.theloopboard.com) on your phone.
+2. Tap **Explore** and open **Liwa Festival** to see its sellers, stall by stall.
+3. Open [Dunebrew Coffee Cart](https://letscatchup.theloopboard.com/p/dunebrew), a business page with its menu in AED, reviews and posts.
+4. Tap **Follow** or **Order**. To skip the email code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`. These shared demo accounts are Sara H. and Majlis Tea House.
+5. Go to **Profile** and open **My QR**. That is the code someone scans to save you as Met in person.
+6. Tap **Scan**, choose **Paper card**, and take or upload a photo of any business card.
+
+## Why it fits Al Dhafra
+
+Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. The sellers there are often family businesses and home kitchens that only meet their customers face to face. LetsCatchup starts from that face-to-face meeting, works without a shop or address, reads Arabic and English, and lets the seller keep every customer after the event ends.
+
+## What works today
+
+- **Sign-in** with a one-time code sent by email, no password
+- **Personal and business profiles**, each with its own QR code and a print-ready card
+- **Scan a QR** to save someone as Met in person, and follow a shop in the same step
+- **Paper business cards** read from a photo in English, Arabic, Russian or a mix, with every field editable before saving
+- **Experience posts** about a shop, a purchase or a person you met, shared with Only me, Followers or Everyone (private by default). A tag shows **Met in person** or **Ordered** only when that really happened, and a person can be tagged only after meeting in person
+- **Business pages** with photos, opening hours, a menu with AED prices and **order requests** with no commission. The seller adds a delivery fee or a payment link in the order thread
+- **Explore and search** for people, businesses, menu items, posts and current Dubai events
+- **English and Arabic**, with the whole app switching to right-to-left
+- Messages and activity, block and report, download or delete your data
+
+## About the sample content
+
+The shops, people and posts in Explore are sample content, marked as demo in the database and set at real UAE places and events, Liwa Festival included, so the app can be tried right away. They are not real Al Dhafra sellers. The app itself works for any city, market or event.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Phone or computer<br/>web app, installable] -->|scan QR, paper card photo,<br/>orders, messages| B[API on a Cloudflare Worker]
+  B --> C[(D1 database<br/>people, shops, moments,<br/>orders, posts)]
+  B --> D[(R2<br/>photos and voice notes)]
+  B --> E[Workers AI<br/>reads paper cards]
+```
+
+- Every person and business has a QR code. Scanning it creates a two-way connection marked **Met in person**, with the time and the event.
+- A photo of a paper card goes to Workers AI, which returns the name, business, phone, email and more for the user to check before saving.
+- Orders and messages live in one thread between customer and seller. Nothing is paid inside the app, so there is no commission.
+- A post can carry a **Met in person** or **Ordered** badge only when the database shows that meeting or order.
+
+## Tech and running locally
+
+React web app and a Hono API on Cloudflare Workers, with D1, R2 and Workers AI.
+
+<details>
+<summary>Folders and how to run it locally</summary>
 
 | Folder | What it is |
 |---|---|
-| `apps/web` | The web app (React, Vite, installable as a PWA) |
-| `apps/api` | The API (Hono on Cloudflare Workers, D1 database, R2 for photos) |
+| `apps/web` | The web app: React, Vite, Tailwind, installable as a PWA |
+| `apps/api` | The API: Hono on a Cloudflare Worker, D1 database, R2 for photos, Workers AI for reading cards |
 | `packages/shared` | Types and checks used by both |
-| `prototype` | Clickable prototype of the full design. Open `prototype/index.html` in a browser |
-| `brand` | Logo files (SVG) and brand guidelines. Open `brand/index.html` |
-
-## Working app today
-
-- Sign in with a one-time email code, no password
-- Personal profile or business page, with a menu and prices
-- Rotating personal QR code and a fixed stall code; one scan connects both ways
-- Moments with photos and notes, private by default
-- Search your network and discover businesses
-- Shareable business card page, with "save contact"
-- Scans saved offline and sent when back online
-
-## Run it locally
+| `prototype` | The clickable prototype |
+| `brand` | Logo files and brand guidelines |
 
 You need Node 20+ and pnpm.
 
@@ -42,20 +139,25 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-The web app runs on http://localhost:5173 and the API on http://localhost:8787.
+The app runs on http://localhost:5173. To put it live, see [DEPLOY.md](DEPLOY.md).
 
-Tests run against a running API:
+</details>
 
-```
-API_URL=http://localhost:8787 pnpm --filter @lcu/api test
-```
+## Tested with real people
+
+We tested it with three real users, and their feedback shaped every fix since.
+
+## What's next
+
+- Let a seller start a private chat with someone who scanned their stall. Today the seller reaches them through posts, and the two message each other inside an order or request.
+- Bring it to sellers at Al Dhafra events, starting with Liwa Festival and Al Dhafra Festival in Madinat Zayed.
+- Printed QR cards for stalls that sellers can pick up at the event.
+- Event organisers adding every seller and stall number in one go, so visitors find them on day one.
+
+## Team
+
+Team The One, Tatweer Hackathon, Track 2: Community.
 
 ## Licence
 
-Copyright (C) 2026 the LetsCatchup team (github.com/rayyan42344).
-
-The code is open source under the [GNU AGPL v3.0](LICENSE). If you use or change it, including to run it as a website, you must publish your full source code under the same licence and keep this copyright notice.
-
-The LetsCatchup name and logo are not covered by the licence. See [TRADEMARKS.md](TRADEMARKS.md).
-
-Prototype photos are from Unsplash, see `prototype/img/CREDITS.md`.
+Copyright (C) 2026 the LetsCatchup team (github.com/rayyan42344). Open source under the [GNU AGPL v3.0](LICENSE). The LetsCatchup name and logo are not covered, see [TRADEMARKS.md](TRADEMARKS.md). Sample photos are from Unsplash.

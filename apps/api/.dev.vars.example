@@ -4,3 +4,7 @@ SESSION_SECRET=change-me-to-a-long-random-string
 DEV_SHOW_CODES=true
 # Optional: send real sign-in emails through Resend (free tier).
 # RESEND_API_KEY=re_...
+# Writes allowed per user per minute (production default 60). Raised locally so the test suite fits in a minute.
+WRITE_LIMIT_PER_MINUTE=150
+# Emails that may open the report review list, comma-separated.
+# ADMIN_EMAILS=you@example.com

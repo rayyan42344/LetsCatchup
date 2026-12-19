@@ -30,7 +30,7 @@ function vcard(p: PublicProfile) {
   return lines.map((l) => l.replace(/\r?\n/g, " ")).join("\r\n");
 }
 
-function page(origin: string, p: PublicProfile, saveCode: string, menu: { name: string; price?: number; currency?: string }[]) {
+function page(origin: string, p: PublicProfile, saveCode: string, fromQr: boolean, menu: { name: string; price?: number; currency?: string }[]) {
   const c = CARD[p.cardColor] ?? CARD.ocean!;
   const url = `${origin}/u/${p.username}`;
   const wa = p.contact.whatsapp ? `https://wa.me/${digits(p.contact.whatsapp).replace(/^\+/, "")}` : null;
@@ -38,7 +38,9 @@ function page(origin: string, p: PublicProfile, saveCode: string, menu: { name: 
   const where = [p.stall, p.eventName].filter(Boolean).join(" · ");
   const desc = [p.category, where].filter(Boolean).join(" · ") || `${p.name} on LetsCatchup`;
   const money = (n?: number, cur?: string) =>
-    n === undefined ? "" : new Intl.NumberFormat("en", { style: "currency", currency: cur ?? "USD", maximumFractionDigits: 2 }).format(n);
+    n === undefined ? "" : new Intl.NumberFormat("en", { style: "currency", currency: cur ?? "AED", maximumFractionDigits: 2 }).format(n);
+  // A business's own card design, if it uploaded one (only plain uploaded photos, served from this site).
+  const ownCard = p.kind !== "personal" && p.cardImageKey?.startsWith("p/") ? p.cardImageKey : undefined;
   const hidden = p.hiddenFields.length
     ? `<p class="note">More contact details are shared once ${esc(p.name)} accepts you in the app.</p>`
     : "";
@@ -62,12 +64,18 @@ main{max-width:440px;margin:0 auto;padding:16px 20px 40px;display:flex;flex-dire
 h2{font-size:16px;margin:8px 0 4px}.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EFEFEF}
 .note{font-size:14px;color:#737373;margin:0}.foot{font-size:12px;color:#737373;text-align:center}
 .bio{margin:0;font-size:15px}
+.cardimg{display:block;width:100%;height:auto;border-radius:18px;background:#EFEFEF;box-shadow:0 10px 24px rgba(0,0,0,.14)}.muted{color:#737373;opacity:1}
 </style></head><body><main>
-<div class="app"><span class="mark" aria-hidden="true">${APP_ICON_SVG}</span><span style="flex:1">Save this card with your own photo and notes in <b>LetsCatchup</b></span><a class="btn pri" style="min-height:36px;font-size:13px" href="/save?code=${encodeURIComponent(saveCode)}">Save in app</a></div>
-<section class="card" aria-label="Business card">
+<div class="app"><span class="mark" aria-hidden="true">${APP_ICON_SVG}</span><span style="flex:1">Save this card with your own photo and notes in <b>LetsCatchup</b></span><a class="btn pri" style="min-height:36px;font-size:13px" href="${esc(`/save?code=${encodeURIComponent(saveCode)}&u=${encodeURIComponent(p.username)}${fromQr ? "&via=qr" : ""}`)}">Save in app</a></div>
+${
+  ownCard
+    ? `<img class="cardimg" src="/api/media/${esc(ownCard)}" alt="${esc(p.name)} business card">
+<div><h1>${esc(p.name)}</h1>${p.category ? `<div class="sub muted">${esc(p.category)}</div>` : ""}</div>`
+    : `<section class="card" aria-label="Business card">
 <div class="row"><span class="logo" aria-hidden="true">${esc(initials(p.name))}</span><div><h1>${esc(p.name)}</h1>${p.category ? `<div class="sub">${esc(p.category)}</div>` : ""}</div></div>
 ${where || p.hours ? `<div class="sub">${esc(where)}${where && p.hours ? "<br>" : ""}${esc(p.hours)}</div>` : ""}
-</section>
+</section>`
+}
 ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
 <a class="btn pri" href="/u/${esc(p.username)}/contact.vcf">Save contact</a>
 <div class="btns">${wa ? `<a class="btn sec" href="${esc(wa)}" rel="noopener">WhatsApp</a>` : ""}${tel ? `<a class="btn sec" href="${esc(tel)}">Call</a>` : ""}${p.contact.instagram ? `<a class="btn sec" href="https://instagram.com/${esc(p.contact.instagram.replace(/^@/, ""))}" rel="noopener">Instagram</a>` : ""}</div>
@@ -96,8 +104,10 @@ export const webcard = new Hono<AppEnv>()
       .all<{ name: string; price: number | null; currency: string | null }>();
     const token = c.req.query("t");
     const saveCode = token && token.startsWith("p.") ? token : p.username;
+    // Printed business QR codes carry ?via=qr, so a scan of one counts as being there.
+    const fromQr = c.req.query("via") === "qr" && row.kind !== "personal";
     return c.html(
-      page(new URL(c.req.url).origin, p, saveCode, results.map((r) => ({ name: r.name, price: r.price ?? undefined, currency: r.currency ?? undefined }))),
+      page(new URL(c.req.url).origin, p, saveCode, fromQr, results.map((r) => ({ name: r.name, price: r.price ?? undefined, currency: r.currency ?? undefined }))),
       200,
       { "Cache-Control": "public, max-age=60", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
     );

@@ -5,26 +5,34 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // The live address. Deploy adds the DNS record; theloopboard.com must be a zone in the same Cloudflare account.
+  "routes": [{ "pattern": "letscatchup.theloopboard.com", "custom_domain": true }],
+  // Keep variables added in the dashboard (like ADMIN_EMAILS) when deploying.
+  "keep_vars": true,
+  // Daily housekeeping at 03:00 UTC (see scheduled() in src/index.ts).
+  "triggers": { "crons": ["0 3 * * *"] },
   // The built web app is served as static assets by the same Worker.
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/u/*"]
+    "run_worker_first": ["/api/*", "/u/*", "/assets/*"]
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "letscatchup",
-      // Replace with the id printed by: npx wrangler d1 create letscatchup
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The id of the D1 database named "letscatchup" (dashboard: Storage & Databases > D1).
+      "database_id": "5e88d921-aca2-4866-85fe-eb51f74c9b9d",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "letscatchup-media" }],
+  // Workers AI reads photos of paper business cards (POST /api/cards/read).
+  "ai": { "binding": "AI" },
   "vars": {
     "APP_NAME": "LetsCatchup",
-    "EMAIL_FROM": "LetsCatchup <hello@example.com>",
+    "EMAIL_FROM": "LetsCatchup <hello@theloopboard.com>",
     "DEV_SHOW_CODES": "false"
   }
 }

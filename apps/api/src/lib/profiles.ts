@@ -1,11 +1,14 @@
 import {
   CARD_COLORS,
   CARD_LAYOUTS,
+  FEELING_GOOD_AT,
+  FEELING_MIN_RATINGS,
   SHAREABLE_FIELDS,
   defaultVisibility,
   type CardColor,
   type CardLayout,
   type OwnProfile,
+  type ProfileStats,
   type PublicProfile,
   type ShareableField,
   type Visibility,
@@ -27,15 +30,23 @@ export function visibilityOf(row: ProfileRow): Record<ShareableField, Visibility
 const cardColor = (v: string): CardColor => ((CARD_COLORS as readonly string[]).includes(v) ? (v as CardColor) : "ocean");
 const cardLayout = (v: string): CardLayout => ((CARD_LAYOUTS as readonly string[]).includes(v) ? (v as CardLayout) : "classic");
 
-export async function profileStats(env: Env, profileId: string) {
+export async function profileStats(env: Env, profileId: string): Promise<ProfileStats> {
   const r = await env.DB.prepare(
     `SELECT
        (SELECT COUNT(*) FROM follows WHERE followed_profile_id = ?1) AS followers,
-       (SELECT COUNT(*) FROM connections WHERE contact_profile_id = ?1 AND via IN ('qr','nfc')) AS met`,
+       (SELECT COUNT(*) FROM connections WHERE contact_profile_id = ?1 AND via IN ('qr','nfc')) AS met,
+       (SELECT COUNT(*) FROM feelings WHERE business_profile_id = ?1) AS rated,
+       (SELECT COUNT(*) FROM feelings WHERE business_profile_id = ?1 AND value >= ?2) AS good`,
   )
-    .bind(profileId)
-    .first<{ followers: number; met: number }>();
-  return { followers: r?.followers ?? 0, metInPerson: r?.met ?? 0 };
+    .bind(profileId, FEELING_GOOD_AT)
+    .first<{ followers: number; met: number; rated: number; good: number }>();
+  const rated = r?.rated ?? 0;
+  return {
+    followers: r?.followers ?? 0,
+    metInPerson: r?.met ?? 0,
+    // Only counts and a share leave the server, never who rated what.
+    feeling: { count: rated, goodShare: rated >= FEELING_MIN_RATINGS ? Math.round(((r?.good ?? 0) / rated) * 100) : null },
+  };
 }
 
 /**
@@ -44,7 +55,7 @@ export async function profileStats(env: Env, profileId: string) {
  */
 export type Relation = "self" | "accepted" | "none";
 
-export function toPublic(row: ProfileRow, relation: Relation, stats = { followers: 0, metInPerson: 0 }): PublicProfile {
+export function toPublic(row: ProfileRow, relation: Relation, stats: ProfileStats = { followers: 0, metInPerson: 0 }): PublicProfile {
   const vis = visibilityOf(row);
   const contact: PublicProfile["contact"] = {};
   const hiddenFields: ShareableField[] = [];
@@ -69,6 +80,8 @@ export function toPublic(row: ProfileRow, relation: Relation, stats = { follower
     cardColor: cardColor(row.card_color),
     cardLayout: cardLayout(row.card_layout),
     logoKey: opt(row.logo_key),
+    coverKey: opt(row.cover_key),
+    cardImageKey: row.kind === "personal" ? undefined : opt(row.card_image_key ?? null),
     verified: row.verified === 1,
     contact,
     hiddenFields,
@@ -76,7 +89,7 @@ export function toPublic(row: ProfileRow, relation: Relation, stats = { follower
   };
 }
 
-export function toOwn(row: ProfileRow, stats = { followers: 0, metInPerson: 0 }): OwnProfile {
+export function toOwn(row: ProfileRow, stats: ProfileStats = { followers: 0, metInPerson: 0 }): OwnProfile {
   const { contact: _c, hiddenFields: _h, ...pub } = toPublic(row, "self", stats);
   return {
     ...pub,

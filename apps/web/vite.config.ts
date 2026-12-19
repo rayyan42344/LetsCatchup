@@ -8,7 +8,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // A new version takes over as soon as it is installed; src/lib/updates.ts registers the worker,
+      // checks for new versions on open and on return to the screen, and reloads when it is safe.
       registerType: "autoUpdate",
+      injectRegister: false,
       includeAssets: ["icon.svg"],
       manifest: {
         name: "LetsCatchup",
@@ -26,11 +29,16 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         // The API and public cards always come from the network; the app shell works offline.
-        navigateFallbackDenylist: [/^\/api\//, /^\/u\//],
+        // /demo holds the demo video, which must load as a file, not as the app.
+        navigateFallbackDenylist: [/^\/api\//, /^\/u\//, /^\/demo\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/api/media/"),
+            // Photos only: voice and video stream with range requests, which a cache-first copy would break on iPhone.
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/media/p/"),
             handler: "CacheFirst",
             options: { cacheName: "media", expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },
@@ -38,6 +46,7 @@ export default defineConfig({
       },
     }),
   ],
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   server: {
     port: 5173,
     proxy: { "/api": "http://127.0.0.1:8787", "/u": "http://127.0.0.1:8787" },

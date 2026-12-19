@@ -8,7 +8,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate:local": "pnpm --filter @lcu/api db:migrate:local",
-    "deploy": "pnpm build && pnpm --filter @lcu/api deploy"
+    "deploy": "pnpm build && pnpm --filter @lcu/api deploy:prod"
   },
   "license": "AGPL-3.0-only"
 }

@@ -2,14 +2,15 @@ import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppEnv, ProfileRow, SessionUser } from "../env";
 import { newId, sha256 } from "./crypto";
+import { demoLoginOn, isDemoEmail } from "./demo";
 import { fail, now } from "./http";
 
 export const SESSION_COOKIE = "lcu_session";
 const SESSION_DAYS = 60;
 
-export async function startSession(c: Context<AppEnv>, userId: string) {
+export async function startSession(c: Context<AppEnv>, userId: string, days = SESSION_DAYS) {
   const token = newId(32);
-  const expires = now() + SESSION_DAYS * 864e5;
+  const expires = now() + days * 864e5;
   await c.env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
     .bind(await sha256(token), userId, expires, now())
     .run();
@@ -18,7 +19,7 @@ export async function startSession(c: Context<AppEnv>, userId: string) {
     secure: new URL(c.req.url).protocol === "https:",
     sameSite: "Lax",
     path: "/",
-    maxAge: SESSION_DAYS * 86400,
+    maxAge: days * 86400,
   });
 }
 
@@ -31,12 +32,18 @@ export async function endSession(c: Context<AppEnv>) {
 export async function readSession(c: Context<AppEnv>): Promise<SessionUser | null> {
   const token = getCookie(c, SESSION_COOKIE);
   if (!token) return null;
+  const hash = await sha256(token);
   const row = await c.env.DB.prepare(
     "SELECT u.id, u.email, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
   )
-    .bind(await sha256(token))
+    .bind(hash)
     .first<{ id: string; email: string; expires_at: number }>();
   if (!row || row.expires_at < now()) return null;
+  if (isDemoEmail(row.email)) {
+    // Switching demo sign-in off also signs out everyone already in a demo account.
+    if (!demoLoginOn(c.env)) return null;
+    return { id: row.id, email: row.email, demo: true, sid: hash.slice(0, 16) };
+  }
   return { id: row.id, email: row.email };
 }
 

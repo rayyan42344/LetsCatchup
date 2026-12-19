@@ -5,44 +5,10 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
-const BASE = process.env.API_URL;
+import { BASE, Client } from "./helpers";
+
 const run = BASE ? describe : describe.skip;
 const uniq = Math.random().toString(36).slice(2, 8);
-
-class Client {
-  cookie = "";
-  profileId = "";
-  async call<T = any>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}) {
-    const headers: Record<string, string> = {};
-    if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (this.cookie) headers.Cookie = this.cookie;
-    if (this.profileId) headers["X-Profile-Id"] = this.profileId;
-    Object.assign(headers, extra);
-    const res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    const set = res.headers.get("set-cookie");
-    if (set) this.cookie = set.split(";")[0]!;
-    const text = await res.text();
-    let json: T;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = text as T;
-    }
-    return { status: res.status, json };
-  }
-  async signIn(email: string) {
-    const r = await this.call("POST", "/api/auth/request-code", { email });
-    expect(r.status).toBe(200);
-    const v = await this.call("POST", "/api/auth/verify", { email, code: r.json.devCode });
-    expect(v.status).toBe(200);
-  }
-  async createProfile(input: Record<string, unknown>) {
-    const r = await this.call("POST", "/api/profiles", input);
-    expect(r.status).toBe(201);
-    this.profileId = r.json.profile.id;
-    return r.json.profile;
-  }
-}
 
 run("core flow", () => {
   const shop = new Client();
@@ -136,6 +102,45 @@ run("core flow", () => {
     const r = await visitor.call("POST", "/api/connections/paper", { name: "Meera Joshi", business: "Indigo Threads", phone: "+91 98290 55210" });
     expect(r.status).toBe(201);
     expect(r.json.entry.paper.business).toBe("Indigo Threads");
+  });
+
+  it("keeps every detail read off a paper card", async () => {
+    const r = await visitor.call("POST", "/api/connections/paper", {
+      name: "",
+      business: "Najma Tailoring Est.",
+      title: "Owner",
+      whatsapp: "+971 52 118 6644",
+      website: "https://najmatailoring.ae",
+      instagram: "@najma.tailoring",
+      address: "Karama, Dubai",
+      other: "خياطة النجمة",
+    });
+    // The app sends the business as the name when the card has no person's name.
+    expect(r.status).toBe(400);
+    const ok = await visitor.call("POST", "/api/connections/paper", {
+      name: "Najma Tailoring Est.",
+      business: "Najma Tailoring Est.",
+      title: "Owner",
+      whatsapp: "+971 52 118 6644",
+      website: "https://najmatailoring.ae",
+      instagram: "@najma.tailoring",
+      address: "Karama, Dubai",
+      other: "خياطة النجمة",
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.json.entry.paper).toMatchObject({ whatsapp: "+971 52 118 6644", instagram: "@najma.tailoring", other: "خياطة النجمة" });
+  });
+
+  it("reads card photos only for signed-in people and only as images", async () => {
+    const anon = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: new Uint8Array(10) });
+    expect(anon.status).toBe(401);
+    const wrong = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "text/plain", Cookie: visitor.cookie }, body: "hi" });
+    expect(wrong.status).toBe(415);
+    const empty = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg", Cookie: visitor.cookie }, body: new Uint8Array(0) });
+    expect(empty.status).toBe(400);
+    // Locally there is no AI model, so the app is told to fall back to reading on the phone.
+    const r = await fetch(BASE + "/api/cards/read", { method: "POST", headers: { "Content-Type": "image/jpeg", Cookie: visitor.cookie }, body: new Uint8Array(100).fill(7) });
+    expect([200, 503]).toContain(r.status);
   });
 
   it("serves a public web card that hides approval-only fields", async () => {

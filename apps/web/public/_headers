@@ -1,0 +1,12 @@
+# The service worker and the page that loads the app must never be cached by the browser or a CDN,
+# or phones keep opening an old version. Hashed files under /assets can be cached forever.
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

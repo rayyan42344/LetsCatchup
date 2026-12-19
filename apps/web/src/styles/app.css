@@ -2,6 +2,9 @@
 
 /* Tokens from docs/design-spec.md (modelled on Instagram, LinkedIn and Telegram):
    monochrome frame, blue for action, green only for real meetings, red only for likes and alerts. */
+/* A real mouse or trackpad pointer (laptops), never a phone's finger. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+
 @theme {
   --color-ink: #000000;
   --color-muted: #737373;
@@ -31,6 +34,7 @@
   body {
     margin: 0;
     background: #fff;
+    overscroll-behavior-y: none;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -43,6 +47,18 @@
   select,
   button {
     font: inherit;
+  }
+  /* On a wide screen the app sits in a centred phone-width column on a grey backdrop. */
+  @media (min-width: 520px) {
+    body {
+      background: #f2f2f2;
+    }
+  }
+  /* From laptop width (lg, 1024px) the app has its own wide layout with a side menu, so no backdrop. */
+  @media (min-width: 1024px) {
+    body {
+      background: #fff;
+    }
   }
   /* 16px inputs stop iOS from zooming the page on focus. */
   input,
@@ -60,7 +76,8 @@
   @apply inline-flex h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-opacity active:opacity-70 disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white;
+  /* Disabled reads as plainly off (grey), not as a washed-out blue that looks broken. */
+  @apply btn bg-brand text-white disabled:bg-fill disabled:text-muted disabled:opacity-100;
 }
 @utility btn-secondary {
   @apply btn bg-fill text-ink;
@@ -80,6 +97,19 @@
   &[aria-pressed="true"],
   &[aria-selected="true"] {
     @apply border-ink bg-ink text-white;
+  }
+}
+/* A sideways row (chips, cards): it never scrolls up and down by itself, shows no scrollbar,
+   and leaves room for the chips' larger touch area so nothing is cut off. */
+@utility scroll-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 @utility field {

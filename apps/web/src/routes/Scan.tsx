@@ -2,8 +2,11 @@ import jsQR from "jsqr";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Icon } from "../components/Icon";
+import { BusinessRow, useProfileSearch } from "../components/ProfileSearch";
 import { ErrorNote, Switch } from "../components/ui";
-import { codeFromScan } from "../lib/format";
+import { Tip } from "../components/Tip";
+import { codeFromScan, usernameFromScan } from "../lib/format";
+import { useSession } from "../lib/session";
 import { useConnect } from "../lib/useConnect";
 
 type Mode = "qr" | "paper";
@@ -81,6 +84,32 @@ function useQrCamera(active: boolean, onCode: (text: string) => void) {
   return { videoRef, error };
 }
 
+/** Matches as they type, so nobody has to know that the keyboard's return key opens a profile. */
+function SearchResults({ text }: { text: string }) {
+  const typed = text.trim();
+  const isLink = /^https?:|^p\./i.test(typed);
+  const res = useProfileSearch(isLink ? "" : typed);
+  if (isLink || typed.replace(/^@/, "").length < 2) return null;
+  const results = res.data?.results ?? [];
+  return (
+    <div className="-mx-4 max-h-56 overflow-y-auto" aria-live="polite">
+      {res.isFetching && !results.length ? (
+        <p className="px-4 py-2 text-sm text-white/70">Searching…</p>
+      ) : results.length === 0 ? (
+        <p className="px-4 py-2 text-sm text-white/70">No one found with that name or username.</p>
+      ) : (
+        <ul>
+          {results.slice(0, 8).map((p) => (
+            <li key={p.id}>
+              <BusinessRow p={p} dark />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function Scan() {
   const nav = useNavigate();
   const [mode, setMode] = useState<Mode>("qr");
@@ -89,11 +118,18 @@ export default function Scan() {
   const [badCode, setBadCode] = useState<string | null>(null);
   const connect = useConnect();
   const [scanKey, setScanKey] = useState(0);
+  const { profile } = useSession();
 
   const { videoRef, error } = useQrCamera(mode === "qr" && !connect.isPending && !badCode, (text) => {
     const code = codeFromScan(text);
     if (!code) {
       setBadCode("That QR code is not a LetsCatchup card.");
+      return;
+    }
+    // Not signed in yet: open their page first; sign-in is asked only when they tap Save.
+    if (!profile) {
+      const u = usernameFromScan(text);
+      nav(`/save?code=${encodeURIComponent(code)}${u ? `&u=${encodeURIComponent(u)}` : ""}&via=qr`);
       return;
     }
     connect.mutate({ code, via: "qr", shareBack });
@@ -106,13 +142,13 @@ export default function Scan() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-black text-white" key={scanKey}>
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-[480px] flex-col bg-black text-white lg:max-w-none lg:px-[calc(50%-240px)]" key={scanKey}>
       <div className="relative flex-1 overflow-hidden">
         {mode === "qr" ? (
           <video ref={videoRef} className="absolute inset-0 size-full object-cover" playsInline muted aria-label="Camera view" />
         ) : null}
         <div className="safe-top absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-2">
-          <Link to="/home" className="icon-btn bg-white/15 text-white hover:bg-white/25" aria-label="Close scanner">
+          <Link to={profile ? "/home" : "/explore"} className="icon-btn bg-white/15 text-white hover:bg-white/25" aria-label="Close scanner">
             <Icon name="x" />
           </Link>
           <Link to="/me/qr" className="flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-semibold">
@@ -132,6 +168,9 @@ export default function Scan() {
             <p className="absolute inset-x-0 top-[calc(42%+150px)] px-8 text-center text-sm font-medium drop-shadow">
               {connect.isPending ? "Saving card…" : "Point at a LetsCatchup QR code"}
             </p>
+            <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+64px)]">
+              <Tip id="scanner" />
+            </div>
           </>
         )}
         {mode === "paper" && (
@@ -192,15 +231,19 @@ export default function Scan() {
             placeholder="Search @username or paste a card link"
             aria-label="Search by username or card link"
             className="h-11 flex-1 bg-transparent text-white placeholder:text-white/60 focus:outline-none"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
           />
         </form>
-        <div className="flex items-center gap-3">
+        <SearchResults text={search} />
+        {profile && <div className="flex items-center gap-3">
           <span className="flex-1 text-sm">
             <b className="block">Send my card back</b>
             <span className="text-white/70">They get your card when you scan theirs</span>
           </span>
           <Switch on={shareBack} onChange={setShareBack} label="Send my card back" />
-        </div>
+        </div>}
       </div>
     </div>
   );

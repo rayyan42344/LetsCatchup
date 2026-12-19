@@ -1,12 +1,21 @@
-import { displayName, type ContactDetail } from "@lcu/shared/core";
+import { displayName, type ContactDetail, type Moment, type MomentVisibility } from "@lcu/shared/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { MetBadge, metInPerson, MomentCard, ProfileAvatar } from "../components/contact";
 import { Icon, type IconName } from "../components/Icon";
 import { Empty, ErrorNote, Spinner, TopBar, toast } from "../components/ui";
-import { api } from "../lib/api";
-import { dayLabel, telLink, timeLabel, whatsappLink } from "../lib/format";
+import { api, mediaUrl } from "../lib/api";
+import { dayLabel, telLink, timeLabel, whatsappLink, withScheme } from "../lib/format";
+
+function PaperLine({ icon, text, children }: { icon: IconName; text?: string; children?: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2 break-words">
+      <Icon name={icon} size={16} className="mt-0.5 shrink-0 text-muted" />
+      <span className="min-w-0">{children ?? text}</span>
+    </li>
+  );
+}
 
 function Action({ href, icon, label }: { href: string; icon: IconName; label: string }) {
   return (
@@ -33,6 +42,15 @@ export default function Contact() {
       toast("Moment deleted");
     },
   });
+  const setVis = useMutation({
+    mutationFn: ({ mid, visibility }: { mid: string; visibility: MomentVisibility }) => api(`/moments/${mid}`, { method: "PATCH", body: { visibility } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contact", id] });
+      setVisFor(null);
+      toast("Updated who can see it");
+    },
+  });
+  const [visFor, setVisFor] = useState<Moment | null>(null);
   const remove = useMutation({
     mutationFn: () => api(`/connections/${encodeURIComponent(id)}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -56,7 +74,7 @@ export default function Contact() {
   const p = c.profile;
   const name = displayName(c);
   const phone = p?.contact.phone ?? c.paper?.phone;
-  const wa = p?.contact.whatsapp;
+  const wa = p?.contact.whatsapp ?? c.paper?.whatsapp;
   const email = p?.contact.email ?? c.paper?.email;
 
   return (
@@ -76,6 +94,7 @@ export default function Contact() {
           {name}
           {p?.verified && <Icon name="verified" size={20} className="text-brand" label="Verified" />}
         </h1>
+        {c.paper?.title && <p className="text-sm text-muted">{c.paper.title}</p>}
         {(p?.category ?? c.paper?.business) && <p className="text-sm text-muted">{p?.category ?? c.paper?.business}</p>}
         <div className="flex flex-wrap justify-center gap-1.5">
           {metInPerson(c) && <MetBadge />}
@@ -92,13 +111,34 @@ export default function Contact() {
         {wa && <Action href={whatsappLink(wa)} icon="chat" label="WhatsApp" />}
         {phone && <Action href={telLink(phone)} icon="phone" label="Call" />}
         {email && <Action href={`mailto:${email}`} icon="link" label="Email" />}
-        {p && p.kind !== "personal" && (
+        {p && (
           <Link to={`/p/${p.username}`} className="flex flex-1 flex-col items-center gap-1 rounded-xl bg-fill py-2.5 text-xs font-semibold">
-            <Icon name="store" size={22} />
-            Page
+            <Icon name={p.kind === "personal" ? "user" : "store"} size={22} />
+            {p.kind === "personal" ? "Profile" : "Page"}
           </Link>
         )}
       </div>
+
+      {p?.cardImageKey && p.kind !== "personal" && (
+        <div className="mx-4 mt-4 overflow-hidden rounded-2xl border border-line bg-fill">
+          <img src={mediaUrl(p.cardImageKey)} alt={`${name} business card`} className="block h-auto max-h-[60vh] w-full object-contain" />
+        </div>
+      )}
+
+      {c.paper && (c.paper.website || c.paper.instagram || c.paper.address || c.paper.other) && (
+        <ul className="mx-4 mt-4 flex flex-col gap-2 rounded-xl bg-wash p-3 text-sm">
+          {c.paper.website && (
+            <PaperLine icon="globe">
+              <a className="text-brand underline-offset-2 hover:underline" href={withScheme(c.paper.website)} target="_blank" rel="noopener noreferrer">
+                {c.paper.website}
+              </a>
+            </PaperLine>
+          )}
+          {c.paper.instagram && <PaperLine icon="image" text={c.paper.instagram} />}
+          {c.paper.address && <PaperLine icon="pin" text={c.paper.address} />}
+          {c.paper.other && <PaperLine icon="note" text={c.paper.other} />}
+        </ul>
+      )}
 
       {c.status === "pending" && (
         <p className="mx-4 mt-4 rounded-xl bg-wash p-3 text-sm text-muted">
@@ -127,15 +167,45 @@ export default function Contact() {
         ) : (
           <div className="mt-2 flex flex-col gap-3">
             {c.moments.map((m) => (
-              <MomentCard key={m.id} moment={m} onDelete={() => delMoment.mutate(m.id)} />
+              <MomentCard key={m.id} moment={m} onDelete={() => delMoment.mutate(m.id)} onVisibility={p ? () => setVisFor(m) : undefined} />
             ))}
           </div>
         )}
       </section>
 
+      {visFor && (
+        <div role="dialog" aria-modal="true" aria-labelledby="vis-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setVisFor(null)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
+            <h2 id="vis-h" className="pb-2 text-center font-bold">
+              Who can see this moment
+            </h2>
+            {(
+              [
+                ["private", "Only me", "lock"],
+                ["seller", `Me and ${name}`, "people"],
+                ["public", "Everyone", "globe"],
+              ] as const
+            ).map(([v, label, icon]) => (
+              <button
+                key={v}
+                className="flex min-h-[52px] w-full items-center gap-3.5 text-left text-base"
+                onClick={() => setVis.mutate({ mid: visFor.id, visibility: v })}
+                disabled={setVis.isPending}
+              >
+                <Icon name={icon} />
+                <span className="flex-1">{label}</span>
+                {visFor.visibility === v && <Icon name="check" className="text-brand" label="Current" />}
+              </button>
+            ))}
+            <p className="pt-1 text-xs text-muted">Photos and videos shown to everyone appear once {name} approves them.</p>
+            <ErrorNote error={setVis.error} />
+          </div>
+        </div>
+      )}
       {menu && (
-        <div role="dialog" aria-modal="true" aria-label="More options" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setMenu(false)}>
-          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label="More options" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setMenu(false)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white px-4 pb-4 pt-2 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
             {p && p.kind !== "personal" && (
               <Link to={`/p/${p.username}`} className="flex min-h-[52px] items-center gap-3.5 text-base">
@@ -160,8 +230,8 @@ export default function Contact() {
         </div>
       )}
       {confirm && (
-        <div role="dialog" aria-modal="true" aria-labelledby="rm-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setConfirm(false)}>
-          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white p-5" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-labelledby="rm-h" className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={() => setConfirm(false)}>
+          <div className="safe-bottom w-full max-w-[480px] rounded-t-3xl bg-white p-5 lg:max-w-[440px] lg:rounded-3xl" onClick={(e) => e.stopPropagation()}>
             <h2 id="rm-h" className="text-lg font-bold">
               Remove {name}?
             </h2>

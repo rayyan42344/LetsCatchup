@@ -31,20 +31,46 @@ export const dayLabel = (ms: number) =>
 
 export const timeLabel = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
-/** Currency for new prices: from the browser's region, with a sensible default. */
-export function localCurrency() {
-  const region = (navigator.language.split("-")[1] ?? "").toUpperCase();
-  const map: Record<string, string> = {
-    IN: "INR", AE: "AED", US: "USD", GB: "GBP", SA: "SAR", PK: "PKR", BD: "BDT", NG: "NGN", KE: "KES", JP: "JPY",
-    SG: "SGD", MY: "MYR", ID: "IDR", PH: "PHP", AU: "AUD", CA: "CAD", ZA: "ZAR", EG: "EGP", BR: "BRL", MX: "MXN",
-    DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR",
-  };
-  return map[region] ?? "USD";
-}
+/**
+ * Currency for new prices. The app is built for the UAE, so prices start in AED
+ * whatever language the phone is set to (an en-IN or en-US phone in Dubai still
+ * sells in dirhams). Sellers can change it on each item.
+ */
+export const localCurrency = () => "AED";
 
-export const money = (n?: number, currency = "USD") =>
+export const money = (n?: number, currency = "AED") =>
   n === undefined ? "" : new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 
 /** wa.me wants digits only, country code included. */
 export const whatsappLink = (num: string) => `https://wa.me/${num.replace(/[^\d]/g, "")}`;
 export const telLink = (num: string) => `tel:${num.replace(/[^\d+]/g, "")}`;
+
+/** A username suggestion from a name: lowercase letters, digits, dots and underscores. */
+export const suggestUsername = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s.]/g, "")
+    .trim()
+    .replace(/\s+/g, ".")
+    .replace(/[^a-z0-9._]/g, "")
+    .replace(/^[._]+|[._]+$/g, "")
+    .slice(0, 24);
+
+/** The username inside a scanned LetsCatchup link (/u/name or /p/name), if there is one. */
+export function usernameFromScan(text: string): string | null {
+  try {
+    const m = new URL(text.trim()).pathname.match(/^\/(?:u|p)\/([a-z0-9._]{3,30})\/?$/i);
+    return m ? m[1]!.toLowerCase() : null;
+  } catch {
+    const u = text.trim().replace(/^@/, "");
+    return /^[a-z0-9._]{3,30}$/i.test(u) ? u.toLowerCase() : null;
+  }
+}
+
+/** A link someone typed, with https:// added when they left it off: "shop.ae" becomes "https://shop.ae". */
+export function withScheme(v: string): string {
+  const t = v.trim();
+  if (!t) return "";
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : `https://${t.replace(/^\/+/, "")}`;
+}

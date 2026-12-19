@@ -1,0 +1,26 @@
+-- Menus for the demo businesses. scripts/demo/remove.sql removes them with the demo accounts.
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-dunebrew-0', 'demo-prof-dunebrew', 'Arabic coffee, cup', 8, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-dunebrew-1', 'demo-prof-dunebrew', 'Saffron karak', 10, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-dunebrew-2', 'demo-prof-dunebrew', 'Saffron milk', 14, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-dunebrew-3', 'demo-prof-dunebrew', 'Dates and coffee for two', 25, 'AED', 3, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-sidrastreetkitchen-0', 'demo-prof-sidrastreetkitchen', 'Lamb skewers, three', 35, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-sidrastreetkitchen-1', 'demo-prof-sidrastreetkitchen', 'Chicken skewers, three', 28, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-sidrastreetkitchen-2', 'demo-prof-sidrastreetkitchen', 'Mixed grill plate', 55, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-sidrastreetkitchen-3', 'demo-prof-sidrastreetkitchen', 'Fresh bread', 5, 'AED', 3, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-loomandlantern-0', 'demo-prof-loomandlantern', 'Small brass lantern', 120, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-loomandlantern-1', 'demo-prof-loomandlantern', 'Painted glass lantern', 240, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-loomandlantern-2', 'demo-prof-loomandlantern', 'Glazed bowl', 45, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-loomandlantern-3', 'demo-prof-loomandlantern', 'Cups, set of two', 70, 'AED', 3, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-noorthreads-0', 'demo-prof-noorthreads', 'Light cotton scarf', 85, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-noorthreads-1', 'demo-prof-noorthreads', 'Patterned shawl', 160, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-noorthreads-2', 'demo-prof-noorthreads', 'Silk-blend scarf', 140, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-hennabymaya-0', 'demo-prof-hennabymaya', 'Simple hand design', 40, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-hennabymaya-1', 'demo-prof-hennabymaya', 'Both hands', 75, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-hennabymaya-2', 'demo-prof-hennabymaya', 'Bridal, from', 350, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-ghaftreepantry-0', 'demo-prof-ghaftreepantry', 'Khalas dates, 1kg', 45, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-ghaftreepantry-1', 'demo-prof-ghaftreepantry', 'Medjool dates, 500g', 55, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-ghaftreepantry-2', 'demo-prof-ghaftreepantry', 'Loomi, 100g', 12, 'AED', 2, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-ghaftreepantry-3', 'demo-prof-ghaftreepantry', 'House spice mix, 150g', 18, 'AED', 3, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-framesbyomar-0', 'demo-prof-framesbyomar', 'Product shoot, 10 photos', 400, 'AED', 0, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-framesbyomar-1', 'demo-prof-framesbyomar', 'Product shoot, 20 photos', 700, 'AED', 1, 1795608000000);
+INSERT INTO catalog_items (id, profile_id, name, price, currency, position, created_at) VALUES ('demo-item-framesbyomar-2', 'demo-prof-framesbyomar', 'Stall photo set', 300, 'AED', 2, 1795608000000);
