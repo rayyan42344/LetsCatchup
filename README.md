@@ -1,8 +1,8 @@
 # LetsCatchup
 
-**Keep the people and small businesses you meet in real life.**
+**Helps the small sellers of Al Dhafra keep every customer they meet face to face.**
 
-LetsCatchup turns a meeting at a stall, a food truck or a market into a connection that lasts. Scan a QR code or snap a paper business card, and the person or shop is saved, marked **Met in person**, with a note of where you met and what you bought. Weeks later you can find them again, follow their news, message them and order from them, with no commission. Reviews carry proof that the writer really met or ordered from the business.
+Food trucks, date farmers, desert guides, drivers and home kitchens in Al Dhafra sell mostly in person, at stalls, markets and festivals. When the season ends, those customers are gone. LetsCatchup turns one scan at the stall into a lasting connection: the seller keeps every customer, can tell them about new stock and offers, and takes orders and messages with no commission. Visitors get a simple, private way to save the sellers they liked and come back to them, which is what keeps local businesses going after the crowd leaves.
 
 Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportunity", with Al Dhafra in mind.
 
@@ -12,18 +12,18 @@ Built for the Tatweer Hackathon, Track 2: Community, "From visitors to opportuni
 
 The app opens on any phone or computer with no install, and you can look around without an account. A clickable prototype of the first design is at [letscatchup1.theloopboard.com](https://letscatchup1.theloopboard.com).
 
-**Who it's for:** visitors who meet small sellers at festivals and markets, and the sellers, food trucks, farmers, guides, drivers and home kitchens, who want those customers back.
+**Who it's for:** first, the local sellers and residents of Al Dhafra and places like it, food trucks, date farmers, guides, drivers, craft stalls and home kitchens. Then the visitors and neighbours who buy from them and want to find them again.
 
-> **The idea in one line:** a customer can save a stall with one scan, without handing over a phone number, Instagram or LinkedIn, and the seller can still reach them afterwards inside the app. Each side shares only what they choose.
+> **The idea in one line:** a local seller keeps every customer who scans their stall and can reach them later inside the app, while the customer never has to hand over a phone number, Instagram or LinkedIn. Each side shares only what they choose.
 
 ## The problem
 
-Every winter, Liwa Festival in Al Dhafra draws more than 700,000 visitors in about three weeks ([Khaleej Times](https://www.khaleejtimes.com/travel/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app)). Visitors meet food trucks, date farmers, desert guides, taxi drivers, craft stalls and home kitchens, many of them small businesses with no shop, no address and little presence online.
+Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens face to face at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. Liwa Festival alone draws more than 700,000 visitors in about three weeks ([Khaleej Times](https://www.khaleejtimes.com/travel/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app)). The local sellers who serve them are often family businesses and home kitchens with no shop, no address and little presence online.
 
 ![A visitor meets four sellers, saves only numbers, and can't tell them apart a week later. The sellers lose the crowd too.](docs/screenshots/00-the-problem.png)
 
-- **For visitors:** a week later the phone says "Ahmed", "Ahmed 2" and "Desert guy". There is no record of who was who, where you met or what you bought, and paper cards get lost.
-- **For sellers:** when the festival ends, the crowd goes home. A stall with no shop or website has almost no way to reach those customers again.
+- **For local sellers:** when the festival ends, the crowd goes home. A stall with no shop or website has almost no way to reach those customers again, and customers rarely hand over their number.
+- **For their customers:** a week later the phone says "Ahmed", "Ahmed 2" and "Desert guy". There is no record of who was who, where they met or what they bought, so they can't come back even when they want to.
 
 The apps we already use don't solve this:
 
@@ -35,9 +35,9 @@ The apps we already use don't solve this:
 | Delivery apps | Take a large cut, often 25 to 35% per order ([Khaleej Times](https://www.khaleejtimes.com/business/local/commission-rates-by-delivery-apps-proving-costly-to-uae-restaurants)) |
 | Digital card apps | Made for offices, with paid plans for more |
 
-## How LetsCatchup solves sellers' problems
+## How LetsCatchup solves local sellers' problems
 
-A small seller at a festival doesn't have one problem, they have many. This is how the live app handles each one.
+A small local seller doesn't have one problem, they have many. This is how the live app handles each one.
 
 | The seller's problem | How LetsCatchup solves it |
 |---|---|
@@ -51,7 +51,9 @@ A small seller at a festival doesn't have one problem, they have many. This is h
 | **Reviews anyone can fake.** | A post that tags a business shows **Met in person** or **Ordered** only when that really happened, and visitors rate how the visit felt. A visitor's moment with a photo or video shows on the seller's page only after the seller approves it. |
 | **Finding stock and partners.** | Businesses send each other partner requests for stock, wholesale, collaboration or event work, with their own message thread. |
 
-## What LetsCatchup does for people
+## What LetsCatchup does for customers
+
+Every feature here also brings customers back to local sellers.
 
 
 - **Save anyone in one scan.** Scan their QR code and you're both saved, marked Met in person, with the date and the event.
@@ -79,10 +81,6 @@ A small seller at a festival doesn't have one problem, they have many. This is h
 4. Tap **Follow** or **Order**. To skip the email code, tap **Personal** or **Business** under "Just trying it out?", or type `personal@trial.com` or `business@trial.com`. These shared demo accounts are Sara H. and Majlis Tea House.
 5. Go to **Profile** and open **My QR**. That is the code someone scans to save you as Met in person.
 6. Tap **Scan**, choose **Paper card**, and take or upload a photo of any business card.
-
-## Why it fits Al Dhafra
-
-Al Dhafra covers about 71% of the Emirate of Abu Dhabi ([Wikipedia](https://en.wikipedia.org/wiki/Al_Dhafra,_Abu_Dhabi)), and much of its trade happens at seasonal events: Liwa Festival in December, the date festivals in summer, and Al Dhafra Festival in Madinat Zayed. The sellers there are often family businesses and home kitchens that only meet their customers face to face. LetsCatchup starts from that face-to-face meeting, works without a shop or address, reads Arabic and English, and lets the seller keep every customer after the event ends.
 
 ## What works today
 
